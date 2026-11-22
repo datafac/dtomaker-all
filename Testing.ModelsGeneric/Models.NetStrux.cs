@@ -22,7 +22,8 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
     private static readonly BlockMap Field000_Map = BlockMap.Empty;
 
     // -------------------- Field001 ----------------------------------------
-    private static readonly BlockMap Field001_Map = Field000_Map.AddField<T1>();
+    private static readonly int? Field001_Size = null; // todo generated
+    private static readonly BlockMap Field001_Map = Field000_Map.AddField<T1>(Field001_Size);
     private static readonly FieldDefn<T1> Field001_Def = (FieldDefn<T1>)Field001_Map.LastAdded;
 
     public T1 Item1
@@ -32,7 +33,8 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
     }
 
     // -------------------- Field002 ----------------------------------------
-    private static readonly BlockMap Field002_Map = Field001_Map.AddField<T2>();
+    private static readonly int? Field002_Size = 32; // todo generated
+    private static readonly BlockMap Field002_Map = Field001_Map.AddField<T2>(Field002_Size);
     private static readonly FieldDefn<T2> Field002_Def = (FieldDefn<T2>)Field002_Map.LastAdded;
 
     public T2 Item2
@@ -91,11 +93,13 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
 
     protected override void OnSerialize(Span<byte> target)
     {
+        base.OnSerialize(target);
         _block.WriteTo(target.Slice(BlockOffset, BlockLength));
     }
 
     protected override void OnDeserialize(ReadOnlySpan<byte> source)
     {
+        base.OnDeserialize(source);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
@@ -163,6 +167,7 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
 
     protected override void OnDeserialize(ReadOnlySpan<byte> source)
     {
+        base.OnDeserialize(source);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
@@ -175,6 +180,7 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
 
     public static MyCoupleA DeserializeFrom(ReadOnlySpan<byte> buffer)
     {
+        // todo check entityid
         var result = new MyCoupleA();
         result.DeserializeSync(buffer);
         return result;

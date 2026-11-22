@@ -27,5 +27,6 @@ namespace Testing.PerfBench.UnitTests
         [Fact] public async ValueTask Roundtrip_PolyBase_JsonNewtonSoft() => _ = await new Roundtrip_PolyBase(true).JsonNewtonSoft();
 
         [Fact] public async ValueTask Roundtrip_Generic_MemoryPack() => _ = await new Roundtrip_Generic(true).MemoryPack();
+        [Fact] public async ValueTask Roundtrip_Generic_NetStrux() => _ = await new Roundtrip_Generic(true).NetStrux();
     }
 }

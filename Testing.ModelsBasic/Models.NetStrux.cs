@@ -90,7 +90,8 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
     private static readonly BlockMap Field000_Map = BlockMap.Empty;
 
     // -------------------- Field001 ----------------------------------------
-    private static readonly BlockMap Field001_Map = Field000_Map.AddField<Int64>();
+    private static readonly int? Field001_Size = null; // todo generated
+    private static readonly BlockMap Field001_Map = Field000_Map.AddField<Int64>(Field001_Size);
     private static readonly FieldDefn<Int64> Field001_Def = (FieldDefn<Int64>)Field001_Map.LastAdded;
 
     public Int64 Field1
@@ -100,7 +101,8 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
     }
 
     // -------------------- Field002 ----------------------------------------
-    private static readonly BlockMap Field002_Map = Field001_Map.AddField<Int64?>();
+    private static readonly int? Field002_Size = null; // todo generated
+    private static readonly BlockMap Field002_Map = Field001_Map.AddField<Int64?>(Field002_Size);
     private static readonly FieldDefn<Int64?> Field002_Def = (FieldDefn<Int64?>)Field002_Map.LastAdded;
 
     public Int64? Field2
@@ -110,7 +112,8 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
     }
 
     // -------------------- Field003 ----------------------------------------
-    private static readonly BlockMap Field003_Map = Field002_Map.AddField<String?>(32); // todo get fixed size
+    private static readonly int? Field003_Size = 32; // todo generated
+    private static readonly BlockMap Field003_Map = Field002_Map.AddField<String?>(Field003_Size);
     private static readonly FieldDefn<String?> Field003_Def = (FieldDefn<String?>)Field003_Map.LastAdded;
 
     public String? Field3

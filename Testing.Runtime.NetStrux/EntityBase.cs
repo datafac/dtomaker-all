@@ -95,7 +95,10 @@ namespace DTOMaker.Runtime.NetStrux
         /// <remarks>Override to customize deserialization behavior for derived types. The base
         /// implementation does nothing.</remarks>
         /// <param name="source">The serialized data used to restore the object's state.</param>
-        protected abstract void OnDeserialize(ReadOnlySpan<byte> source);
+        protected virtual void OnDeserialize(ReadOnlySpan<byte> source)
+        {
+            // nothing to do - constructor has initialised header
+        }
 
         protected abstract ReadOnlyMemory<byte> OnOuterSerialize();
 

@@ -81,7 +81,8 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
     private static readonly BlockMap Field000_Map = BlockMap.Empty;
 
     // -------------------- Field001 ----------------------------------------
-    private static readonly BlockMap Field001_Map = Field000_Map.AddField<Double>();
+    private static readonly int? Field001_Size = null; // todo generated
+    private static readonly BlockMap Field001_Map = Field000_Map.AddField<Double>(Field001_Size);
     private static readonly FieldDefn<Double> Field001_Def = (FieldDefn<Double>)Field001_Map.LastAdded;
 
     public Double Value
@@ -160,7 +161,8 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
     private static readonly BlockMap Field000_Map = BlockMap.Empty;
 
     // -------------------- Field001 ----------------------------------------
-    private static readonly BlockMap Field001_Map = Field000_Map.AddField<Int64>();
+    private static readonly int? Field001_Size = null; // todo generated
+    private static readonly BlockMap Field001_Map = Field000_Map.AddField<Int64>(Field001_Size);
     private static readonly FieldDefn<Int64> Field001_Def = (FieldDefn<Int64>)Field001_Map.LastAdded;
 
     public Int64 Value
