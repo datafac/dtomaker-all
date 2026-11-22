@@ -207,12 +207,6 @@ public abstract class EntityBase : IEntityBase, IPackable, IEquatable<EntityBase
         return _readonlyGlobalBlock;
     }
 
-    /// <inheritdoc/>
-    public void DeserializeSync(ReadOnlySpan<byte> buffer)
-    {
-        throw new NotImplementedException();
-    }
-
     private volatile bool _packed;
     /// <inheritdoc/>
     public bool IsPacked() => _packed;

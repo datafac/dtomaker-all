@@ -49,13 +49,6 @@ public interface IPackable : IEntityBase
     /// </summary>
     /// <returns>A read-only memory region containing the serialized data.</returns>
     ReadOnlyMemory<byte> SerializeSync();
-
-    /// <summary>
-    /// Deserializes the entity from a byte array. The entity  must be unfrozen before deserialization.
-    /// </summary>
-    /// <param name="buffer">The byte data to deserialize.</param>
-    void DeserializeSync(ReadOnlySpan<byte> buffer);
-
 }
 
 /// <summary>

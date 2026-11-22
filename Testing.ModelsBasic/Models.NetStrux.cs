@@ -31,16 +31,13 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
     protected override IEntityBase OnShallowCopy() => new Nothing(this);
 
     public Nothing() : base(Nothing.EntityId) { }
+    public Nothing(ReadOnlySpan<byte> buffer) : base(Nothing.EntityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
     public Nothing(Nothing source) : base(source) { _block = source._block; }
 
     protected override void OnSerialize(Span<byte> target)
     {
+        base.OnSerialize(target);
         _block.WriteTo(target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override void OnDeserialize(ReadOnlySpan<byte> source)
-    {
-        _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -52,10 +49,7 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 
     public static Nothing DeserializeFrom(ReadOnlySpan<byte> buffer)
     {
-        // todo polymorphic deserialization
-        var result = new Nothing();
-        result.DeserializeSync(buffer);
-        return result;
+        return new Nothing(buffer);
     }
 
     public bool Equals(Nothing? other)
@@ -133,16 +127,13 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
     protected override IEntityBase OnShallowCopy() => new Simple(this);
 
     public Simple() : base(Simple.EntityId) { }
+    public Simple(ReadOnlySpan<byte> buffer) : base(Simple.EntityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
     public Simple(Simple source) : base(source) { _block = source._block; }
 
     protected override void OnSerialize(Span<byte> target)
     {
+        base.OnSerialize(target);
         _block.WriteTo(target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override void OnDeserialize(ReadOnlySpan<byte> source)
-    {
-        _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -154,10 +145,7 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
 
     public static Simple DeserializeFrom(ReadOnlySpan<byte> buffer)
     {
-        // todo polymorphic deserialization
-        var result = new Simple();
-        result.DeserializeSync(buffer);
-        return result;
+        return new Simple(buffer);
     }
 
     public bool Equals(Simple? other)

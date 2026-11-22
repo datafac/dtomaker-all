@@ -109,6 +109,5 @@ public abstract class EntityBase : IEntityBase, IPackable, IEquatable<EntityBase
 
     protected abstract ReadOnlyMemory<byte> OnSerialize();
     public ReadOnlyMemory<byte> SerializeSync() => OnSerialize();
-    public void DeserializeSync(ReadOnlySpan<byte> buffer) => throw new NotImplementedException();
 }
 

@@ -89,18 +89,13 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
     // ==================== fields end ========================================
 
     protected Couple(int entityId) : base(entityId) { }
+    protected Couple(int entityId, ReadOnlySpan<byte> buffer) : base(entityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
     protected Couple(Couple<T1, T2> source) : base(source) { _block = source._block; }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
         _block.WriteTo(target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override void OnDeserialize(ReadOnlySpan<byte> source)
-    {
-        base.OnDeserialize(source);
-        _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -157,18 +152,13 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
     protected override IEntityBase OnShallowCopy() => new MyCoupleA(this);
 
     public MyCoupleA() : base(MyCoupleA.EntityId) { }
+    public MyCoupleA(ReadOnlySpan<byte> buffer) : base(MyCoupleA.EntityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
     public MyCoupleA(MyCoupleA source) : base(source) { _block = source._block; }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
         _block.WriteTo(target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override void OnDeserialize(ReadOnlySpan<byte> source)
-    {
-        base.OnDeserialize(source);
-        _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -181,9 +171,7 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
     public static MyCoupleA DeserializeFrom(ReadOnlySpan<byte> buffer)
     {
         // todo check entityid
-        var result = new MyCoupleA();
-        result.DeserializeSync(buffer);
-        return result;
+        return new MyCoupleA(buffer);
     }
 
     public bool Equals(MyCoupleA? other)

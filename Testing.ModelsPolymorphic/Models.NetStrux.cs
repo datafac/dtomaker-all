@@ -17,17 +17,13 @@ public abstract partial class NumberBase : DTOMaker.Runtime.NetStrux.EntityBase,
     public new static readonly int TotalLength = BlockOffset + BlockLength;
 
     protected NumberBase(int entityId) : base(entityId) { }
+    protected NumberBase(int entityId, ReadOnlySpan<byte> buffer) : base(entityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
     protected NumberBase(NumberBase source) : base(source) { _block = source._block; }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
         _block.WriteTo(target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override void OnDeserialize(ReadOnlySpan<byte> source)
-    {
-        _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -39,16 +35,13 @@ public abstract partial class NumberBase : DTOMaker.Runtime.NetStrux.EntityBase,
 
     public static NumberBase DeserializeFrom(ReadOnlySpan<byte> buffer)
     {
-        var header = GetHeader(buffer);
-        var entityId = header.EntityId;
-        NumberBase result = entityId switch
+        var entityId = GetHeader(buffer).EntityId;
+        return entityId switch
         {
-            FloatNumber.EntityId => new FloatNumber(),
-            WholeNumber.EntityId => new WholeNumber(),
+            FloatNumber.EntityId => new FloatNumber(buffer),
+            WholeNumber.EntityId => new WholeNumber(buffer),
             _ => throw new InvalidDataException($"Unexpected entity id: {entityId}")
         };
-        result.DeserializeSync(buffer);
-        return result;
     }
 
     public bool Equals(NumberBase? other)
@@ -102,17 +95,13 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
     protected override IEntityBase OnShallowCopy() => new FloatNumber(this);
 
     public FloatNumber() : base(FloatNumber.EntityId) { }
+    public FloatNumber(ReadOnlySpan<byte> buffer) : base(FloatNumber.EntityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
     public FloatNumber(FloatNumber source) : base(source) { _block = source._block; }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
         _block.WriteTo(target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override void OnDeserialize(ReadOnlySpan<byte> source)
-    {
-        _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -124,9 +113,7 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 
     public static FloatNumber DeserializeFrom(ReadOnlySpan<byte> buffer)
     {
-        var result = new FloatNumber();
-        result.DeserializeSync(buffer);
-        return result;
+        return new FloatNumber(buffer);
     }
 
     public bool Equals(FloatNumber? other)
@@ -182,17 +169,13 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
     protected override IEntityBase OnShallowCopy() => new WholeNumber(this);
 
     public WholeNumber() : base(WholeNumber.EntityId) { }
+    public WholeNumber(ReadOnlySpan<byte> buffer) : base(WholeNumber.EntityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
     public WholeNumber(WholeNumber source) : base(source) { _block = source._block; }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
         _block.WriteTo(target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override void OnDeserialize(ReadOnlySpan<byte> source)
-    {
-        _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -204,9 +187,7 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
 
     public static WholeNumber DeserializeFrom(ReadOnlySpan<byte> buffer)
     {
-        var result = new WholeNumber();
-        result.DeserializeSync(buffer);
-        return result;
+        return new WholeNumber(buffer);
     }
 
     public bool Equals(WholeNumber? other)

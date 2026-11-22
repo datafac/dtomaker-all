@@ -122,12 +122,6 @@ namespace DTOMaker.Runtime.MsgPack2
             return OnSerialize();
         }
 
-        /// <inheritdoc/>
-        public void DeserializeSync(ReadOnlySpan<byte> buffer)
-        {
-            throw new NotImplementedException();
-        }
-
         private volatile bool _packed;
         /// <inheritdoc/>
         public bool IsPacked() => _packed;

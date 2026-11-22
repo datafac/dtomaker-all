@@ -55,12 +55,6 @@ public abstract class EntityBase : IPackable, IEquatable<EntityBase>
         return OnSerialize();
     }
 
-    /// <inheritdoc/>
-    public void DeserializeSync(ReadOnlySpan<byte> buffer)
-    {
-        throw new NotImplementedException();
-    }
-
     /// <summary>
     /// Represents the default entity identifier value.
     /// </summary>

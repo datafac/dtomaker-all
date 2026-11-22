@@ -77,8 +77,9 @@ namespace DTOMaker.Runtime.NetStrux
         }
 
         public int GetEntityId() => _block.Int32ValueLE;
-        protected EntityBase(int entityId) { _block.Int32ValueLE = entityId; }
-        protected EntityBase(EntityBase source) { _block.Int32ValueLE = source.GetEntityId(); }
+        protected EntityBase(int entityId) => _block.Int32ValueLE = entityId;
+        protected EntityBase(int entityId, ReadOnlySpan<byte> _) => _block.Int32ValueLE = entityId;
+        protected EntityBase(EntityBase source) => _block.Int32ValueLE = source.GetEntityId();
 
         /// <summary>
         /// When implemented in a derived class, serializes the entity's data into a byte array.
@@ -89,17 +90,6 @@ namespace DTOMaker.Runtime.NetStrux
             _block.WriteTo(target.Slice(BlockOffset, BlockLength));
         }
 
-        /// <summary>
-        /// Restores the state of the object from the provided serialized data.
-        /// </summary>
-        /// <remarks>Override to customize deserialization behavior for derived types. The base
-        /// implementation does nothing.</remarks>
-        /// <param name="source">The serialized data used to restore the object's state.</param>
-        protected virtual void OnDeserialize(ReadOnlySpan<byte> source)
-        {
-            // nothing to do - constructor has initialised header
-        }
-
         protected abstract ReadOnlyMemory<byte> OnOuterSerialize();
 
         public ReadOnlyMemory<byte> SerializeSync()
@@ -107,12 +97,6 @@ namespace DTOMaker.Runtime.NetStrux
             ThrowIfNotPacked();
             var buffer = OnOuterSerialize();
             return buffer;
-        }
-
-        public void DeserializeSync(ReadOnlySpan<byte> buffer)
-        {
-            ThrowIfFrozen();
-            OnDeserialize(buffer);
         }
 
         private volatile bool _packed;
