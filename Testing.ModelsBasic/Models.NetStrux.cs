@@ -110,7 +110,7 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
     }
 
     // -------------------- Field003 ----------------------------------------
-    private static readonly BlockMap Field003_Map = Field002_Map.AddField<String?>();
+    private static readonly BlockMap Field003_Map = Field002_Map.AddField<String?>(32); // todo get fixed size
     private static readonly FieldDefn<String?> Field003_Def = (FieldDefn<String?>)Field003_Map.LastAdded;
 
     public String? Field3

@@ -8,6 +8,7 @@ using System.Buffers.Binary;
 using System.Collections;
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -329,21 +330,23 @@ namespace DTOMaker.Runtime.NetStrux
             FieldLength = fieldLength;
         }
     }
-    internal interface ISpanReaderWriter<T>
+    internal abstract class SpanReaderWriter<T>
     {
-        T ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset);
-        void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, T value);
+        protected abstract T OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset);
+        public T ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset) => OnReadFromSpan(blockSpan, valueOffset, valueLength, flagsOffset);
+        protected abstract void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, T value);
+        public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, T value)=> OnWriteToSpan(blockSpan, valueOffset, valueLength, flagsOffset, value);
     }
-    internal sealed class SpanReaderWriter_OptionalBoolean : ISpanReaderWriter<Boolean?>
+    internal sealed class SpanReaderWriter_OptionalBoolean : SpanReaderWriter<Boolean?>
     {
         private static readonly SpanReaderWriter_OptionalBoolean _instance = new();
         public static SpanReaderWriter_OptionalBoolean Instance => _instance;
-        public Boolean? ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        protected sealed override Boolean? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
         {
             return blockSpan[flagsOffset] == 0 ? null : (blockSpan[valueOffset] != 0);
         }
 
-        public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Boolean? value)
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Boolean? value)
         {
             if (value.HasValue)
             {
@@ -357,30 +360,30 @@ namespace DTOMaker.Runtime.NetStrux
             }
         }
     }
-    internal sealed class SpanReaderWriter_RequiredBoolean : ISpanReaderWriter<Boolean>
+    internal sealed class SpanReaderWriter_RequiredBoolean : SpanReaderWriter<Boolean>
     {
         private static readonly SpanReaderWriter_RequiredBoolean _instance = new();
         public static SpanReaderWriter_RequiredBoolean Instance => _instance;
-        public Boolean ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        protected sealed override Boolean OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
         {
             return (blockSpan[valueOffset] != 0);
         }
 
-        public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Boolean value)
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Boolean value)
         {
             blockSpan[valueOffset] = value ? (byte)1 : (byte)0;
         }
     }
-    internal sealed class SpanReaderWriter_OptionalByte : ISpanReaderWriter<Byte?>
+    internal sealed class SpanReaderWriter_OptionalByte : SpanReaderWriter<Byte?>
     {
         private static readonly SpanReaderWriter_OptionalByte _instance = new();
         public static SpanReaderWriter_OptionalByte Instance => _instance;
-        public Byte? ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        protected sealed override Byte? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
         {
             return blockSpan[flagsOffset] == 0 ? null : (Byte)blockSpan[valueOffset];
         }
 
-        public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Byte? value)
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Byte? value)
         {
             if (value.HasValue)
             {
@@ -394,30 +397,30 @@ namespace DTOMaker.Runtime.NetStrux
             }
         }
     }
-    internal sealed class SpanReaderWriter_RequiredByte : ISpanReaderWriter<Byte>
+    internal sealed class SpanReaderWriter_RequiredByte : SpanReaderWriter<Byte>
     {
         private static readonly SpanReaderWriter_RequiredByte _instance = new();
         public static SpanReaderWriter_RequiredByte Instance => _instance;
-        public Byte ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        protected sealed override Byte OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
         {
             return (Byte)blockSpan[valueOffset];
         }
 
-        public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Byte value)
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Byte value)
         {
             blockSpan[valueOffset] = (byte)value;
         }
     }
-    internal sealed class SpanReaderWriter_OptionalSByte : ISpanReaderWriter<SByte?>
+    internal sealed class SpanReaderWriter_OptionalSByte : SpanReaderWriter<SByte?>
     {
         private static readonly SpanReaderWriter_OptionalSByte _instance = new();
         public static SpanReaderWriter_OptionalSByte Instance => _instance;
-        public SByte? ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        protected sealed override SByte? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
         {
             return blockSpan[flagsOffset] == 0 ? null : (SByte)blockSpan[valueOffset];
         }
 
-        public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, SByte? value)
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, SByte? value)
         {
             if (value.HasValue)
             {
@@ -431,147 +434,371 @@ namespace DTOMaker.Runtime.NetStrux
             }
         }
     }
-    internal sealed class SpanReaderWriter_RequiredSByte : ISpanReaderWriter<SByte>
+    internal sealed class SpanReaderWriter_RequiredSByte : SpanReaderWriter<SByte>
     {
         private static readonly SpanReaderWriter_RequiredSByte _instance = new();
         public static SpanReaderWriter_RequiredSByte Instance => _instance;
-        public SByte ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        protected sealed override SByte OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
         {
             return (SByte)blockSpan[valueOffset];
         }
 
-        public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, SByte value)
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, SByte value)
         {
             blockSpan[valueOffset] = (byte)value;
         }
     }
-    internal sealed class SpanReaderWriter_OptionalInt16 : ISpanReaderWriter<Int16?>
+    internal sealed class SpanReaderWriter_OptionalInt16 : SpanReaderWriter<Int16?>
     {
         private static readonly SpanReaderWriter_OptionalInt16 _instance = new();
         public static SpanReaderWriter_OptionalInt16 Instance => _instance;
-        public Int16? ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        protected sealed override Int16? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
         {
-            return blockSpan[flagsOffset] == 0 ? null : BinaryPrimitives.ReadInt16LittleEndian(blockSpan.Slice(valueOffset, valueLength));
+            if (blockSpan[flagsOffset] == 0) return null;
+            return Codec_Int16_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
         }
 
-        public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int16? value)
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int16? value)
         {
-            if (value.HasValue)
-            {
-                blockSpan[flagsOffset] = (byte)1;
-                BinaryPrimitives.WriteInt16LittleEndian(blockSpan.Slice(valueOffset, valueLength), value.Value);
-            }
-            else
-            {
-                blockSpan[flagsOffset] = (byte)0;
-                blockSpan.Slice(valueOffset, valueLength).Clear();
-            }
+            blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
+            var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+            if (value.HasValue) Codec_Int16_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
         }
     }
-    internal sealed class SpanReaderWriter_RequiredInt16 : ISpanReaderWriter<Int16>
+    internal sealed class SpanReaderWriter_RequiredInt16 : SpanReaderWriter<Int16>
     {
         private static readonly SpanReaderWriter_RequiredInt16 _instance = new();
         public static SpanReaderWriter_RequiredInt16 Instance => _instance;
-        public Int16 ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        protected sealed override Int16 OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
         {
-            return BinaryPrimitives.ReadInt16LittleEndian(blockSpan.Slice(valueOffset, valueLength));
+            return Codec_Int16_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
         }
 
-        public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int16 value)
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int16 value)
         {
-            BinaryPrimitives.WriteInt16LittleEndian(blockSpan.Slice(valueOffset, valueLength), value);
+            Codec_Int16_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
         }
     }
-    internal sealed class SpanReaderWriter_OptionalInt32 : ISpanReaderWriter<Int32?>
+    internal sealed class SpanReaderWriter_OptionalInt32 : SpanReaderWriter<Int32?>
     {
         private static readonly SpanReaderWriter_OptionalInt32 _instance = new();
         public static SpanReaderWriter_OptionalInt32 Instance => _instance;
-        public Int32? ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        protected sealed override Int32? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
         {
-            return blockSpan[flagsOffset] == 0 ? null : BinaryPrimitives.ReadInt32LittleEndian(blockSpan.Slice(valueOffset, valueLength));
+            if (blockSpan[flagsOffset] == 0) return null;
+            return Codec_Int32_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
         }
 
-        public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int32? value)
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int32? value)
         {
-            if (value.HasValue)
-            {
-                blockSpan[flagsOffset] = (byte)1;
-                BinaryPrimitives.WriteInt32LittleEndian(blockSpan.Slice(valueOffset, valueLength), value.Value);
-            }
-            else
-            {
-                blockSpan[flagsOffset] = (byte)0;
-                blockSpan.Slice(valueOffset, valueLength).Clear();
-            }
+            blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
+            var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+            if (value.HasValue) Codec_Int32_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
         }
     }
-    internal sealed class SpanReaderWriter_RequiredInt32 : ISpanReaderWriter<Int32>
+    internal sealed class SpanReaderWriter_RequiredInt32 : SpanReaderWriter<Int32>
     {
         private static readonly SpanReaderWriter_RequiredInt32 _instance = new();
         public static SpanReaderWriter_RequiredInt32 Instance => _instance;
-        public Int32 ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        protected sealed override Int32 OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
         {
-            return BinaryPrimitives.ReadInt32LittleEndian(blockSpan.Slice(valueOffset, valueLength));
+            return Codec_Int32_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
         }
 
-        public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int32 value)
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int32 value)
         {
-            BinaryPrimitives.WriteInt32LittleEndian(blockSpan.Slice(valueOffset, valueLength), value);
+            Codec_Int32_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
         }
     }
-    internal sealed class SpanReaderWriter_OptionalInt64 : ISpanReaderWriter<Int64?>
+    internal sealed class SpanReaderWriter_OptionalInt64 : SpanReaderWriter<Int64?>
     {
         private static readonly SpanReaderWriter_OptionalInt64 _instance = new();
         public static SpanReaderWriter_OptionalInt64 Instance => _instance;
-        public Int64? ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        protected sealed override Int64? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
         {
-            return blockSpan[flagsOffset] == 0 ? null : BinaryPrimitives.ReadInt64LittleEndian(blockSpan.Slice(valueOffset, valueLength));
+            if (blockSpan[flagsOffset] == 0) return null;
+            return Codec_Int64_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
         }
 
-        public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int64? value)
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int64? value)
         {
-            if (value.HasValue)
-            {
-                blockSpan[flagsOffset] = (byte)1;
-                BinaryPrimitives.WriteInt64LittleEndian(blockSpan.Slice(valueOffset, valueLength), value.Value);
-            }
-            else
-            {
-                blockSpan[flagsOffset] = (byte)0;
-                blockSpan.Slice(valueOffset, valueLength).Clear();
-            }
+            blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
+            var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+            if (value.HasValue) Codec_Int64_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
         }
     }
-    internal sealed class SpanReaderWriter_RequiredInt64 : ISpanReaderWriter<Int64>
+    internal sealed class SpanReaderWriter_RequiredInt64 : SpanReaderWriter<Int64>
     {
         private static readonly SpanReaderWriter_RequiredInt64 _instance = new();
         public static SpanReaderWriter_RequiredInt64 Instance => _instance;
-        public Int64 ReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        protected sealed override Int64 OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
         {
-            return BinaryPrimitives.ReadInt64LittleEndian(blockSpan.Slice(valueOffset, valueLength));
+            return Codec_Int64_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
         }
 
-        public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int64 value)
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int64 value)
         {
-            BinaryPrimitives.WriteInt64LittleEndian(blockSpan.Slice(valueOffset, valueLength), value);
+            Codec_Int64_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
+        }
+    }
+    internal sealed class SpanReaderWriter_OptionalUInt16 : SpanReaderWriter<UInt16?>
+    {
+        private static readonly SpanReaderWriter_OptionalUInt16 _instance = new();
+        public static SpanReaderWriter_OptionalUInt16 Instance => _instance;
+        protected sealed override UInt16? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            if (blockSpan[flagsOffset] == 0) return null;
+            return Codec_UInt16_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, UInt16? value)
+        {
+            blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
+            var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+            if (value.HasValue) Codec_UInt16_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
+        }
+    }
+    internal sealed class SpanReaderWriter_RequiredUInt16 : SpanReaderWriter<UInt16>
+    {
+        private static readonly SpanReaderWriter_RequiredUInt16 _instance = new();
+        public static SpanReaderWriter_RequiredUInt16 Instance => _instance;
+        protected sealed override UInt16 OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            return Codec_UInt16_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, UInt16 value)
+        {
+            Codec_UInt16_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
+        }
+    }
+    internal sealed class SpanReaderWriter_OptionalUInt32 : SpanReaderWriter<UInt32?>
+    {
+        private static readonly SpanReaderWriter_OptionalUInt32 _instance = new();
+        public static SpanReaderWriter_OptionalUInt32 Instance => _instance;
+        protected sealed override UInt32? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            if (blockSpan[flagsOffset] == 0) return null;
+            return Codec_UInt32_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, UInt32? value)
+        {
+            blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
+            var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+            if (value.HasValue) Codec_UInt32_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
+        }
+    }
+    internal sealed class SpanReaderWriter_RequiredUInt32 : SpanReaderWriter<UInt32>
+    {
+        private static readonly SpanReaderWriter_RequiredUInt32 _instance = new();
+        public static SpanReaderWriter_RequiredUInt32 Instance => _instance;
+        protected sealed override UInt32 OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            return Codec_UInt32_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, UInt32 value)
+        {
+            Codec_UInt32_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
+        }
+    }
+    internal sealed class SpanReaderWriter_OptionalUInt64 : SpanReaderWriter<UInt64?>
+    {
+        private static readonly SpanReaderWriter_OptionalUInt64 _instance = new();
+        public static SpanReaderWriter_OptionalUInt64 Instance => _instance;
+        protected sealed override UInt64? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            if (blockSpan[flagsOffset] == 0) return null;
+            return Codec_UInt64_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, UInt64? value)
+        {
+            blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
+            var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+            if (value.HasValue) Codec_UInt64_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
+        }
+    }
+    internal sealed class SpanReaderWriter_RequiredUInt64 : SpanReaderWriter<UInt64>
+    {
+        private static readonly SpanReaderWriter_RequiredUInt64 _instance = new();
+        public static SpanReaderWriter_RequiredUInt64 Instance => _instance;
+        protected sealed override UInt64 OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            return Codec_UInt64_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, UInt64 value)
+        {
+            Codec_UInt64_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
+        }
+    }
+#if NET5_0_OR_GREATER
+    internal sealed class SpanReaderWriter_OptionalHalf : SpanReaderWriter<Half?>
+    {
+        private static readonly SpanReaderWriter_OptionalHalf _instance = new();
+        public static SpanReaderWriter_OptionalHalf Instance => _instance;
+        protected sealed override Half? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            if (blockSpan[flagsOffset] == 0) return null;
+            return Codec_Half_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Half? value)
+        {
+            blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
+            var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+            if (value.HasValue) Codec_Half_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
+        }
+    }
+    internal sealed class SpanReaderWriter_RequiredHalf : SpanReaderWriter<Half>
+    {
+        private static readonly SpanReaderWriter_RequiredHalf _instance = new();
+        public static SpanReaderWriter_RequiredHalf Instance => _instance;
+        protected sealed override Half OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            return Codec_Half_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Half value)
+        {
+            Codec_Half_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
+        }
+    }
+#endif
+    internal sealed class SpanReaderWriter_OptionalSingle : SpanReaderWriter<Single?>
+    {
+        private static readonly SpanReaderWriter_OptionalSingle _instance = new();
+        public static SpanReaderWriter_OptionalSingle Instance => _instance;
+        protected sealed override Single? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            if (blockSpan[flagsOffset] == 0) return null;
+            return Codec_Single_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Single? value)
+        {
+            blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
+            var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+            if (value.HasValue) Codec_Single_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
+        }
+    }
+    internal sealed class SpanReaderWriter_RequiredSingle : SpanReaderWriter<Single>
+    {
+        private static readonly SpanReaderWriter_RequiredSingle _instance = new();
+        public static SpanReaderWriter_RequiredSingle Instance => _instance;
+        protected sealed override Single OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            return Codec_Single_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Single value)
+        {
+            Codec_Single_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
+        }
+    }
+    internal sealed class SpanReaderWriter_OptionalDouble : SpanReaderWriter<Double?>
+    {
+        private static readonly SpanReaderWriter_OptionalDouble _instance = new();
+        public static SpanReaderWriter_OptionalDouble Instance => _instance;
+        protected sealed override Double? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            if (blockSpan[flagsOffset] == 0) return null;
+            return Codec_Double_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Double? value)
+        {
+            blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
+            var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+            if (value.HasValue) Codec_Double_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
+        }
+    }
+    internal sealed class SpanReaderWriter_RequiredDouble : SpanReaderWriter<Double>
+    {
+        private static readonly SpanReaderWriter_RequiredDouble _instance = new();
+        public static SpanReaderWriter_RequiredDouble Instance => _instance;
+        protected sealed override Double OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            return Codec_Double_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Double value)
+        {
+            Codec_Double_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
+        }
+    }
+    internal sealed class SpanReaderWriter_OptionalString : SpanReaderWriter<String?>
+    {
+        private static readonly SpanReaderWriter_OptionalString _instance = new();
+        public static SpanReaderWriter_OptionalString Instance => _instance;
+        protected sealed override String? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+            var length = valueSpan[0];
+            if (length == Byte.MaxValue) return null;
+            if (length == 0) return string.Empty;
+#if NET5_0_OR_GREATER
+            return Encoding.UTF8.GetString(valueSpan.Slice(1, length));
+#else
+            return Encoding.UTF8.GetString(valueSpan.Slice(1, length).ToArray());
+#endif
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, String? value)
+        {
+            var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+            valueSpan.Clear();
+            if (value is null)
+            {
+                valueSpan[0] = Byte.MaxValue;
+                return;
+            }
+#if NET5_0_OR_GREATER
+            int lengthInBytes = Encoding.UTF8.GetBytes(value, valueSpan.Slice(1));
+            valueSpan[0] = (byte)lengthInBytes;
+#else
+            byte[] bytes = Encoding.UTF8.GetBytes(value);
+            bytes.AsSpan().CopyTo(valueSpan.Slice(1));
+            valueSpan[0] = (byte)bytes.Length;
+#endif
         }
     }
     internal static class CodecFactory
     {
-        public static ISpanReaderWriter<T> GetCodec<T>()
+        public static SpanReaderWriter<T> GetCodec<T>()
         {
-            if (typeof(T) == typeof(Boolean)) return (ISpanReaderWriter<T>)(ISpanReaderWriter<Boolean>)SpanReaderWriter_RequiredBoolean.Instance;
-            if (typeof(T) == typeof(Boolean?)) return (ISpanReaderWriter<T>)(ISpanReaderWriter<Boolean?>)SpanReaderWriter_OptionalBoolean.Instance;
-            if (typeof(T) == typeof(SByte)) return (ISpanReaderWriter<T>)(ISpanReaderWriter<SByte>)SpanReaderWriter_RequiredSByte.Instance;
-            if (typeof(T) == typeof(SByte?)) return (ISpanReaderWriter<T>)(ISpanReaderWriter<SByte?>)SpanReaderWriter_OptionalSByte.Instance;
-            if (typeof(T) == typeof(Int16)) return (ISpanReaderWriter<T>)(ISpanReaderWriter<Int16>)SpanReaderWriter_RequiredInt16.Instance;
-            if (typeof(T) == typeof(Int16?)) return (ISpanReaderWriter<T>)(ISpanReaderWriter<Int16?>)SpanReaderWriter_OptionalInt16.Instance;
-            if (typeof(T) == typeof(Int32)) return (ISpanReaderWriter<T>)(ISpanReaderWriter<Int32>)SpanReaderWriter_RequiredInt32.Instance;
-            if (typeof(T) == typeof(Int32?)) return (ISpanReaderWriter<T>)(ISpanReaderWriter<Int32?>)SpanReaderWriter_OptionalInt32.Instance;
-            if (typeof(T) == typeof(Int64)) return (ISpanReaderWriter<T>)(ISpanReaderWriter<Int64>)SpanReaderWriter_RequiredInt64.Instance;
-            if (typeof(T) == typeof(Int64?)) return (ISpanReaderWriter<T>)(ISpanReaderWriter<Int64?>)SpanReaderWriter_OptionalInt64.Instance;
-            if (typeof(T) == typeof(Byte)) return (ISpanReaderWriter<T>)(ISpanReaderWriter<Byte>)SpanReaderWriter_RequiredByte.Instance;
-            if (typeof(T) == typeof(Byte?)) return (ISpanReaderWriter<T>)(ISpanReaderWriter<Byte?>)SpanReaderWriter_OptionalByte.Instance;
+            // todo: Guid, Decimal, Int128, String, Octets
+            if (typeof(T) == typeof(Boolean)) return SpanReaderWriter_RequiredBoolean.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Boolean?)) return SpanReaderWriter_OptionalBoolean.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(SByte)) return SpanReaderWriter_RequiredSByte.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(SByte?)) return SpanReaderWriter_OptionalSByte.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Byte)) return SpanReaderWriter_RequiredByte.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Byte?)) return SpanReaderWriter_OptionalByte.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Int16)) return SpanReaderWriter_RequiredInt16.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Int16?)) return SpanReaderWriter_OptionalInt16.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Int32)) return SpanReaderWriter_RequiredInt32.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Int32?)) return SpanReaderWriter_OptionalInt32.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Int64)) return SpanReaderWriter_RequiredInt64.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Int64?)) return SpanReaderWriter_OptionalInt64.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(UInt16)) return SpanReaderWriter_RequiredUInt16.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(UInt16?)) return SpanReaderWriter_OptionalUInt16.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(UInt32)) return SpanReaderWriter_RequiredUInt32.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(UInt32?)) return SpanReaderWriter_OptionalUInt32.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(UInt64)) return SpanReaderWriter_RequiredUInt64.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(UInt64?)) return SpanReaderWriter_OptionalUInt64.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+#if NET5_0_OR_GREATER
+            if (typeof(T) == typeof(Half)) return SpanReaderWriter_RequiredHalf.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Half?)) return SpanReaderWriter_OptionalHalf.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+#endif
+            if (typeof(T) == typeof(Single)) return SpanReaderWriter_RequiredSingle.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Single?)) return SpanReaderWriter_OptionalSingle.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Double)) return SpanReaderWriter_RequiredDouble.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Double?)) return SpanReaderWriter_OptionalDouble.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+
+            if (typeof(T) == typeof(String)) return SpanReaderWriter_OptionalString.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+
             throw new NotImplementedException($"Unsupported type: {typeof(T).FullName}"); // todo remove this
             throw new NotSupportedException($"Unsupported type: {typeof(T).FullName}");
         }
@@ -590,8 +817,8 @@ namespace DTOMaker.Runtime.NetStrux
     }
     public sealed class FieldDefn<T> : FieldDefnBase
     {
-        private readonly ISpanReaderWriter<T> _codec;
-        private FieldDefn(int valueOffset, int valueLength, int flagsOffset, ISpanReaderWriter<T> codec)
+        private readonly SpanReaderWriter<T> _codec;
+        private FieldDefn(int valueOffset, int valueLength, int flagsOffset, SpanReaderWriter<T> codec)
             : base(valueOffset, valueLength, flagsOffset)
         {
             _codec = codec;
