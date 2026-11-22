@@ -762,7 +762,7 @@ public partial class EntityGenerator
                             Emit("            get");
                             Emit("            {");
                             Emit("                var bits = new Bits32(Codec_UInt32_LE.ReadFromSpan(_readonlyLocalBlock.Slice(T_BitsFieldOffset_, T_BitsFieldLength_).Span));");
-                            Emit("                if (bits.GetBit(T_NullBitPosition_)) return null;");
+                            Emit("                if (!bits.GetBit(T_NullBitPosition_)) return null;");
                             Emit("                T_NativeStructType_ nativeValue = Codec_T_NativeStructType__T_MemberBELE_.ReadFromSpan(_readonlyLocalBlock.Slice(T_NullableCustomStructFieldOffset_, T_FieldLength_).Span);");
                             Emit("                return T_ConverterSpace_.T_StructConverterName_.ToCustom(nativeValue);");
                             Emit("            }");
@@ -770,7 +770,7 @@ public partial class EntityGenerator
                             Emit("            {");
                             Emit("                ThrowIfFrozen();");
                             Emit("                Bits32 oldBits = new Bits32(Codec_UInt32_LE.ReadFromSpan(_readonlyLocalBlock.Slice(T_BitsFieldOffset_, T_BitsFieldLength_).Span));");
-                            Emit("                Bits32 newBits = oldBits.SetBit(T_NullBitPosition_, !value.HasValue);");
+                            Emit("                Bits32 newBits = oldBits.SetBit(T_NullBitPosition_, value.HasValue);");
                             Emit("                if (newBits != oldBits)");
                             Emit("                {");
                             Emit("                    Codec_UInt32_LE.WriteToSpan(_writableLocalBlock.Slice(T_BitsFieldOffset_, T_BitsFieldLength_).Span, newBits.Data);");
@@ -799,14 +799,14 @@ public partial class EntityGenerator
                             Emit("            get");
                             Emit("            {");
                             Emit("                var bits = new Bits32(Codec_UInt32_LE.ReadFromSpan(_readonlyLocalBlock.Slice(T_BitsFieldOffset_, T_BitsFieldLength_).Span));");
-                            Emit("                if (bits.GetBit(T_NullBitPosition_)) return null;");
+                            Emit("                if (!bits.GetBit(T_NullBitPosition_)) return null;");
                             Emit("                return Codec_T_NativeStructType__T_MemberBELE_.ReadFromSpan(_readonlyLocalBlock.Slice(T_NullableNativeStructFieldOffset_, T_FieldLength_).Span);");
                             Emit("            }");
                             Emit("            set");
                             Emit("            {");
                             Emit("                ThrowIfFrozen();");
                             Emit("                Bits32 oldBits = new Bits32(Codec_UInt32_LE.ReadFromSpan(_readonlyLocalBlock.Slice(T_BitsFieldOffset_, T_BitsFieldLength_).Span));");
-                            Emit("                Bits32 newBits = oldBits.SetBit(T_NullBitPosition_, !value.HasValue);");
+                            Emit("                Bits32 newBits = oldBits.SetBit(T_NullBitPosition_, value.HasValue);");
                             Emit("                if (newBits != oldBits)");
                             Emit("                {");
                             Emit("                    Codec_UInt32_LE.WriteToSpan(_writableLocalBlock.Slice(T_BitsFieldOffset_, T_BitsFieldLength_).Span, newBits.Data);");

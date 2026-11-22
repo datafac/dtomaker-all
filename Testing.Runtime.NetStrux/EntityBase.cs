@@ -730,8 +730,8 @@ namespace DTOMaker.Runtime.NetStrux
         protected sealed override String? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
         {
             var valueSpan = blockSpan.Slice(valueOffset, valueLength);
-            var length = valueSpan[0];
-            if (length == Byte.MaxValue) return null;
+            int length = (int)valueSpan[0] - 1;
+            if (length == -1) return null;
             if (length == 0) return string.Empty;
 #if NET5_0_OR_GREATER
             return Encoding.UTF8.GetString(valueSpan.Slice(1, length));
@@ -744,19 +744,22 @@ namespace DTOMaker.Runtime.NetStrux
         {
             var valueSpan = blockSpan.Slice(valueOffset, valueLength);
             valueSpan.Clear();
-            if (value is null)
+            if (value is null) return;
+            if (value.Length == 0)
             {
-                valueSpan[0] = Byte.MaxValue;
-                return;
+                valueSpan[0] = 1;
             }
+            else
+            {
 #if NET5_0_OR_GREATER
-            int lengthInBytes = Encoding.UTF8.GetBytes(value, valueSpan.Slice(1));
-            valueSpan[0] = (byte)lengthInBytes;
+                int length = Encoding.UTF8.GetBytes(value, valueSpan.Slice(1));
+                valueSpan[0] = (byte)(length + 1);
 #else
-            byte[] bytes = Encoding.UTF8.GetBytes(value);
-            bytes.AsSpan().CopyTo(valueSpan.Slice(1));
-            valueSpan[0] = (byte)bytes.Length;
+                byte[] bytes = Encoding.UTF8.GetBytes(value);
+                bytes.AsSpan().CopyTo(valueSpan.Slice(1));
+                valueSpan[0] = (byte)(bytes.Length + 1);
 #endif
+            }
         }
     }
     internal static class CodecFactory

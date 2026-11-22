@@ -41,10 +41,11 @@ public partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IPacka
 [MemoryPackable]
 public partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IPackable<Simple>
 {
-    protected override IEntityBase OnShallowCopy() => new Simple() { Field1 = this.Field1, Field2 = this.Field2, Field3 = this.Field3 };
+    protected override IEntityBase OnShallowCopy() => new Simple() { Field1 = this.Field1, Field2 = this.Field2, Field3 = this.Field3, Field4 = this.Field4 };
     [MemoryPackInclude] public Int64 Field1 { get; set; }
     [MemoryPackInclude] public Int64? Field2 { get; set; }
     [MemoryPackInclude] public String? Field3 { get; set; }
+    [MemoryPackInclude] public String Field4 { get; set; } = string.Empty;
 
     public bool Equals(Simple? other)
     {
@@ -54,6 +55,7 @@ public partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IPackable
         if (Field1 != other.Field1) return false;
         if (Field2 != other.Field2) return false;
         if (Field3 != other.Field3) return false;
+        if (Field4 != other.Field4) return false;
         return true;
     }
 
@@ -65,6 +67,7 @@ public partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IPackable
         hasher.Add(Field1);
         hasher.Add(Field2);
         hasher.Add(Field3);
+        hasher.Add(Field4);
         return hasher.ToHashCode();
     }
 

@@ -34,6 +34,7 @@ public class Roundtrip_Simple
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
+        orig.Field4 = "0123456789";
         await orig.Pack(_dataStore, CancellationToken.None);
         var buffer = MemoryPackSerializer.Serialize<Testing.ModelsBasic.MemPack.Simple>(orig);
         var copy = MemoryPackSerializer.Deserialize<Testing.ModelsBasic.MemPack.Simple>(buffer);
@@ -52,6 +53,7 @@ public class Roundtrip_Simple
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
+        orig.Field4 = "0123456789";
         orig.Freeze();
         var buffer = orig.SerializeToMessagePack<Testing.ModelsBasic.MsgPack2.Simple>();
         var copy = buffer.DeserializeFromMessagePack<Testing.ModelsBasic.MsgPack2.Simple>();
@@ -70,6 +72,7 @@ public class Roundtrip_Simple
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
+        orig.Field4 = "0123456789";
         await orig.Pack(_dataStore, CancellationToken.None);
         var buffer = orig.SerializeSync();
         var copy = Testing.ModelsBasic.NetStrux.Simple.DeserializeFrom(buffer.Span);
@@ -88,6 +91,7 @@ public class Roundtrip_Simple
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
+        orig.Field4 = "0123456789";
         await orig.Pack(_dataStore, CancellationToken.None);
         var buffer = orig.SerializeSync();
         var copy = new Testing.ModelsBasic.MemBlocks.Simple(buffer);
@@ -106,6 +110,7 @@ public class Roundtrip_Simple
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
+        orig.Field4 = "0123456789";
         orig.Freeze();
         string buffer = DTOMaker.Runtime.JsonSystemText.SerializationHelpers.SerializeToJson(orig);
         var copy = DTOMaker.Runtime.JsonSystemText.SerializationHelpers.DeserializeFromJson<Testing.ModelsBasic.JsonSystemText.Simple>(buffer);
@@ -124,6 +129,7 @@ public class Roundtrip_Simple
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
+        orig.Field4 = "0123456789";
         orig.Freeze();
         string buffer = DTOMaker.Runtime.JsonNewtonSoft.SerializationHelpers.SerializeToJson(orig);
         var copy = DTOMaker.Runtime.JsonNewtonSoft.SerializationHelpers.DeserializeFromJson<Testing.ModelsBasic.JsonNewtonSoft.Simple>(buffer);

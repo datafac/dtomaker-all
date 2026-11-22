@@ -89,8 +89,8 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimple, IEquatable<Simple>, IPackable<Simple>
 {
     public const int EntityId = 2;
-    private BlockB064 _block = default;
-    private static readonly int DeclaredBlockSize = 64; // todo generated
+    private BlockB128 _block = default;
+    private static readonly int DeclaredBlockSize = 128; // todo generated
     public new static readonly int BlockOffset = DTOMaker.Runtime.NetStrux.EntityBase.TotalLength;
     public new static readonly int BlockLength = DeclaredBlockSize;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
@@ -131,8 +131,19 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
         set => Field003_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
     }
 
+    // -------------------- Field004 ----------------------------------------
+    private static readonly int? Field004_Size = 32; // todo generated
+    private static readonly BlockMap Field004_Map = Field003_Map.AddField<String>(Field004_Size);
+    private static readonly FieldDefn<String> Field004_Def = (FieldDefn<String>)Field004_Map.LastAdded;
+
+    public String Field4
+    {
+        get => Field004_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block)) ?? string.Empty;
+        set => Field004_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
+    }
+
     // -------------------- fields end ----------------------------------------
-    private static readonly BlockMap Field999_Map = Field003_Map;
+    private static readonly BlockMap Field999_Map = Field004_Map;
     private static readonly BlockMap Checked_Map = Field999_Map
         .CheckDeclaredBlockSize(DeclaredBlockSize)
         .AddValidationErrors();
