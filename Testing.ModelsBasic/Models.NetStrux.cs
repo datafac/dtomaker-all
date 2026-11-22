@@ -13,8 +13,9 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 {
     public const int EntityId = 1;
     private BlockB008 _block = default;
+    private static readonly int DeclaredBlockSize = 8; // todo generated
     public new static readonly int BlockOffset = DTOMaker.Runtime.NetStrux.EntityBase.TotalLength;
-    public new static readonly int BlockLength = 8; // todo _block.StaticSize
+    public new static readonly int BlockLength = DeclaredBlockSize;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
 
     // ==================== fields begin ========================================
@@ -22,17 +23,30 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 
     // -------------------- fields end ----------------------------------------
     private static readonly BlockMap Field999_Map = Field000_Map;
-
-    //private static readonly int DeclaredBlockSize = _block.BlockSize;
-    private static readonly int ComputedBlockSize = Field999_Map.BlockSize;
+    private static readonly BlockMap Checked_Map = Field999_Map
+        .CheckDeclaredBlockSize(DeclaredBlockSize)
+        .AddValidationErrors();
+    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
 
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new Nothing(this);
 
-    public Nothing() : base(Nothing.EntityId) { }
-    public Nothing(ReadOnlySpan<byte> buffer) : base(Nothing.EntityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
-    public Nothing(Nothing source) : base(source) { _block = source._block; }
+    public Nothing() : base(Nothing.EntityId)
+    {
+        CheckMapIsValid(typeof(Nothing), FirstMapError);
+    }
+    public Nothing(ReadOnlySpan<byte> buffer) : base(Nothing.EntityId, buffer)
+    {
+        CheckMapIsValid(typeof(Nothing), FirstMapError);
+        _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
+    }
+
+    public Nothing(Nothing source) : base(source)
+    {
+        CheckMapIsValid(typeof(Nothing), FirstMapError);
+        _block = source._block;
+    }
 
     protected override void OnSerialize(Span<byte> target)
     {
@@ -76,8 +90,9 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
 {
     public const int EntityId = 2;
     private BlockB064 _block = default;
+    private static readonly int DeclaredBlockSize = 64; // todo generated
     public new static readonly int BlockOffset = DTOMaker.Runtime.NetStrux.EntityBase.TotalLength;
-    public new static readonly int BlockLength = 64; // todo _block.StaticSize
+    public new static readonly int BlockLength = DeclaredBlockSize;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
 
     // ==================== fields begin ========================================
@@ -118,17 +133,30 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
 
     // -------------------- fields end ----------------------------------------
     private static readonly BlockMap Field999_Map = Field003_Map;
-
-    //private static readonly int DeclaredBlockSize = _block.BlockSize;
-    private static readonly int ComputedBlockSize = Field999_Map.BlockSize;
+    private static readonly BlockMap Checked_Map = Field999_Map
+        .CheckDeclaredBlockSize(DeclaredBlockSize)
+        .AddValidationErrors();
+    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
 
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new Simple(this);
 
-    public Simple() : base(Simple.EntityId) { }
-    public Simple(ReadOnlySpan<byte> buffer) : base(Simple.EntityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
-    public Simple(Simple source) : base(source) { _block = source._block; }
+    public Simple() : base(Simple.EntityId)
+    {
+        CheckMapIsValid(typeof(Simple), FirstMapError);
+    }
+    public Simple(ReadOnlySpan<byte> buffer) : base(Simple.EntityId, buffer)
+    {
+        CheckMapIsValid(typeof(Simple), FirstMapError);
+        _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
+    }
+
+    public Simple(Simple source) : base(source)
+    {
+        CheckMapIsValid(typeof(Simple), FirstMapError);
+        _block = source._block;
+    }
 
     protected override void OnSerialize(Span<byte> target)
     {

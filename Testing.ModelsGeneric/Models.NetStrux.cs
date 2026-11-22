@@ -5,6 +5,7 @@ using DTOMaker.Runtime;
 using DTOMaker.Runtime.NetStrux;
 using System;
 using System.Buffers;
+using System.Data;
 using System.IO;
 using System.Numerics;
 
@@ -14,8 +15,9 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
 {
     public const int EntityId = 2;
     private BlockB064 _block = default;
+    private static readonly int DeclaredBlockSize = 64; // todo generated
     public new static readonly int BlockOffset = DTOMaker.Runtime.NetStrux.EntityBase.TotalLength;
-    public new static readonly int BlockLength = 64; // todo _block.StaticSize
+    public new static readonly int BlockLength = DeclaredBlockSize;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
 
     // ==================== fields begin ========================================
@@ -43,54 +45,30 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
         set => Field002_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
     }
 
-    //// -------------------- Field003 ----------------------------------------
-    //private static readonly BlockMap Field003_Map = Field002_Map.AddField<String>(32);
-    //private static readonly FieldDef Field003_Def = Field003_Map.LastAdded;
-    //public String? Field3
-    //{
-    //    get
-    //    {
-    //        var blockSpan = BlockHelper.AsReadOnlySpan(ref _block);
-    //        var valueSpan = blockSpan.Slice(Field003_Def.Offset, Field003_Def.Length);
-    //        var length = valueSpan[0];
-    //        if (length == Byte.MaxValue) return null;
-    //        if (length == 0) return string.Empty;
-    //        return Encoding.UTF8.GetString(valueSpan.Slice(1, length));
-    //    }
-
-    //    set
-    //    {
-    //        ThrowIfFrozen();
-    //        var blockSpan = BlockHelper.AsWritableSpan(ref _block);
-    //        var valueSpan = blockSpan.Slice(Field003_Def.Offset, Field003_Def.Length);
-    //        valueSpan.Clear();
-    //        if (value is null)
-    //        {
-    //            valueSpan[0] = Byte.MaxValue;
-    //            return;
-    //        }
-    //        if (Encoding.UTF8.TryGetBytes(value, valueSpan.Slice(1), out int lengthInBytes))
-    //        {
-    //            valueSpan[0] = (byte)lengthInBytes;
-    //        }
-    //        else
-    //        {
-    //            throw new ArgumentException($"String value is too long to fit in {Field003_Def.Length - 1} bytes.");
-    //        }
-    //    }
-    //}
-
     // -------------------- fields end ----------------------------------------
     private static readonly BlockMap Field999_Map = Field002_Map;
-
-    //private static readonly int DeclaredBlockSize = _block.BlockSize;
-    private static readonly int ComputedBlockSize = Field999_Map.BlockSize;
+    private static readonly BlockMap Checked_Map = Field999_Map
+        .CheckDeclaredBlockSize(DeclaredBlockSize)
+        .AddValidationErrors();
+    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
 
     // ==================== fields end ========================================
 
-    protected Couple(int entityId) : base(entityId) { }
-    protected Couple(int entityId, ReadOnlySpan<byte> buffer) : base(entityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
-    protected Couple(Couple<T1, T2> source) : base(source) { _block = source._block; }
+    protected Couple(int entityId) : base(entityId)
+    {
+        CheckMapIsValid(typeof(Couple<T1, T2>), FirstMapError);
+    }
+    protected Couple(int entityId, ReadOnlySpan<byte> buffer) : base(entityId, buffer)
+    {
+        CheckMapIsValid(typeof(Couple<T1, T2>), FirstMapError);
+        _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
+    }
+
+    protected Couple(Couple<T1, T2> source) : base(source)
+    {
+        CheckMapIsValid(typeof(Couple<T1, T2>), FirstMapError);
+        _block = source._block;
+    }
 
     protected override void OnSerialize(Span<byte> target)
     {
@@ -134,8 +112,9 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
 {
     public new const int EntityId = 11;
     private BlockB008 _block = default;
+    private static readonly int DeclaredBlockSize = 8;
     public new static readonly int BlockOffset = Couple<int, string>.TotalLength;
-    public new static readonly int BlockLength = 8; // todo _block.StaticSize
+    public new static readonly int BlockLength = DeclaredBlockSize;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
 
     // ==================== fields begin ========================================
@@ -143,17 +122,30 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
 
     // -------------------- fields end ----------------------------------------
     private static readonly BlockMap Field999_Map = Field000_Map;
-
-    //private static readonly int DeclaredBlockSize = _block.BlockSize;
-    private static readonly int ComputedBlockSize = Field999_Map.BlockSize;
+    private static readonly BlockMap Checked_Map = Field999_Map
+        .CheckDeclaredBlockSize(DeclaredBlockSize)
+        .AddValidationErrors();
+    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
 
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new MyCoupleA(this);
 
-    public MyCoupleA() : base(MyCoupleA.EntityId) { }
-    public MyCoupleA(ReadOnlySpan<byte> buffer) : base(MyCoupleA.EntityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
-    public MyCoupleA(MyCoupleA source) : base(source) { _block = source._block; }
+    public MyCoupleA() : base(MyCoupleA.EntityId)
+    {
+        CheckMapIsValid(typeof(MyCoupleA), FirstMapError);
+    }
+    public MyCoupleA(ReadOnlySpan<byte> buffer) : base(MyCoupleA.EntityId, buffer)
+    {
+        CheckMapIsValid(typeof(MyCoupleA), FirstMapError);
+        _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
+    }
+
+    public MyCoupleA(MyCoupleA source) : base(source)
+    {
+        CheckMapIsValid(typeof(MyCoupleA), FirstMapError);
+        _block = source._block;
+    }
 
     protected override void OnSerialize(Span<byte> target)
     {

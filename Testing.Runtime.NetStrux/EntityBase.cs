@@ -1,12 +1,12 @@
 ﻿using DataFac.Memory;
 using DataFac.Storage;
-using DataFac.UnsafeHelpers;
 using DTOMaker.Models;
 using System;
-using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections;
+using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
@@ -19,6 +19,13 @@ namespace DTOMaker.Runtime.NetStrux
         [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot set {methodName} when frozen.");
         [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsNotFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot call {methodName} when not frozen.");
         [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsNotPackedException(string? methodName) => throw new InvalidOperationException($"Cannot call {methodName} when not packed.");
+        [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowInvalidDataException(string? typeName, string message) => throw new InvalidDataException($"{typeName}: {message}");
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        protected static void CheckMapIsValid(Type type, string? message)
+        {
+            if (message is not null) ThrowInvalidDataException(type.FullName, message);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected void ThrowIfFrozen([CallerMemberName] string? methodName = null)
@@ -848,30 +855,48 @@ namespace DTOMaker.Runtime.NetStrux
         private readonly int _blockSize;
         private readonly BinaryMap _map;
         private readonly ImmutableArray<FieldDefnBase> _fields;
+        private readonly ImmutableArray<string> _errors;
 
         public int BlockSize => _blockSize;
         public ImmutableArray<FieldDefnBase> Fields => _fields;
         public FieldDefnBase LastAdded => _fields[_fields.Length - 1];
+        public ImmutableArray<string> Errors => _errors;
 
 
-        private BlockMap(int blockSize, BinaryMap map, ImmutableArray<FieldDefnBase> fields)
+        private BlockMap(int blockSize, BinaryMap map, ImmutableArray<FieldDefnBase> fields, ImmutableArray<string> errors)
         {
             _blockSize = blockSize;
             _map = map;
             _fields = fields;
+            _errors = errors;
         }
 
-        private static readonly BlockMap _empty = new BlockMap(0, BinaryMap.Empty, ImmutableArray<FieldDefnBase>.Empty);
+        private static readonly BlockMap _empty = new BlockMap(0, BinaryMap.Empty, ImmutableArray<FieldDefnBase>.Empty, ImmutableArray<string>.Empty);
         public static BlockMap Empty => _empty;
 
-        private string? GetFirstValidationError()
+        public string? GetFirstError() => _errors.Length > 0 ? _errors[0] : null;
+
+        public BlockMap AddError(string error)
         {
+            return new BlockMap(_blockSize, _map, _fields, _errors.Add(error));
+        }
+
+        public BlockMap CheckDeclaredBlockSize(int declaredBlockSize)
+        {
+            if (declaredBlockSize >= _blockSize) return this;
+            string error = $"Declared block size ({declaredBlockSize}) is less than compluted block size ({_blockSize}).";
+            return new BlockMap(_blockSize, _map, _fields, _errors.Add(error));
+        }
+
+        public BlockMap AddValidationErrors()
+        {
+            var errors = new List<string>();
             var map = new BitArray(BlockSize);
             foreach (FieldDefnBase field in Fields)
             {
                 // check value alignment
                 if (field.ValueOffset % field.ValueLength != 0)
-                    return $"Value incorrectly aligned (Offset={field.ValueOffset},Length={field.ValueLength})";
+                    errors.Add($"Value incorrectly aligned (Offset={field.ValueOffset},Length={field.ValueLength})");
 
                 // check memory overlaps
                 if (Vacant(map, field.ValueOffset, field.ValueLength))
@@ -880,7 +905,7 @@ namespace DTOMaker.Runtime.NetStrux
                 }
                 else
                 {
-                    return $"Value incorrectly mapped (Offset={field.ValueOffset},Length={field.ValueLength})";
+                    errors.Add($"Value incorrectly mapped (Offset={field.ValueOffset},Length={field.ValueLength})");
                 }
 
                 // check flags byte
@@ -893,17 +918,17 @@ namespace DTOMaker.Runtime.NetStrux
                     }
                     else
                     {
-                        return $"Flags incorrectly mapped (Offset={field.FlagsOffset})";
+                        errors.Add($"Flags incorrectly mapped (Offset={field.FlagsOffset})");
                     }
                 }
             }
-
-            return null;
+            if (errors.Count == 0) return this;
+            return new BlockMap(_blockSize, _map, _fields, _errors.AddRange(errors));
         }
 
         public bool IsValid(bool throwOnError = false)
         {
-            string? reason = GetFirstValidationError();
+            string? reason = GetFirstError();
             if (reason is null)
                 return true;
             if (throwOnError)
@@ -930,75 +955,85 @@ namespace DTOMaker.Runtime.NetStrux
             };
         }
 
-        private static (bool , int ) GetFieldLength<T>(int? fixedSize = null)
+        private static (string?, bool, int) GetFieldLength<T>(int? fixedSize = null)
         {
             // todo: Half, U/Int128
 
-            // check for Nullable<T>
-            if (typeof(T) == typeof(byte?)) return (true, 1);
-            if (typeof(T) == typeof(sbyte?)) return (true, 1);
-            if (typeof(T) == typeof(bool?)) return (true, 1);
+            // todo? enums
 
-            if (typeof(T) == typeof(short?)) return (true, 2);
-            if (typeof(T) == typeof(ushort?)) return (true, 2);
-            if (typeof(T) == typeof(char?)) return (true, 2);
-
-            if (typeof(T) == typeof(int?)) return (true, 4);
-            if (typeof(T) == typeof(uint?)) return (true, 4);
-            if (typeof(T) == typeof(float?)) return (true, 4);
-
-            if (typeof(T) == typeof(long?)) return (true, 8);
-            if (typeof(T) == typeof(ulong?)) return (true, 8);
-            if (typeof(T) == typeof(double?)) return (true, 8);
-
-            if (typeof(T) == typeof(Guid?)) return (true, 16);
-
-            // check for value types
-            if (typeof(T) == typeof(byte)) return (false, 1);
-            if (typeof(T) == typeof(sbyte)) return (false, 1);
-            if (typeof(T) == typeof(bool)) return (false, 1);
-
-            if (typeof(T) == typeof(short)) return (false, 2);
-            if (typeof(T) == typeof(ushort)) return (false, 2);
-            if (typeof(T) == typeof(char)) return (false, 2);
-
-            if (typeof(T) == typeof(int)) return (false, 4);
-            if (typeof(T) == typeof(uint)) return (false, 4);
-            if (typeof(T) == typeof(float)) return (false, 4);
-
-            if (typeof(T) == typeof(long)) return (false, 8);
-            if (typeof(T) == typeof(ulong)) return (false, 8);
-            if (typeof(T) == typeof(double)) return (false, 8);
-
-            if (typeof(T) == typeof(Guid)) return (false, 16);
-
-            // check for reference types
-            if (typeof(T) == typeof(string))
+            if (typeof(T).IsValueType)
             {
-                if (fixedSize.HasValue && IsValidFixedSize(fixedSize.Value))
-                {
-                    return (false, fixedSize.Value);
-                }
-                else
-                    return (false, 64);
+                // todo check for Nullable<T>
+                if (typeof(T) == typeof(byte?)) return (null, true, 1);
+                if (typeof(T) == typeof(sbyte?)) return (null, true, 1);
+                if (typeof(T) == typeof(bool?)) return (null, true, 1);
+
+                if (typeof(T) == typeof(short?)) return (null, true, 2);
+                if (typeof(T) == typeof(ushort?)) return (null, true, 2);
+                if (typeof(T) == typeof(char?)) return (null, true, 2);
+
+                if (typeof(T) == typeof(int?)) return (null, true, 4);
+                if (typeof(T) == typeof(uint?)) return (null, true, 4);
+                if (typeof(T) == typeof(float?)) return (null, true, 4);
+
+                if (typeof(T) == typeof(long?)) return (null, true, 8);
+                if (typeof(T) == typeof(ulong?)) return (null, true, 8);
+                if (typeof(T) == typeof(double?)) return (null, true, 8);
+
+                if (typeof(T) == typeof(Guid?)) return (null, true, 16);
+
+                if (typeof(T) == typeof(byte)) return (null, false, 1);
+                if (typeof(T) == typeof(sbyte)) return (null, false, 1);
+                if (typeof(T) == typeof(bool)) return (null, false, 1);
+
+                if (typeof(T) == typeof(short)) return (null, false, 2);
+                if (typeof(T) == typeof(ushort)) return (null, false, 2);
+                if (typeof(T) == typeof(char)) return (null, false, 2);
+
+                if (typeof(T) == typeof(int)) return (null, false, 4);
+                if (typeof(T) == typeof(uint)) return (null, false, 4);
+                if (typeof(T) == typeof(float)) return (null, false, 4);
+
+                if (typeof(T) == typeof(long)) return (null, false, 8);
+                if (typeof(T) == typeof(ulong)) return (null, false, 8);
+                if (typeof(T) == typeof(double)) return (null, false, 8);
+
+                if (typeof(T) == typeof(Guid)) return (null, false, 16);
             }
-            if (typeof(T) == typeof(Octets))
+            else
             {
-                if (fixedSize.HasValue && IsValidFixedSize(fixedSize.Value))
+                // check for reference types
+                if (typeof(T) == typeof(string))
                 {
-                    return (false, fixedSize.Value);
+                    if (fixedSize.HasValue && IsValidFixedSize(fixedSize.Value))
+                    {
+                        return (null, false, fixedSize.Value);
+                    }
+                    else
+                        return (null, false, 64);
                 }
-                else
-                    return (false, 64);
+                if (typeof(T) == typeof(Octets))
+                {
+                    if (fixedSize.HasValue && IsValidFixedSize(fixedSize.Value))
+                    {
+                        return (null, false, fixedSize.Value);
+                    }
+                    else
+                        return (null, false, 64);
+                }
             }
 
-            // todo don't throw - generate error messages
-            throw new InvalidOperationException($"Cannot determine length of type: {typeof(T).FullName}");
+            return ($"Cannot determine length of type: {typeof(T).FullName}", false, 0);
         }
 
         public BlockMap AddField<T>(int? sizeInBytes = null)
         {
-            (bool isNullable, int valueLength) = GetFieldLength<T>(sizeInBytes);
+            (string? error, bool isNullable, int valueLength) = GetFieldLength<T>(sizeInBytes);
+
+            if (error is not null)
+            {
+                return this.AddError(error);
+            }
 
             BinaryMap newMap = _map;
             int flagsOffset = -1;
@@ -1008,10 +1043,13 @@ namespace DTOMaker.Runtime.NetStrux
                 (newMap, int bitOffset) = newMap.AssignField(1 * 8);
                 var bitsRemain = bitOffset % 8;
                 if (bitsRemain != 0)
-                    throw new InvalidOperationException($"Can't do bit offsets yet");
-
+                {
+                    return this.AddError($"Can't do bit offsets yet");
+                }
                 if (newMap.Sizes.BitsRemain != 0)
-                    throw new InvalidOperationException($"Cannot build maps with bit remainders (yet)");
+                {
+                    return this.AddError($"Cannot build maps with bit remainders (yet)");
+                }
 
                 flagsOffset = bitOffset / 8;
             }
@@ -1022,17 +1060,20 @@ namespace DTOMaker.Runtime.NetStrux
                 (newMap, int bitOffset) = newMap.AssignField(valueLength * 8);
                 var bitsRemain = bitOffset % 8;
                 if (bitsRemain != 0)
-                    throw new InvalidOperationException($"Can't do bit offsets yet");
-
+                {
+                    return this.AddError($"Can't do bit offsets yet");
+                }
                 if (newMap.Sizes.BitsRemain != 0)
-                    throw new InvalidOperationException($"Cannot build maps with bit remainders (yet)");
+                {
+                    return this.AddError($"Cannot build maps with bit remainders (yet)");
+                }
 
                 valueOffset = bitOffset / 8;
             }
 
             var fieldDef = new FieldDefn<T>(valueOffset, valueLength, flagsOffset);
             var newFields = _fields.Add(fieldDef);
-            return new BlockMap(newMap.Sizes.ByteCount, newMap, newFields);
+            return new BlockMap(newMap.Sizes.ByteCount, newMap, newFields, _errors);
         }
     }
 }

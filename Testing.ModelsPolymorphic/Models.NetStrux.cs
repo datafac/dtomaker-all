@@ -12,13 +12,37 @@ namespace Testing.ModelsPolymorphic.NetStrux;
 public abstract partial class NumberBase : DTOMaker.Runtime.NetStrux.EntityBase, INumberBase, IEquatable<NumberBase>, IPackable<NumberBase>
 {
     private BlockB008 _block = default; // todo placeholder
+    private static readonly int DeclaredBlockSize = 8; // todo generated
     public new static readonly int BlockOffset = DTOMaker.Runtime.NetStrux.EntityBase.TotalLength;
-    public new static readonly int BlockLength = 8; // todo _block.StaticSize
+    public new static readonly int BlockLength = DeclaredBlockSize;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
 
-    protected NumberBase(int entityId) : base(entityId) { }
-    protected NumberBase(int entityId, ReadOnlySpan<byte> buffer) : base(entityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
-    protected NumberBase(NumberBase source) : base(source) { _block = source._block; }
+    // ==================== fields begin ========================================
+    private static readonly BlockMap Field000_Map = BlockMap.Empty;
+
+    // -------------------- fields end ----------------------------------------
+    private static readonly BlockMap Field999_Map = Field000_Map;
+    private static readonly BlockMap Checked_Map = Field999_Map
+        .CheckDeclaredBlockSize(DeclaredBlockSize)
+        .AddValidationErrors();
+    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
+
+    // ==================== fields end ========================================
+
+    protected NumberBase(int entityId) : base(entityId)
+    {
+        CheckMapIsValid(typeof(NumberBase), FirstMapError);
+    }
+    protected NumberBase(int entityId, ReadOnlySpan<byte> buffer) : base(entityId, buffer)
+    {
+        CheckMapIsValid(typeof(NumberBase), FirstMapError);
+        _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
+    }
+    protected NumberBase(NumberBase source) : base(source)
+    {
+        CheckMapIsValid(typeof(NumberBase), FirstMapError);
+        _block = source._block;
+    }
 
     protected override void OnSerialize(Span<byte> target)
     {
@@ -66,8 +90,9 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 {
     public const int EntityId = 3;
     private BlockB008 _block = default;
+    private static readonly int DeclaredBlockSize = 8; // todo generated
     public new static readonly int BlockOffset = NumberBase.TotalLength;
-    public new static readonly int BlockLength = 8; // todo _block.StaticSize
+    public new static readonly int BlockLength = DeclaredBlockSize;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
 
     // ==================== fields begin ========================================
@@ -86,17 +111,29 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 
     // -------------------- fields end ----------------------------------------
     private static readonly BlockMap Field999_Map = Field001_Map;
-
-    //private static readonly int DeclaredBlockSize = _block.BlockSize;
-    private static readonly int ComputedBlockSize = Field999_Map.BlockSize;
+    private static readonly BlockMap Checked_Map = Field999_Map
+        .CheckDeclaredBlockSize(DeclaredBlockSize)
+        .AddValidationErrors();
+    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
 
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new FloatNumber(this);
 
-    public FloatNumber() : base(FloatNumber.EntityId) { }
-    public FloatNumber(ReadOnlySpan<byte> buffer) : base(FloatNumber.EntityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
-    public FloatNumber(FloatNumber source) : base(source) { _block = source._block; }
+    public FloatNumber() : base(FloatNumber.EntityId)
+    {
+        CheckMapIsValid(typeof(FloatNumber), FirstMapError);
+    }
+    public FloatNumber(ReadOnlySpan<byte> buffer) : base(FloatNumber.EntityId, buffer)
+    {
+        CheckMapIsValid(typeof(FloatNumber), FirstMapError);
+        _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
+    }
+    public FloatNumber(FloatNumber source) : base(source)
+    {
+        CheckMapIsValid(typeof(FloatNumber), FirstMapError); 
+        _block = source._block;
+    }
 
     protected override void OnSerialize(Span<byte> target)
     {
@@ -140,8 +177,9 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
 {
     public const int EntityId = 4;
     private BlockB008 _block = default;
+    private static readonly int DeclaredBlockSize = 8; // todo generated
     public new static readonly int BlockOffset = NumberBase.TotalLength;
-    public new static readonly int BlockLength = 8; // todo _block.StaticSize
+    public new static readonly int BlockLength = DeclaredBlockSize;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
 
     // ==================== fields begin ========================================
@@ -160,17 +198,29 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
 
     // -------------------- fields end ----------------------------------------
     private static readonly BlockMap Field999_Map = Field001_Map;
-
-    //private static readonly int DeclaredBlockSize = _block.BlockSize;
-    private static readonly int ComputedBlockSize = Field999_Map.BlockSize;
+    private static readonly BlockMap Checked_Map = Field999_Map
+        .CheckDeclaredBlockSize(DeclaredBlockSize)
+        .AddValidationErrors();
+    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
 
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new WholeNumber(this);
 
-    public WholeNumber() : base(WholeNumber.EntityId) { }
-    public WholeNumber(ReadOnlySpan<byte> buffer) : base(WholeNumber.EntityId, buffer) => _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
-    public WholeNumber(WholeNumber source) : base(source) { _block = source._block; }
+    public WholeNumber() : base(WholeNumber.EntityId)
+    {
+        CheckMapIsValid(typeof(WholeNumber), FirstMapError);
+    }
+    public WholeNumber(ReadOnlySpan<byte> buffer) : base(WholeNumber.EntityId, buffer)
+    {
+        CheckMapIsValid(typeof(WholeNumber), FirstMapError);
+        _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
+    }
+    public WholeNumber(WholeNumber source) : base(source)
+    {
+        CheckMapIsValid(typeof(WholeNumber), FirstMapError);
+        _block = source._block;
+    }
 
     protected override void OnSerialize(Span<byte> target)
     {
