@@ -762,6 +762,35 @@ namespace DTOMaker.Runtime.NetStrux
             }
         }
     }
+    internal sealed class SpanReaderWriter_OptionalOctets : SpanReaderWriter<Octets?>
+    {
+        private static readonly SpanReaderWriter_OptionalOctets _instance = new();
+        public static SpanReaderWriter_OptionalOctets Instance => _instance;
+        protected sealed override Octets? OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+        {
+            var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+            int length = (int)valueSpan[0] - 1;
+            if (length == -1) return null;
+            if (length == 0) return Octets.Empty;
+            return new Octets(valueSpan.Slice(1, length));
+        }
+
+        protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Octets? value)
+        {
+            var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+            valueSpan.Clear();
+            if (value is null) return;
+            if (value.Length == 0)
+            {
+                valueSpan[0] = 1;
+            }
+            else
+            {
+                value.CopyTo(valueSpan.Slice(1));
+                valueSpan[0] = (byte)(value.Length + 1);
+            }
+        }
+    }
     internal static class CodecFactory
     {
         public static SpanReaderWriter<T> GetCodec<T>()
@@ -795,6 +824,7 @@ namespace DTOMaker.Runtime.NetStrux
             if (typeof(T) == typeof(Double?)) return SpanReaderWriter_OptionalDouble.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
 
             if (typeof(T) == typeof(String)) return SpanReaderWriter_OptionalString.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+            if (typeof(T) == typeof(Octets)) return SpanReaderWriter_OptionalOctets.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
 
             throw new NotImplementedException($"Unsupported type: {typeof(T).FullName}"); // todo remove this
             throw new NotSupportedException($"Unsupported type: {typeof(T).FullName}");
