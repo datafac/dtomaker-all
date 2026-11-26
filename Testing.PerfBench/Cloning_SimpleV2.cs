@@ -13,10 +13,10 @@ namespace Testing.PerfBench;
 [SimpleJob(RuntimeMoniker.Net10_0)]
 [MemoryDiagnoser]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
-public class Cloning_Simple
+public class Cloning_SimpleV2
 {
-    public Cloning_Simple() => _checkValues = false;
-    public Cloning_Simple(bool checkValues) => _checkValues = checkValues;
+    public Cloning_SimpleV2() => _checkValues = false;
+    public Cloning_SimpleV2(bool checkValues) => _checkValues = checkValues;
 
     /// <summary>
     /// Unit tests should set this to true to validate that the values are correctly roundtripped.
@@ -28,13 +28,12 @@ public class Cloning_Simple
     [Benchmark(Baseline = true)]
     public async ValueTask<long> MemoryPack()
     {
-        var orig = new Testing.ModelsBasic.MemPack.Simple();
+        var orig = new Testing.ModelsBasic.MemPack.SimpleV2();
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
-        orig.Field4 = "0123456789";
         await orig.Pack(_dataStore, CancellationToken.None);
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemPack.Simple;
+        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemPack.SimpleV2;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -46,13 +45,12 @@ public class Cloning_Simple
     [Benchmark]
     public async ValueTask<long> MsgPack2()
     {
-        var orig = new Testing.ModelsBasic.MsgPack2.Simple();
+        var orig = new Testing.ModelsBasic.MsgPack2.SimpleV2();
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
-        orig.Field4 = "0123456789";
         orig.Freeze();
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MsgPack2.Simple;
+        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MsgPack2.SimpleV2;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -64,13 +62,12 @@ public class Cloning_Simple
     [Benchmark]
     public async ValueTask<long> NetStrux()
     {
-        var orig = new Testing.ModelsBasic.NetStrux.Simple();
+        var orig = new Testing.ModelsBasic.NetStrux.SimpleV2();
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
-        orig.Field4 = "0123456789";
         await orig.Pack(_dataStore, CancellationToken.None);
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.NetStrux.Simple;
+        var copy = orig.ShallowCopy() as Testing.ModelsBasic.NetStrux.SimpleV2;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -82,13 +79,12 @@ public class Cloning_Simple
     [Benchmark]
     public async ValueTask<long> MemBlocks()
     {
-        var orig = new Testing.ModelsBasic.MemBlocks.Simple();
+        var orig = new Testing.ModelsBasic.MemBlocks.SimpleV2();
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
-        orig.Field4 = "0123456789";
         await orig.Pack(_dataStore, CancellationToken.None);
-         var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemBlocks.Simple;
+        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemBlocks.SimpleV2;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -101,13 +97,12 @@ public class Cloning_Simple
     [Benchmark]
     public async ValueTask<long> JsonSystemText()
     {
-        var orig = new Testing.ModelsBasic.JsonSystemText.Simple();
+        var orig = new Testing.ModelsBasic.JsonSystemText.SimpleV2();
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
-        orig.Field4 = "0123456789";
         orig.Freeze();
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.JsonSystemText.Simple;
+        var copy = orig.ShallowCopy() as Testing.ModelsBasic.JsonSystemText.SimpleV2;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -119,13 +114,12 @@ public class Cloning_Simple
     [Benchmark]
     public async ValueTask<long> JsonNewtonSoft()
     {
-        var orig = new Testing.ModelsBasic.JsonNewtonSoft.Simple();
+        var orig = new Testing.ModelsBasic.JsonNewtonSoft.SimpleV2();
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
-        orig.Field4 = "0123456789";
         orig.Freeze();
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.JsonNewtonSoft.Simple;
+        var copy = orig.ShallowCopy() as Testing.ModelsBasic.JsonNewtonSoft.SimpleV2;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");

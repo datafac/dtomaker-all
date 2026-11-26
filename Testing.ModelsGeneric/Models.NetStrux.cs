@@ -56,17 +56,17 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
 
     protected Couple(int entityId) : base(entityId)
     {
-        CheckMapIsValid(typeof(Couple<T1, T2>), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Couple<T1, T2>), FirstMapError);
     }
     protected Couple(int entityId, ReadOnlySpan<byte> buffer) : base(entityId, buffer)
     {
-        CheckMapIsValid(typeof(Couple<T1, T2>), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Couple<T1, T2>), FirstMapError);
         _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
     }
 
     protected Couple(Couple<T1, T2> source) : base(source)
     {
-        CheckMapIsValid(typeof(Couple<T1, T2>), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Couple<T1, T2>), FirstMapError);
         _block = source._block;
     }
 
@@ -133,17 +133,17 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
 
     public MyCoupleA() : base(MyCoupleA.EntityId)
     {
-        CheckMapIsValid(typeof(MyCoupleA), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
     }
     public MyCoupleA(ReadOnlySpan<byte> buffer) : base(MyCoupleA.EntityId, buffer)
     {
-        CheckMapIsValid(typeof(MyCoupleA), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
         _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
     }
 
     public MyCoupleA(MyCoupleA source) : base(source)
     {
-        CheckMapIsValid(typeof(MyCoupleA), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
         _block = source._block;
     }
 

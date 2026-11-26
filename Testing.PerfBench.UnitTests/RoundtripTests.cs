@@ -5,12 +5,19 @@ namespace Testing.PerfBench.UnitTests
 {
     public class RoundtripTests
     {
-        [Fact] public async ValueTask Roundtrip_Simple_MemoryPack() => _ = await new Roundtrip_Simple(true).MemoryPack();
-        [Fact] public async ValueTask Roundtrip_Simple_MsgPack2() => _ = await new Roundtrip_Simple(true).MsgPack2();
-        [Fact] public async ValueTask Roundtrip_Simple_MemBlocks() => _ = await new Roundtrip_Simple(true).MemBlocks();
-        [Fact] public async ValueTask Roundtrip_Simple_NetStrux() => _ = await new Roundtrip_Simple(true).NetStrux();
-        [Fact] public async ValueTask Roundtrip_Simple_JsonSystemText() => _ = await new Roundtrip_Simple(true).JsonSystemText();
-        [Fact] public async ValueTask Roundtrip_Simple_JsonNewtonSoft() => _ = await new Roundtrip_Simple(true).JsonNewtonSoft();
+        [Fact] public async ValueTask Roundtrip_NothingV2_MemoryPack() => _ = await new Roundtrip_NothingV2(true).MemoryPack();
+        [Fact] public async ValueTask Roundtrip_NothingV2_MsgPack2() => _ = await new Roundtrip_NothingV2(true).MsgPack2();
+        [Fact] public async ValueTask Roundtrip_NothingV2_MemBlocks() => _ = await new Roundtrip_NothingV2(true).MemBlocks();
+        [Fact] public async ValueTask Roundtrip_NothingV2_NetStrux() => _ = await new Roundtrip_NothingV2(true).NetStrux();
+        [Fact] public async ValueTask Roundtrip_NothingV2_JsonSystemText() => _ = await new Roundtrip_NothingV2(true).JsonSystemText();
+        [Fact] public async ValueTask Roundtrip_NothingV2_JsonNewtonSoft() => _ = await new Roundtrip_NothingV2(true).JsonNewtonSoft();
+
+        [Fact] public async ValueTask Roundtrip_SimpleV2_MemoryPack() => _ = await new Roundtrip_SimpleV2(true).MemoryPack();
+        [Fact] public async ValueTask Roundtrip_SimpleV2_MsgPack2() => _ = await new Roundtrip_SimpleV2(true).MsgPack2();
+        [Fact] public async ValueTask Roundtrip_SimpleV2_MemBlocks() => _ = await new Roundtrip_SimpleV2(true).MemBlocks();
+        [Fact] public async ValueTask Roundtrip_SimpleV2_NetStrux() => _ = await new Roundtrip_SimpleV2(true).NetStrux();
+        [Fact] public async ValueTask Roundtrip_SimpleV2_JsonSystemText() => _ = await new Roundtrip_SimpleV2(true).JsonSystemText();
+        [Fact] public async ValueTask Roundtrip_SimpleV2_JsonNewtonSoft() => _ = await new Roundtrip_SimpleV2(true).JsonNewtonSoft();
 
         [Fact] public async ValueTask Roundtrip_PolyLeaf_MemoryPack() => _ = await new Roundtrip_PolyLeaf(true).MemoryPack();
         [Fact] public async ValueTask Roundtrip_PolyLeaf_MsgPack2() => _ = await new Roundtrip_PolyLeaf(true).MsgPack2();

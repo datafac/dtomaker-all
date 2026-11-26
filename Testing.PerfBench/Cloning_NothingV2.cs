@@ -8,15 +8,15 @@ using System.Threading.Tasks;
 
 namespace Testing.PerfBench;
 
-//[NothingJob(RuntimeMoniker.Net80)]
-//[NothingJob(RuntimeMoniker.Net90)]
+//[NothingV2Job(RuntimeMoniker.Net80)]
+//[NothingV2Job(RuntimeMoniker.Net90)]
 [SimpleJob(RuntimeMoniker.Net10_0)]
 [MemoryDiagnoser]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
-public class Cloning_Nothing
+public class Cloning_NothingV2
 {
-    public Cloning_Nothing() => _checkValues = false;
-    public Cloning_Nothing(bool checkValues) => _checkValues = checkValues;
+    public Cloning_NothingV2() => _checkValues = false;
+    public Cloning_NothingV2(bool checkValues) => _checkValues = checkValues;
 
     /// <summary>
     /// Unit tests should set this to true to validate that the values are correctly roundtripped.
@@ -28,9 +28,9 @@ public class Cloning_Nothing
     [Benchmark(Baseline = true)]
     public async ValueTask<long> MemoryPack()
     {
-        var orig = new Testing.ModelsBasic.MemPack.Nothing();
+        var orig = new Testing.ModelsBasic.MemPack.NothingV2();
         await orig.Pack(_dataStore, CancellationToken.None);
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemPack.Nothing;
+        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemPack.NothingV2;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -42,9 +42,9 @@ public class Cloning_Nothing
     [Benchmark]
     public async ValueTask<long> MsgPack2()
     {
-        var orig = new Testing.ModelsBasic.MsgPack2.Nothing();
+        var orig = new Testing.ModelsBasic.MsgPack2.NothingV2();
         orig.Freeze();
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MsgPack2.Nothing;
+        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MsgPack2.NothingV2;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -56,9 +56,9 @@ public class Cloning_Nothing
     [Benchmark]
     public async ValueTask<long> NetStrux()
     {
-        var orig = new Testing.ModelsBasic.NetStrux.Nothing();
+        var orig = new Testing.ModelsBasic.NetStrux.NothingV2();
         await orig.Pack(_dataStore, CancellationToken.None);
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.NetStrux.Nothing;
+        var copy = orig.ShallowCopy() as Testing.ModelsBasic.NetStrux.NothingV2;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -70,9 +70,9 @@ public class Cloning_Nothing
     [Benchmark]
     public async ValueTask<long> MemBlocks()
     {
-        var orig = new Testing.ModelsBasic.MemBlocks.Nothing();
+        var orig = new Testing.ModelsBasic.MemBlocks.NothingV2();
         await orig.Pack(_dataStore, CancellationToken.None);
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemBlocks.Nothing;
+        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemBlocks.NothingV2;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -84,9 +84,9 @@ public class Cloning_Nothing
     [Benchmark]
     public async ValueTask<long> JsonSystemText()
     {
-        var orig = new Testing.ModelsBasic.JsonSystemText.Nothing();
+        var orig = new Testing.ModelsBasic.JsonSystemText.NothingV2();
         orig.Freeze();
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.JsonSystemText.Nothing;
+        var copy = orig.ShallowCopy() as Testing.ModelsBasic.JsonSystemText.NothingV2;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -98,9 +98,9 @@ public class Cloning_Nothing
     [Benchmark]
     public async ValueTask<long> JsonNewtonSoft()
     {
-        var orig = new Testing.ModelsBasic.JsonNewtonSoft.Nothing();
+        var orig = new Testing.ModelsBasic.JsonNewtonSoft.NothingV2();
         orig.Freeze();
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.JsonNewtonSoft.Nothing;
+        var copy = orig.ShallowCopy() as Testing.ModelsBasic.JsonNewtonSoft.NothingV2;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");

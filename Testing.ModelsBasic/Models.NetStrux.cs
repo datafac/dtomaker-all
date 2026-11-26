@@ -9,11 +9,11 @@ using System.Text;
 
 namespace Testing.ModelsBasic.NetStrux;
 
-public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IPackable<Nothing>
+public sealed partial class NothingV2 : EntityBase, INothingV2, IEquatable<NothingV2>, IPackable<NothingV2>
 {
     public const int EntityId = 1;
-    private BlockB008 _block = default;
-    private static readonly int DeclaredBlockSize = 8; // todo generated
+    private Memory<byte> _memory = Memory<byte>.Empty;
+    private static readonly int DeclaredBlockSize = 0; // todo generated
     public new static readonly int BlockOffset = DTOMaker.Runtime.NetStrux.EntityBase.TotalLength;
     public new static readonly int BlockLength = DeclaredBlockSize;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
@@ -30,28 +30,28 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 
     // ==================== fields end ========================================
 
-    protected override IEntityBase OnShallowCopy() => new Nothing(this);
+    protected override IEntityBase OnShallowCopy() => new NothingV2(this);
 
-    public Nothing() : base(Nothing.EntityId)
+    public NothingV2() : base(NothingV2.EntityId)
     {
-        CheckMapIsValid(typeof(Nothing), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(NothingV2), FirstMapError);
     }
-    public Nothing(ReadOnlySpan<byte> buffer) : base(Nothing.EntityId, buffer)
+    public NothingV2(ReadOnlySpan<byte> buffer) : base(NothingV2.EntityId, buffer)
     {
-        CheckMapIsValid(typeof(Nothing), FirstMapError);
-        _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(NothingV2), FirstMapError);
+        buffer.Slice(BlockOffset, BlockLength).CopyTo(_memory.Span);
     }
 
-    public Nothing(Nothing source) : base(source)
+    public NothingV2(NothingV2 source) : base(source)
     {
-        CheckMapIsValid(typeof(Nothing), FirstMapError);
-        _block = source._block;
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(NothingV2), FirstMapError);
+        source._memory.CopyTo(_memory);
     }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
-        _block.WriteTo(target.Slice(BlockOffset, BlockLength));
+        _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -61,36 +61,36 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
         return buffer;
     }
 
-    public static Nothing DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static NothingV2 DeserializeFrom(ReadOnlySpan<byte> buffer)
     {
-        return new Nothing(buffer);
+        return new NothingV2(buffer);
     }
 
-    public bool Equals(Nothing? other)
+    public bool Equals(NothingV2? other)
     {
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
         if (!base.Equals(other)) return false;
-        if (other._block != this._block) return false;
+        if (!_memory.Span.SequenceEqual(other._memory.Span)) return false;
         return true;
     }
 
-    public override bool Equals(object? obj) => obj is Nothing other && Equals(other);
+    public override bool Equals(object? obj) => obj is NothingV2 other && Equals(other);
     public override int GetHashCode()
     {
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
-        hasher.Add(typeof(Nothing));
-        hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
+        hasher.Add(typeof(NothingV2));
+        hasher.AddBytes(_memory.Span);
         return hasher.ToHashCode();
     }
 }
 
-public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimple, IEquatable<Simple>, IPackable<Simple>
+public sealed partial class SimpleV2 : DTOMaker.Runtime.NetStrux.EntityBase, ISimpleV2, IEquatable<SimpleV2>, IPackable<SimpleV2>
 {
     public const int EntityId = 2;
-    private BlockB128 _block = default;
-    private static readonly int DeclaredBlockSize = 128; // todo generated
+    private Memory<byte> _memory = new byte[64];
+    private static readonly int DeclaredBlockSize = 64; // todo generated
     public new static readonly int BlockOffset = DTOMaker.Runtime.NetStrux.EntityBase.TotalLength;
     public new static readonly int BlockLength = DeclaredBlockSize;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
@@ -105,8 +105,8 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
 
     public Int64 Field1
     {
-        get => Field001_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
-        set => Field001_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
+        get => Field001_Def.ReadFromSpan(_memory.Span);
+        set => Field001_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
     // -------------------- Field002 ----------------------------------------
@@ -116,8 +116,8 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
 
     public Int64? Field2
     {
-        get => Field002_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
-        set => Field002_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
+        get => Field002_Def.ReadFromSpan(_memory.Span);
+        set => Field002_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
     // -------------------- Field003 ----------------------------------------
@@ -127,23 +127,12 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
 
     public String? Field3
     {
-        get => Field003_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
-        set => Field003_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
-    }
-
-    // -------------------- Field004 ----------------------------------------
-    private static readonly int? Field004_Size = 32; // todo generated
-    private static readonly BlockMap Field004_Map = Field003_Map.AddField<String>(Field004_Size);
-    private static readonly FieldDefn<String> Field004_Def = (FieldDefn<String>)Field004_Map.LastAdded;
-
-    public String Field4
-    {
-        get => Field004_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block)) ?? string.Empty;
-        set => Field004_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
+        get => Field003_Def.ReadFromSpan(_memory.Span);
+        set => Field003_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------
-    private static readonly BlockMap Field999_Map = Field004_Map;
+    private static readonly BlockMap Field999_Map = Field003_Map;
     private static readonly BlockMap Checked_Map = Field999_Map
         .CheckDeclaredBlockSize(DeclaredBlockSize)
         .AddValidationErrors();
@@ -151,28 +140,28 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
 
     // ==================== fields end ========================================
 
-    protected override IEntityBase OnShallowCopy() => new Simple(this);
+    protected override IEntityBase OnShallowCopy() => new SimpleV2(this);
 
-    public Simple() : base(Simple.EntityId)
+    public SimpleV2() : base(SimpleV2.EntityId)
     {
-        CheckMapIsValid(typeof(Simple), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(SimpleV2), FirstMapError);
     }
-    public Simple(ReadOnlySpan<byte> buffer) : base(Simple.EntityId, buffer)
+    public SimpleV2(ReadOnlySpan<byte> buffer) : base(SimpleV2.EntityId, buffer)
     {
-        CheckMapIsValid(typeof(Simple), FirstMapError);
-        _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(SimpleV2), FirstMapError);
+        buffer.Slice(BlockOffset, BlockLength).CopyTo(_memory.Span);
     }
 
-    public Simple(Simple source) : base(source)
+    public SimpleV2(SimpleV2 source) : base(source)
     {
-        CheckMapIsValid(typeof(Simple), FirstMapError);
-        _block = source._block;
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(SimpleV2), FirstMapError);
+        source._memory.CopyTo(_memory);
     }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
-        _block.WriteTo(target.Slice(BlockOffset, BlockLength));
+        _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -182,27 +171,27 @@ public sealed partial class Simple : DTOMaker.Runtime.NetStrux.EntityBase, ISimp
         return buffer;
     }
 
-    public static Simple DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static SimpleV2 DeserializeFrom(ReadOnlySpan<byte> buffer)
     {
-        return new Simple(buffer);
+        return new SimpleV2(buffer);
     }
 
-    public bool Equals(Simple? other)
+    public bool Equals(SimpleV2? other)
     {
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
         if (!base.Equals(other)) return false;
-        if (other._block != this._block) return false;
+        if (!_memory.Span.SequenceEqual(other._memory.Span)) return false;
         return true;
     }
 
-    public override bool Equals(object? obj) => obj is Simple other && Equals(other);
+    public override bool Equals(object? obj) => obj is SimpleV2 other && Equals(other);
     public override int GetHashCode()
     {
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
-        hasher.Add(typeof(Simple));
-        hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
+        hasher.Add(typeof(SimpleV2));
+        hasher.AddBytes(_memory.Span);
         return hasher.ToHashCode();
     }
 }
