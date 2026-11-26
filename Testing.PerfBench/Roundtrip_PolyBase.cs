@@ -15,10 +15,10 @@ namespace Testing.PerfBench;
 [SimpleJob(RuntimeMoniker.Net10_0)]
 [MemoryDiagnoser]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
-public class Roundtrip_PolyBase
+public class Roundtrip04_PolyBase
 {
-    public Roundtrip_PolyBase() => _checkValues = false;
-    public Roundtrip_PolyBase(bool checkValues)
+    public Roundtrip04_PolyBase() => _checkValues = false;
+    public Roundtrip04_PolyBase(bool checkValues)
     {
         _checkValues = checkValues;
     }

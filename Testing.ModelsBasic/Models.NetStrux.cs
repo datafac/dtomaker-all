@@ -12,21 +12,18 @@ namespace Testing.ModelsBasic.NetStrux;
 public sealed partial class NothingV2 : EntityBase, INothingV2, IEquatable<NothingV2>, IPackable<NothingV2>
 {
     public const int EntityId = 1;
-    private Memory<byte> _memory = Memory<byte>.Empty;
-    private static readonly int DeclaredBlockSize = 0; // todo generated
-    public new static readonly int BlockOffset = DTOMaker.Runtime.NetStrux.EntityBase.TotalLength;
-    public new static readonly int BlockLength = DeclaredBlockSize;
-    public new static readonly int TotalLength = BlockOffset + BlockLength;
 
     // ==================== fields begin ========================================
     private static readonly BlockMap Field000_Map = BlockMap.Empty;
 
     // -------------------- fields end ----------------------------------------
     private static readonly BlockMap Field999_Map = Field000_Map;
-    private static readonly BlockMap Checked_Map = Field999_Map
-        .CheckDeclaredBlockSize(DeclaredBlockSize)
-        .AddValidationErrors();
+    private static readonly BlockMap Checked_Map = Field999_Map.AddValidationErrors();
     private static readonly string? FirstMapError = Checked_Map.GetFirstError();
+    public new static readonly int BlockLength = Checked_Map.BlockSize;
+    public new static readonly int BlockOffset = EntityBase.TotalLength;
+    public new static readonly int TotalLength = BlockOffset + BlockLength;
+    private Memory<byte> _memory = new byte[BlockLength];
 
     // ==================== fields end ========================================
 
@@ -86,14 +83,9 @@ public sealed partial class NothingV2 : EntityBase, INothingV2, IEquatable<Nothi
     }
 }
 
-public sealed partial class SimpleV2 : DTOMaker.Runtime.NetStrux.EntityBase, ISimpleV2, IEquatable<SimpleV2>, IPackable<SimpleV2>
+public sealed partial class SimpleV2 : EntityBase, ISimpleV2, IEquatable<SimpleV2>, IPackable<SimpleV2>
 {
     public const int EntityId = 2;
-    private Memory<byte> _memory = new byte[64];
-    private static readonly int DeclaredBlockSize = 64; // todo generated
-    public new static readonly int BlockOffset = DTOMaker.Runtime.NetStrux.EntityBase.TotalLength;
-    public new static readonly int BlockLength = DeclaredBlockSize;
-    public new static readonly int TotalLength = BlockOffset + BlockLength;
 
     // ==================== fields begin ========================================
     private static readonly BlockMap Field000_Map = BlockMap.Empty;
@@ -133,10 +125,12 @@ public sealed partial class SimpleV2 : DTOMaker.Runtime.NetStrux.EntityBase, ISi
 
     // -------------------- fields end ----------------------------------------
     private static readonly BlockMap Field999_Map = Field003_Map;
-    private static readonly BlockMap Checked_Map = Field999_Map
-        .CheckDeclaredBlockSize(DeclaredBlockSize)
-        .AddValidationErrors();
+    private static readonly BlockMap Checked_Map = Field999_Map.AddValidationErrors();
     private static readonly string? FirstMapError = Checked_Map.GetFirstError();
+    public new static readonly int BlockLength = Checked_Map.BlockSize;
+    public new static readonly int BlockOffset = EntityBase.TotalLength;
+    public new static readonly int TotalLength = BlockOffset + BlockLength;
+    private Memory<byte> _memory = new byte[BlockLength];
 
     // ==================== fields end ========================================
 

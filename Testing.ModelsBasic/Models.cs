@@ -3,12 +3,12 @@ using System;
 
 namespace Testing.ModelsBasic;
 
-[Entity(3)]
+[Entity(1)]
 public interface INothingV2 : IEntityBase
 {
 }
 
-[Entity(4)]
+[Entity(2)]
 public interface ISimpleV2 : IEntityBase
 {
     [Member(1)] Int64 Field1 { get; set; }

@@ -15,10 +15,10 @@ namespace Testing.PerfBench;
 [SimpleJob(RuntimeMoniker.Net10_0)]
 [MemoryDiagnoser]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
-public class Roundtrip_PolyLeaf
+public class Roundtrip03_PolyLeaf
 {
-    public Roundtrip_PolyLeaf() => _checkValues = false;
-    public Roundtrip_PolyLeaf(bool checkValues)
+    public Roundtrip03_PolyLeaf() => _checkValues = false;
+    public Roundtrip03_PolyLeaf(bool checkValues)
     {
         _checkValues = checkValues;
     }

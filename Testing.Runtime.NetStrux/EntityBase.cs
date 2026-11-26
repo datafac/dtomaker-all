@@ -57,10 +57,9 @@ namespace DTOMaker.Runtime.NetStrux
         protected abstract IEntityBase OnShallowCopy();
         public IEntityBase ShallowCopy() => OnShallowCopy();
 
-        // todo? reserve header
-        private BlockB004 _block = default;
+        private Memory<byte> _memory = new byte[BlockLength];
         public static readonly int BlockOffset = 0;
-        public static readonly int BlockLength = 4; // todo _block.StaticSize
+        public static readonly int BlockLength = 4;
         public static readonly int TotalLength = BlockOffset + BlockLength;
 
         protected readonly struct Header
@@ -71,16 +70,17 @@ namespace DTOMaker.Runtime.NetStrux
                 EntityId = entityId;
             }
         }
+
         protected static Header GetHeader(ReadOnlySpan<byte> buffer)
         {
             int entityId = BinaryPrimitives.ReadInt32LittleEndian(buffer);
             return new Header(entityId);
         }
 
-        public int GetEntityId() => _block.Int32ValueLE;
-        protected EntityBase(int entityId) => _block.Int32ValueLE = entityId;
-        protected EntityBase(int entityId, ReadOnlySpan<byte> _) => _block.Int32ValueLE = entityId;
-        protected EntityBase(EntityBase source) => _block.Int32ValueLE = source.GetEntityId();
+        public int GetEntityId() => Codec_Int32_LE.ReadFromSpan(_memory.Span);
+        protected EntityBase(int entityId) => Codec_Int32_LE.WriteToSpan(_memory.Span, entityId);
+        protected EntityBase(int entityId, ReadOnlySpan<byte> _) => Codec_Int32_LE.WriteToSpan(_memory.Span, entityId);
+        protected EntityBase(EntityBase source) => Codec_Int32_LE.WriteToSpan(_memory.Span, source.GetEntityId());
 
         /// <summary>
         /// When implemented in a derived class, serializes the entity's data into a byte array.
@@ -88,7 +88,7 @@ namespace DTOMaker.Runtime.NetStrux
         /// <returns></returns>
         protected virtual void OnSerialize(Span<byte> target)
         {
-            _block.WriteTo(target.Slice(BlockOffset, BlockLength));
+            _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
         }
 
         protected abstract ReadOnlyMemory<byte> OnOuterSerialize();
@@ -905,13 +905,6 @@ namespace DTOMaker.Runtime.NetStrux
 
         public BlockMap AddError(string error)
         {
-            return new BlockMap(_blockSize, _map, _fields, _errors.Add(error));
-        }
-
-        public BlockMap CheckDeclaredBlockSize(int declaredBlockSize)
-        {
-            if (declaredBlockSize >= _blockSize) return this;
-            string error = $"Declared block size ({declaredBlockSize}) is less than compluted block size ({_blockSize}).";
             return new BlockMap(_blockSize, _map, _fields, _errors.Add(error));
         }
 

@@ -9,23 +9,20 @@ using System.IO;
 
 namespace Testing.ModelsPolymorphic.NetStrux;
 
-public abstract partial class NumberBase : DTOMaker.Runtime.NetStrux.EntityBase, INumberBase, IEquatable<NumberBase>, IPackable<NumberBase>
+public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<NumberBase>, IPackable<NumberBase>
 {
-    private BlockB008 _block = default; // todo placeholder
-    private static readonly int DeclaredBlockSize = 8; // todo generated
-    public new static readonly int BlockOffset = DTOMaker.Runtime.NetStrux.EntityBase.TotalLength;
-    public new static readonly int BlockLength = DeclaredBlockSize;
-    public new static readonly int TotalLength = BlockOffset + BlockLength;
 
     // ==================== fields begin ========================================
     private static readonly BlockMap Field000_Map = BlockMap.Empty;
 
     // -------------------- fields end ----------------------------------------
     private static readonly BlockMap Field999_Map = Field000_Map;
-    private static readonly BlockMap Checked_Map = Field999_Map
-        .CheckDeclaredBlockSize(DeclaredBlockSize)
-        .AddValidationErrors();
+    private static readonly BlockMap Checked_Map = Field999_Map.AddValidationErrors();
     private static readonly string? FirstMapError = Checked_Map.GetFirstError();
+    public new static readonly int BlockLength = Checked_Map.BlockSize;
+    public new static readonly int BlockOffset = EntityBase.TotalLength;
+    public new static readonly int TotalLength = BlockOffset + BlockLength;
+    private Memory<byte> _memory = new byte[BlockLength];
 
     // ==================== fields end ========================================
 
@@ -36,25 +33,18 @@ public abstract partial class NumberBase : DTOMaker.Runtime.NetStrux.EntityBase,
     protected NumberBase(int entityId, ReadOnlySpan<byte> buffer) : base(entityId, buffer)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(NumberBase), FirstMapError);
-        _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
+        buffer.Slice(BlockOffset, BlockLength).CopyTo(_memory.Span);
     }
     protected NumberBase(NumberBase source) : base(source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(NumberBase), FirstMapError);
-        _block = source._block;
+        source._memory.CopyTo(_memory);
     }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
-        _block.WriteTo(target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override ReadOnlyMemory<byte> OnOuterSerialize()
-    {
-        Memory<byte> buffer = new byte[TotalLength];
-        OnSerialize(buffer.Span);
-        return buffer;
+        _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
     }
 
     public static NumberBase DeserializeFrom(ReadOnlySpan<byte> buffer)
@@ -88,12 +78,7 @@ public abstract partial class NumberBase : DTOMaker.Runtime.NetStrux.EntityBase,
 
 public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<FloatNumber>, IPackable<FloatNumber>
 {
-    public const int EntityId = 3;
-    private BlockB008 _block = default;
-    private static readonly int DeclaredBlockSize = 8; // todo generated
-    public new static readonly int BlockOffset = NumberBase.TotalLength;
-    public new static readonly int BlockLength = DeclaredBlockSize;
-    public new static readonly int TotalLength = BlockOffset + BlockLength;
+    public const int EntityId = 4;
 
     // ==================== fields begin ========================================
     private static readonly BlockMap Field000_Map = BlockMap.Empty;
@@ -105,16 +90,18 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 
     public Double Value
     {
-        get => Field001_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
-        set => Field001_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
+        get => Field001_Def.ReadFromSpan(_memory.Span);
+        set => Field001_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------
     private static readonly BlockMap Field999_Map = Field001_Map;
-    private static readonly BlockMap Checked_Map = Field999_Map
-        .CheckDeclaredBlockSize(DeclaredBlockSize)
-        .AddValidationErrors();
+    private static readonly BlockMap Checked_Map = Field999_Map.AddValidationErrors();
     private static readonly string? FirstMapError = Checked_Map.GetFirstError();
+    public new static readonly int BlockLength = Checked_Map.BlockSize;
+    public new static readonly int BlockOffset = NumberBase.TotalLength;
+    public new static readonly int TotalLength = BlockOffset + BlockLength;
+    private Memory<byte> _memory = new byte[BlockLength];
 
     // ==================== fields end ========================================
 
@@ -127,18 +114,18 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
     public FloatNumber(ReadOnlySpan<byte> buffer) : base(FloatNumber.EntityId, buffer)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(FloatNumber), FirstMapError);
-        _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
+        buffer.Slice(BlockOffset, BlockLength).CopyTo(_memory.Span);
     }
     public FloatNumber(FloatNumber source) : base(source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(FloatNumber), FirstMapError);
-        _block = source._block;
+        source._memory.CopyTo(_memory);
     }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
-        _block.WriteTo(target.Slice(BlockOffset, BlockLength));
+        _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -158,7 +145,7 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
         if (!base.Equals(other)) return false;
-        if (other._block != this._block) return false;
+        if (!_memory.Span.SequenceEqual(other._memory.Span)) return false;
         return true;
     }
 
@@ -168,19 +155,14 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
         hasher.Add(typeof(FloatNumber));
-        hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
+        hasher.AddBytes(_memory.Span);
         return hasher.ToHashCode();
     }
 }
 
 public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<WholeNumber>, IPackable<WholeNumber>
 {
-    public const int EntityId = 4;
-    private BlockB008 _block = default;
-    private static readonly int DeclaredBlockSize = 8; // todo generated
-    public new static readonly int BlockOffset = NumberBase.TotalLength;
-    public new static readonly int BlockLength = DeclaredBlockSize;
-    public new static readonly int TotalLength = BlockOffset + BlockLength;
+    public const int EntityId = 5;
 
     // ==================== fields begin ========================================
     private static readonly BlockMap Field000_Map = BlockMap.Empty;
@@ -192,16 +174,18 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
 
     public Int64 Value
     {
-        get => Field001_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
-        set => Field001_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
+        get => Field001_Def.ReadFromSpan(_memory.Span);
+        set => Field001_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------
     private static readonly BlockMap Field999_Map = Field001_Map;
-    private static readonly BlockMap Checked_Map = Field999_Map
-        .CheckDeclaredBlockSize(DeclaredBlockSize)
-        .AddValidationErrors();
+    private static readonly BlockMap Checked_Map = Field999_Map.AddValidationErrors();
     private static readonly string? FirstMapError = Checked_Map.GetFirstError();
+    public new static readonly int BlockLength = Checked_Map.BlockSize;
+    public new static readonly int BlockOffset = NumberBase.TotalLength;
+    public new static readonly int TotalLength = BlockOffset + BlockLength;
+    private Memory<byte> _memory = new byte[BlockLength];
 
     // ==================== fields end ========================================
 
@@ -214,18 +198,18 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
     public WholeNumber(ReadOnlySpan<byte> buffer) : base(WholeNumber.EntityId, buffer)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(WholeNumber), FirstMapError);
-        _block.TryRead(buffer.Slice(BlockOffset, BlockLength));
+        buffer.Slice(BlockOffset, BlockLength).CopyTo(_memory.Span);
     }
     public WholeNumber(WholeNumber source) : base(source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(WholeNumber), FirstMapError);
-        _block = source._block;
+        source._memory.CopyTo(_memory);
     }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
-        _block.WriteTo(target.Slice(BlockOffset, BlockLength));
+        _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -245,7 +229,7 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
         if (!base.Equals(other)) return false;
-        if (other._block != this._block) return false;
+        if (!_memory.Span.SequenceEqual(other._memory.Span)) return false;
         return true;
     }
 
@@ -255,7 +239,7 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
         hasher.Add(typeof(WholeNumber));
-        hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
+        hasher.AddBytes(_memory.Span);
         return hasher.ToHashCode();
     }
 }

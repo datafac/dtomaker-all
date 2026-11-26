@@ -15,10 +15,10 @@ namespace Testing.PerfBench;
 [SimpleJob(RuntimeMoniker.Net10_0)]
 [MemoryDiagnoser]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
-public class Roundtrip_SimpleV2
+public class Roundtrip02_Simple
 {
-    public Roundtrip_SimpleV2() => _checkValues = false;
-    public Roundtrip_SimpleV2(bool checkValues) => _checkValues = checkValues;
+    public Roundtrip02_Simple() => _checkValues = false;
+    public Roundtrip02_Simple(bool checkValues) => _checkValues = checkValues;
 
     /// <summary>
     /// Unit tests should set this to true to validate that the values are correctly roundtripped.
