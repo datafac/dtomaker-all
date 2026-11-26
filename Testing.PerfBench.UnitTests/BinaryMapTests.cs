@@ -1,9 +1,7 @@
 using DataFac.Memory;
 using DTOMaker.Runtime.NetStrux;
-using Microsoft.Diagnostics.Runtime;
 using Shouldly;
 using System;
-using System.Collections;
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using Xunit;
