@@ -10,12 +10,12 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
     public const int EntityId = 2;
 
     // ==================== fields begin ========================================
-    private static readonly BlockMap Field000_Map = BlockMap.Empty;
+    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
-    private static readonly BlockMap Field001_Map = Field000_Map.AddField<T1>(Field001_Size);
-    private static readonly FieldDefn<T1> Field001_Def = (FieldDefn<T1>)Field001_Map.LastAdded;
+    private static readonly FieldMap Field001_Map = Field000_Map.AddField<T1>("Item1", Field001_Size);
+    private static readonly FieldDefn<T1> Field001_Def = (FieldDefn<T1>)Field001_Map.GetLastField();
 
     public T1 Item1
     {
@@ -25,8 +25,8 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
 
     // -------------------- Field002 ----------------------------------------
     private static readonly int? Field002_Size = 32; // todo generated
-    private static readonly BlockMap Field002_Map = Field001_Map.AddField<T2>(Field002_Size);
-    private static readonly FieldDefn<T2> Field002_Def = (FieldDefn<T2>)Field002_Map.LastAdded;
+    private static readonly FieldMap Field002_Map = Field001_Map.AddField<T2>("Item2", Field002_Size);
+    private static readonly FieldDefn<T2> Field002_Def = (FieldDefn<T2>)Field002_Map.GetLastField();
 
     public T2 Item2
     {
@@ -35,10 +35,9 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
     }
 
     // -------------------- fields end ----------------------------------------
-    private static readonly BlockMap Field999_Map = Field002_Map;
-    private static readonly BlockMap Checked_Map = Field999_Map.AddValidationErrors();
-    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
-    public new static readonly int BlockLength = Checked_Map.BlockSize;
+    private static readonly FieldMap Field999_Map = Field002_Map;
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
     private Memory<byte> _memory = new byte[BlockLength];
@@ -97,13 +96,12 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
     public new const int EntityId = 11;
 
     // ==================== fields begin ========================================
-    private static readonly BlockMap Field000_Map = BlockMap.Empty;
+    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
 
     // -------------------- fields end ----------------------------------------
-    private static readonly BlockMap Field999_Map = Field000_Map;
-    private static readonly BlockMap Checked_Map = Field999_Map.AddValidationErrors();
-    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
-    public new static readonly int BlockLength = Checked_Map.BlockSize;
+    private static readonly FieldMap Field999_Map = Field000_Map;
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = Couple<int, string>.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
     private Memory<byte> _memory = new byte[BlockLength];

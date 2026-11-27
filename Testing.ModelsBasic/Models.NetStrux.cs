@@ -10,13 +10,12 @@ public sealed partial class NothingV2 : EntityBase, INothingV2, IEquatable<Nothi
     public const int EntityId = 1;
 
     // ==================== fields begin ========================================
-    private static readonly BlockMap Field000_Map = BlockMap.Empty;
+    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
 
     // -------------------- fields end ----------------------------------------
-    private static readonly BlockMap Field999_Map = Field000_Map;
-    private static readonly BlockMap Checked_Map = Field999_Map.AddValidationErrors();
-    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
-    public new static readonly int BlockLength = Checked_Map.BlockSize;
+    private static readonly FieldMap Field999_Map = Field000_Map;
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
     private Memory<byte> _memory = new byte[BlockLength];
@@ -84,12 +83,12 @@ public sealed partial class SimpleV2 : EntityBase, ISimpleV2, IEquatable<SimpleV
     public const int EntityId = 2;
 
     // ==================== fields begin ========================================
-    private static readonly BlockMap Field000_Map = BlockMap.Empty;
+    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
-    private static readonly BlockMap Field001_Map = Field000_Map.AddField<Int64>(Field001_Size);
-    private static readonly FieldDefn<Int64> Field001_Def = (FieldDefn<Int64>)Field001_Map.LastAdded;
+    private static readonly FieldMap Field001_Map = Field000_Map.AddField<Int64>("Field1", Field001_Size);
+    private static readonly FieldDefn<Int64> Field001_Def = (FieldDefn<Int64>)Field001_Map.GetLastField();
 
     public Int64 Field1
     {
@@ -99,8 +98,8 @@ public sealed partial class SimpleV2 : EntityBase, ISimpleV2, IEquatable<SimpleV
 
     // -------------------- Field002 ----------------------------------------
     private static readonly int? Field002_Size = null; // todo generated
-    private static readonly BlockMap Field002_Map = Field001_Map.AddField<Int64?>(Field002_Size);
-    private static readonly FieldDefn<Int64?> Field002_Def = (FieldDefn<Int64?>)Field002_Map.LastAdded;
+    private static readonly FieldMap Field002_Map = Field001_Map.AddField<Int64?>("Field2", Field002_Size);
+    private static readonly FieldDefn<Int64?> Field002_Def = (FieldDefn<Int64?>)Field002_Map.GetLastField();
 
     public Int64? Field2
     {
@@ -110,8 +109,8 @@ public sealed partial class SimpleV2 : EntityBase, ISimpleV2, IEquatable<SimpleV
 
     // -------------------- Field003 ----------------------------------------
     private static readonly int? Field003_Size = 32; // todo generated
-    private static readonly BlockMap Field003_Map = Field002_Map.AddField<String?>(Field003_Size);
-    private static readonly FieldDefn<String?> Field003_Def = (FieldDefn<String?>)Field003_Map.LastAdded;
+    private static readonly FieldMap Field003_Map = Field002_Map.AddField<String?>("Field3", Field003_Size);
+    private static readonly FieldDefn<String?> Field003_Def = (FieldDefn<String?>)Field003_Map.GetLastField();
 
     public String? Field3
     {
@@ -120,10 +119,9 @@ public sealed partial class SimpleV2 : EntityBase, ISimpleV2, IEquatable<SimpleV
     }
 
     // -------------------- fields end ----------------------------------------
-    private static readonly BlockMap Field999_Map = Field003_Map;
-    private static readonly BlockMap Checked_Map = Field999_Map.AddValidationErrors();
-    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
-    public new static readonly int BlockLength = Checked_Map.BlockSize;
+    private static readonly FieldMap Field999_Map = Field003_Map;
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
     private Memory<byte> _memory = new byte[BlockLength];

@@ -10,13 +10,12 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
 {
 
     // ==================== fields begin ========================================
-    private static readonly BlockMap Field000_Map = BlockMap.Empty;
+    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
 
     // -------------------- fields end ----------------------------------------
-    private static readonly BlockMap Field999_Map = Field000_Map;
-    private static readonly BlockMap Checked_Map = Field999_Map.AddValidationErrors();
-    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
-    public new static readonly int BlockLength = Checked_Map.BlockSize;
+    private static readonly FieldMap Field999_Map = Field000_Map;
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
     private Memory<byte> _memory = new byte[BlockLength];
@@ -78,12 +77,12 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
     public const int EntityId = 4;
 
     // ==================== fields begin ========================================
-    private static readonly BlockMap Field000_Map = BlockMap.Empty;
+    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
-    private static readonly BlockMap Field001_Map = Field000_Map.AddField<Double>(Field001_Size);
-    private static readonly FieldDefn<Double> Field001_Def = (FieldDefn<Double>)Field001_Map.LastAdded;
+    private static readonly FieldMap Field001_Map = Field000_Map.AddField<Double>("Value", Field001_Size);
+    private static readonly FieldDefn<Double> Field001_Def = (FieldDefn<Double>)Field001_Map.GetLastField();
 
     public Double Value
     {
@@ -92,10 +91,9 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
     }
 
     // -------------------- fields end ----------------------------------------
-    private static readonly BlockMap Field999_Map = Field001_Map;
-    private static readonly BlockMap Checked_Map = Field999_Map.AddValidationErrors();
-    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
-    public new static readonly int BlockLength = Checked_Map.BlockSize;
+    private static readonly FieldMap Field999_Map = Field001_Map;
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = NumberBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
     private Memory<byte> _memory = new byte[BlockLength];
@@ -162,12 +160,12 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
     public const int EntityId = 5;
 
     // ==================== fields begin ========================================
-    private static readonly BlockMap Field000_Map = BlockMap.Empty;
+    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
-    private static readonly BlockMap Field001_Map = Field000_Map.AddField<Int64>(Field001_Size);
-    private static readonly FieldDefn<Int64> Field001_Def = (FieldDefn<Int64>)Field001_Map.LastAdded;
+    private static readonly FieldMap Field001_Map = Field000_Map.AddField<Int64>("Value", Field001_Size);
+    private static readonly FieldDefn<Int64> Field001_Def = (FieldDefn<Int64>)Field001_Map.GetLastField();
 
     public Int64 Value
     {
@@ -176,10 +174,9 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
     }
 
     // -------------------- fields end ----------------------------------------
-    private static readonly BlockMap Field999_Map = Field001_Map;
-    private static readonly BlockMap Checked_Map = Field999_Map.AddValidationErrors();
-    private static readonly string? FirstMapError = Checked_Map.GetFirstError();
-    public new static readonly int BlockLength = Checked_Map.BlockSize;
+    private static readonly FieldMap Field999_Map = Field001_Map;
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = NumberBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
     private Memory<byte> _memory = new byte[BlockLength];
