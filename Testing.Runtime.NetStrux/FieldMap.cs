@@ -261,7 +261,7 @@ namespace DTOMaker.Runtime.NetStrux
 
         public FieldMap AllocateFieldBytes(string name, int length, out int foundOffset)
         {
-            if (length <= 0 || length > 64 || !IsPowerOf2(length))
+            if (length <= 0 || !IsPowerOf2(length))
             {
                 foundOffset = 0;
                 return this.AddError($"Cannot add field '{name}' with invalid length: {length}");

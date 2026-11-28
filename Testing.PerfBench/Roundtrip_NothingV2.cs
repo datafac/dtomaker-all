@@ -30,10 +30,10 @@ public class Roundtrip01_Nothing
     [Benchmark(Baseline = true)]
     public async ValueTask<long> MemoryPack()
     {
-        var orig = new ModelsBasic.MemPack.NothingV2();
+        var orig = new ModelsBasic.MemPack.Nothing();
         await orig.Pack(_dataStore, CancellationToken.None);
-        ReadOnlySpan<byte> buffer = MemoryPackSerializer.Serialize<ModelsBasic.MemPack.NothingV2>(orig);
-        var copy = MemoryPackSerializer.Deserialize<ModelsBasic.MemPack.NothingV2>(buffer);
+        ReadOnlySpan<byte> buffer = MemoryPackSerializer.Serialize<ModelsBasic.MemPack.Nothing>(orig);
+        var copy = MemoryPackSerializer.Deserialize<ModelsBasic.MemPack.Nothing>(buffer);
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -45,10 +45,10 @@ public class Roundtrip01_Nothing
     [Benchmark]
     public async ValueTask<long> MsgPack2()
     {
-        var orig = new Testing.ModelsBasic.MsgPack2.NothingV2();
+        var orig = new Testing.ModelsBasic.MsgPack2.Nothing();
         orig.Freeze();
-        var buffer = orig.SerializeToMessagePack<Testing.ModelsBasic.MsgPack2.NothingV2>();
-        var copy = buffer.DeserializeFromMessagePack<Testing.ModelsBasic.MsgPack2.NothingV2>();
+        var buffer = orig.SerializeToMessagePack<Testing.ModelsBasic.MsgPack2.Nothing>();
+        var copy = buffer.DeserializeFromMessagePack<Testing.ModelsBasic.MsgPack2.Nothing>();
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -60,10 +60,10 @@ public class Roundtrip01_Nothing
     [Benchmark]
     public async ValueTask<long> NetStrux()
     {
-        var orig = new ModelsBasic.NetStrux.NothingV2();
+        var orig = new ModelsBasic.NetStrux.Nothing();
         await orig.Pack(_dataStore, CancellationToken.None);
         var buffer = orig.SerializeSync();
-        var copy = ModelsBasic.NetStrux.NothingV2.DeserializeFrom(buffer.Span);
+        var copy = ModelsBasic.NetStrux.Nothing.DeserializeFrom(buffer.Span);
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -75,10 +75,10 @@ public class Roundtrip01_Nothing
     [Benchmark]
     public async ValueTask<long> MemBlocks()
     {
-        var orig = new Testing.ModelsBasic.MemBlocks.NothingV2();
+        var orig = new Testing.ModelsBasic.MemBlocks.Nothing();
         await orig.Pack(_dataStore, CancellationToken.None);
         var buffer = orig.SerializeSync();
-        var copy = new Testing.ModelsBasic.MemBlocks.NothingV2(buffer);
+        var copy = new Testing.ModelsBasic.MemBlocks.Nothing(buffer);
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -90,10 +90,10 @@ public class Roundtrip01_Nothing
     [Benchmark]
     public async ValueTask<long> JsonSystemText()
     {
-        var orig = new Testing.ModelsBasic.JsonSystemText.NothingV2();
+        var orig = new Testing.ModelsBasic.JsonSystemText.Nothing();
         orig.Freeze();
         string buffer = DTOMaker.Runtime.JsonSystemText.SerializationHelpers.SerializeToJson(orig);
-        var copy = DTOMaker.Runtime.JsonSystemText.SerializationHelpers.DeserializeFromJson<Testing.ModelsBasic.JsonSystemText.NothingV2>(buffer);
+        var copy = DTOMaker.Runtime.JsonSystemText.SerializationHelpers.DeserializeFromJson<Testing.ModelsBasic.JsonSystemText.Nothing>(buffer);
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -105,10 +105,10 @@ public class Roundtrip01_Nothing
     [Benchmark]
     public async ValueTask<long> JsonNewtonSoft()
     {
-        var orig = new Testing.ModelsBasic.JsonNewtonSoft.NothingV2();
+        var orig = new Testing.ModelsBasic.JsonNewtonSoft.Nothing();
         orig.Freeze();
         string buffer = DTOMaker.Runtime.JsonNewtonSoft.SerializationHelpers.SerializeToJson(orig);
-        var copy = DTOMaker.Runtime.JsonNewtonSoft.SerializationHelpers.DeserializeFromJson<Testing.ModelsBasic.JsonNewtonSoft.NothingV2>(buffer);
+        var copy = DTOMaker.Runtime.JsonNewtonSoft.SerializationHelpers.DeserializeFromJson<Testing.ModelsBasic.JsonNewtonSoft.Nothing>(buffer);
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");

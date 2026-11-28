@@ -5,18 +5,25 @@ namespace Testing.PerfBench.UnitTests
 {
     public class CloningTests
     {
-        [Fact] public async ValueTask Cloning_NothingV2_MemoryPack() => _ = await new Cloning_NothingV2(true).MemoryPack();
-        [Fact] public async ValueTask Cloning_NothingV2_MsgPack2() => _ = await new Cloning_NothingV2(true).MsgPack2();
-        [Fact] public async ValueTask Cloning_NothingV2_MemBlocks() => _ = await new Cloning_NothingV2(true).MemBlocks();
-        [Fact] public async ValueTask Cloning_NothingV2_NetStrux() => _ = await new Cloning_NothingV2(true).NetStrux();
-        [Fact] public async ValueTask Cloning_NothingV2_JsonSystemText() => _ = await new Cloning_NothingV2(true).JsonSystemText();
-        [Fact] public async ValueTask Cloning_NothingV2_JsonNewtonSoft() => _ = await new Cloning_NothingV2(true).JsonNewtonSoft();
+        [Fact] public async ValueTask Cloning_Nothing_MemoryPack() => _ = await new Cloning_Nothing(true).MemoryPack();
+        [Fact] public async ValueTask Cloning_Nothing_MsgPack2() => _ = await new Cloning_Nothing(true).MsgPack2();
+        [Fact] public async ValueTask Cloning_Nothing_MemBlocks() => _ = await new Cloning_Nothing(true).MemBlocks();
+        [Fact] public async ValueTask Cloning_Nothing_NetStrux() => _ = await new Cloning_Nothing(true).NetStrux();
+        [Fact] public async ValueTask Cloning_Nothing_JsonSystemText() => _ = await new Cloning_Nothing(true).JsonSystemText();
+        [Fact] public async ValueTask Cloning_Nothing_JsonNewtonSoft() => _ = await new Cloning_Nothing(true).JsonNewtonSoft();
 
-        [Fact] public async ValueTask Cloning_SimpleV2_MemoryPack() => _ = await new Cloning_SimpleV2(true).MemoryPack();
-        [Fact] public async ValueTask Cloning_SimpleV2_MsgPack2() => _ = await new Cloning_SimpleV2(true).MsgPack2();
-        [Fact] public async ValueTask Cloning_SimpleV2_MemBlocks() => _ = await new Cloning_SimpleV2(true).MemBlocks();
-        [Fact] public async ValueTask Cloning_SimpleV2_NetStrux() => _ = await new Cloning_SimpleV2(true).NetStrux();
-        [Fact] public async ValueTask Cloning_SimpleV2_JsonSystemText() => _ = await new Cloning_SimpleV2(true).JsonSystemText();
-        [Fact] public async ValueTask Cloning_SimpleV2_JsonNewtonSoft() => _ = await new Cloning_SimpleV2(true).JsonNewtonSoft();
+        [Fact] public async ValueTask Cloning_Simple_MemoryPack() => _ = await new Cloning_Simple(true).MemoryPack();
+        [Fact] public async ValueTask Cloning_Simple_MsgPack2() => _ = await new Cloning_Simple(true).MsgPack2();
+        [Fact] public async ValueTask Cloning_Simple_MemBlocks() => _ = await new Cloning_Simple(true).MemBlocks();
+        [Fact] public async ValueTask Cloning_Simple_NetStrux() => _ = await new Cloning_Simple(true).NetStrux();
+        [Fact] public async ValueTask Cloning_Simple_JsonSystemText() => _ = await new Cloning_Simple(true).JsonSystemText();
+        [Fact] public async ValueTask Cloning_Simple_JsonNewtonSoft() => _ = await new Cloning_Simple(true).JsonNewtonSoft();
+
+        [Fact] public async ValueTask Cloning_Large_MemoryPack() => _ = await new Cloning03_Large(true).MemoryPack();
+        [Fact] public async ValueTask Cloning_Large_MsgPack2() => _ = await new Cloning03_Large(true).MsgPack2();
+        [Fact] public async ValueTask Cloning_Large_MemBlocks() => _ = await new Cloning03_Large(true).MemBlocks();
+        [Fact] public async ValueTask Cloning_Large_NetStrux() => _ = await new Cloning03_Large(true).NetStrux();
+        [Fact] public async ValueTask Cloning_Large_JsonSystemText() => _ = await new Cloning03_Large(true).JsonSystemText();
+        [Fact] public async ValueTask Cloning_Large_JsonNewtonSoft() => _ = await new Cloning03_Large(true).JsonNewtonSoft();
     }
 }
