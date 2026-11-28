@@ -32,7 +32,7 @@ public class Cloning02_Simple
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
-        await orig.Pack(_dataStore, CancellationToken.None);
+        orig.Freeze();
         var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemPack.Simple;
         if (_checkValues)
         {
@@ -66,7 +66,7 @@ public class Cloning02_Simple
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
-        await orig.Pack(_dataStore, CancellationToken.None);
+        orig.Freeze();
         var copy = orig.ShallowCopy() as Testing.ModelsBasic.NetStrux.Simple;
         if (_checkValues)
         {

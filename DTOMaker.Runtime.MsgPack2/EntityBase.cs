@@ -116,7 +116,7 @@ namespace DTOMaker.Runtime.MsgPack2
         protected virtual ReadOnlyMemory<byte> OnSerialize() => ReadOnlyMemory<byte>.Empty;
 
         /// <inheritdoc/>
-        public ReadOnlyMemory<byte> SerializeSync()
+        public ReadOnlyMemory<byte> Serialize()
         {
             ThrowIfNotPacked();
             return OnSerialize();

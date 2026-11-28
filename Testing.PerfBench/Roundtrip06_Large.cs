@@ -40,8 +40,7 @@ public class Roundtrip06_Large
         orig.Field2 = testValue2;
         orig.Field3 = testValue3;
         orig.Field4 = testValue4;
-        await orig.Pack(_dataStore, CancellationToken.None);
-        await orig.Pack(_dataStore, CancellationToken.None);
+        orig.Freeze();
         var buffer = MemoryPackSerializer.Serialize<Testing.ModelsBasic.MemPack.Large>(orig);
         var copy = MemoryPackSerializer.Deserialize<Testing.ModelsBasic.MemPack.Large>(buffer);
         if (_checkValues)
@@ -79,8 +78,8 @@ public class Roundtrip06_Large
         orig.Field2 = testValue2;
         orig.Field3 = testValue3;
         orig.Field4 = testValue4;
-        await orig.Pack(_dataStore, CancellationToken.None);
-        var buffer = orig.SerializeSync();
+        orig.Freeze();
+        var buffer = orig.Serialize();
         var copy = Testing.ModelsBasic.NetStrux.Large.DeserializeFrom(buffer.Span);
         if (_checkValues)
         {
@@ -99,7 +98,7 @@ public class Roundtrip06_Large
         orig.Field3 = testValue3;
         orig.Field4 = testValue4;
         await orig.Pack(_dataStore, CancellationToken.None);
-        var buffer = orig.SerializeSync();
+        var buffer = orig.Serialize();
         var copy = new Testing.ModelsBasic.MemBlocks.Large(buffer);
         if (_checkValues)
         {

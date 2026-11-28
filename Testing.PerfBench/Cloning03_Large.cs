@@ -38,7 +38,7 @@ public class Cloning03_Large
         orig.Field2 = testValue2;
         orig.Field3 = testValue3;
         orig.Field4 = testValue4;
-        await orig.Pack(_dataStore, CancellationToken.None);
+        orig.Freeze();
         var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemPack.Large;
         if (_checkValues)
         {
@@ -74,7 +74,7 @@ public class Cloning03_Large
         orig.Field2 = testValue2;
         orig.Field3 = testValue3;
         orig.Field4 = testValue4;
-        await orig.Pack(_dataStore, CancellationToken.None);
+        orig.Freeze();
         var copy = orig.ShallowCopy() as Testing.ModelsBasic.NetStrux.Large;
         if (_checkValues)
         {

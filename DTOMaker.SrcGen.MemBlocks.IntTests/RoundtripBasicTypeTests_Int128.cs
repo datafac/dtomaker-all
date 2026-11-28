@@ -26,7 +26,7 @@ public class RoundtripBasicTypeTests_Int128
         await orig.Pack(blobStore, cancellation);
         orig.Field1.ShouldBe(reqValue);
         orig.Field2.ShouldBe(optValue);
-        var buffer = orig.SerializeSync();
+        var buffer = orig.Serialize();
         var copy = new SimpleDTO_Int128(buffer);
         copy.ShouldNotBeNull();
         copy.ShouldBe(orig);

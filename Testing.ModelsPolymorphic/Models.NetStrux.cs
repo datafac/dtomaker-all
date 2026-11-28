@@ -6,7 +6,7 @@ using System.IO;
 
 namespace Testing.ModelsPolymorphic.NetStrux;
 
-public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<NumberBase>, IPackable<NumberBase>
+public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<NumberBase>, IBinarySerializable<NumberBase>
 {
 
     // ==================== fields begin ========================================
@@ -72,7 +72,7 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
     }
 }
 
-public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<FloatNumber>, IPackable<FloatNumber>
+public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<FloatNumber>, IBinarySerializable<FloatNumber>
 {
     public const int EntityId = 4;
 
@@ -155,7 +155,7 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
     }
 }
 
-public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<WholeNumber>, IPackable<WholeNumber>
+public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<WholeNumber>, IBinarySerializable<WholeNumber>
 {
     public const int EntityId = 5;
 

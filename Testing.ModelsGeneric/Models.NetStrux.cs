@@ -5,7 +5,7 @@ using System;
 
 namespace Testing.ModelsGeneric.NetStrux;
 
-public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEquatable<Couple<T1, T2>>, IPackable<Couple<T1, T2>>
+public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEquatable<Couple<T1, T2>>, IBinarySerializable<Couple<T1, T2>>
 {
     public const int EntityId = 2;
 
@@ -91,7 +91,7 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
     }
 }
 
-public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquatable<MyCoupleA>, IPackable<MyCoupleA>
+public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquatable<MyCoupleA>, IBinarySerializable<MyCoupleA>
 {
     public new const int EntityId = 11;
 

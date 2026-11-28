@@ -37,7 +37,7 @@ public class Roundtrip04_PolyBase
         {
             Value = Math.PI
         };
-        await orig.Pack(_dataStore, CancellationToken.None);
+        orig.Freeze();
         ReadOnlySpan<byte> buffer = MemoryPackSerializer.Serialize<ModelsPolymorphic.MemPack.NumberBase>(orig);
         var copy = MemoryPackSerializer.Deserialize<ModelsPolymorphic.MemPack.NumberBase>(buffer);
         if (_checkValues)
@@ -56,8 +56,8 @@ public class Roundtrip04_PolyBase
         {
             Value = Math.PI
         };
-        await orig.Pack(_dataStore, CancellationToken.None);
-        var buffer = orig.SerializeSync();
+        orig.Freeze();
+        var buffer = orig.Serialize();
         var copy = Testing.ModelsPolymorphic.NetStrux.NumberBase.DeserializeFrom(buffer.Span);
         if (_checkValues)
         {
@@ -95,7 +95,7 @@ public class Roundtrip04_PolyBase
             Value = Math.PI
         };
         await orig.Pack(_dataStore, CancellationToken.None);
-        var buffer = orig.SerializeSync();
+        var buffer = orig.Serialize();
         var copy = Testing.ModelsPolymorphic.MemBlocks.NumberBase.DeserializeFrom(buffer);
         if (_checkValues)
         {

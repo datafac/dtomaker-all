@@ -35,7 +35,7 @@ public class Roundtrip03_PolyLeaf
     {
         var orig = new Testing.ModelsPolymorphic.MemPack.FloatNumber();
         orig.Value = Math.PI;
-        await orig.Pack(_dataStore, CancellationToken.None);
+        orig.Freeze();
         ReadOnlySpan<byte> buffer = MemoryPackSerializer.Serialize<Testing.ModelsPolymorphic.MemPack.FloatNumber>(orig);
         var copy = MemoryPackSerializer.Deserialize<Testing.ModelsPolymorphic.MemPack.FloatNumber>(buffer);
         if (_checkValues)
@@ -51,8 +51,8 @@ public class Roundtrip03_PolyLeaf
     {
         var orig = new Testing.ModelsPolymorphic.NetStrux.FloatNumber();
         orig.Value = Math.PI;
-        await orig.Pack(_dataStore, CancellationToken.None);
-        var buffer = orig.SerializeSync();
+        orig.Freeze();
+        var buffer = orig.Serialize();
         var copy = Testing.ModelsPolymorphic.NetStrux.FloatNumber.DeserializeFrom(buffer.Span);
         if (_checkValues)
         {
@@ -84,7 +84,7 @@ public class Roundtrip03_PolyLeaf
         var orig = new Testing.ModelsPolymorphic.MemBlocks.FloatNumber();
         orig.Value = Math.PI;
         await orig.Pack(_dataStore, CancellationToken.None);
-        var buffer = orig.SerializeSync();
+        var buffer = orig.Serialize();
         var copy = new Testing.ModelsPolymorphic.MemBlocks.FloatNumber(buffer);
         if (_checkValues)
         {

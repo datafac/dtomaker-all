@@ -201,9 +201,9 @@ public abstract class EntityBase : IEntityBase, IPackable, IEquatable<EntityBase
 
     #region IPackable
     /// <inheritdoc/>
-    public ReadOnlyMemory<byte> SerializeSync()
+    public ReadOnlyMemory<byte> Serialize()
     {
-        if (!_packed) EntityBase.ThrowIsNotPackedException(nameof(SerializeSync));
+        if (!_packed) EntityBase.ThrowIsNotPackedException(nameof(Serialize));
         return _readonlyGlobalBlock;
     }
 

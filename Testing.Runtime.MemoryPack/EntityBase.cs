@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Testing.Models.MemPack;
 
-public abstract class EntityBase : IEntityBase, IPackable, IEquatable<EntityBase>
+public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<EntityBase>
 {
     [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot set {methodName} when frozen.");
     [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsNotFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot call {methodName} when not frozen.");
@@ -23,11 +23,6 @@ public abstract class EntityBase : IEntityBase, IPackable, IEquatable<EntityBase
     protected void ThrowIfNotFrozen([CallerMemberName] string? methodName = null)
     {
         if (!_frozen) EntityBase.ThrowIsNotFrozenException(methodName);
-    }
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    protected void ThrowIfNotPacked([CallerMemberName] string? methodName = null)
-    {
-        if (!_packed) ThrowIsNotPackedException(methodName);
     }
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected T IfNotFrozen<T>(in T value, [CallerMemberName] string? methodName = null)
@@ -45,46 +40,11 @@ public abstract class EntityBase : IEntityBase, IPackable, IEquatable<EntityBase
     public void Freeze()
     {
         if (_frozen) return;
-        if (!_packed) EntityBase.ThrowIsNotPackedException(nameof(Freeze));
         OnFreeze();
         _frozen = true;
     }
     protected abstract IEntityBase OnShallowCopy();
     public IEntityBase ShallowCopy() => OnShallowCopy();
-
-    private volatile bool _packed;
-    /// <inheritdoc/>
-    public bool IsPacked() => _packed;
-    /// <inheritdoc/>
-    protected virtual ValueTask OnPack(IBlobStore blobStore, CancellationToken cancellation) => default;
-    /// <inheritdoc/>
-    public async ValueTask Pack(IBlobStore blobStore, CancellationToken cancellation)
-    {
-        if (_frozen) return;
-        if (_packed) return;
-        await OnPack(blobStore, cancellation);
-        _packed = true;
-        OnFreeze();
-        _frozen = true;
-        _unpacked = true;
-    }
-
-    private volatile bool _unpacked;
-    /// <inheritdoc/>
-    public bool IsUnpacked() => _unpacked;
-    /// <inheritdoc/>
-    protected virtual ValueTask OnUnpack(IBlobStore blobStore, int depth, CancellationToken cancellation) => default;
-    /// <inheritdoc/>
-    public async ValueTask Unpack(IBlobStore blobStore, int depth, CancellationToken cancellation)
-    {
-        ThrowIfNotFrozen();
-        if (depth < 0) return;
-        if (_unpacked) return;
-        await OnUnpack(blobStore, depth, cancellation);
-        _unpacked = true;
-    }
-    /// <inheritdoc/>
-    public ValueTask UnpackAll(IBlobStore blobStore, CancellationToken cancellation) => Unpack(blobStore, int.MaxValue, cancellation);
 
     protected static bool EqualTo<T>(T a, T b) where T : IEquatable<T>
     {
@@ -108,6 +68,6 @@ public abstract class EntityBase : IEntityBase, IPackable, IEquatable<EntityBase
     public override int GetHashCode() => HashCode.Combine<Type>(typeof(EntityBase));
 
     protected abstract ReadOnlyMemory<byte> OnSerialize();
-    public ReadOnlyMemory<byte> SerializeSync() => OnSerialize();
+    public ReadOnlyMemory<byte> Serialize() => OnSerialize();
 }
 

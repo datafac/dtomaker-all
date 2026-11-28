@@ -34,7 +34,7 @@ public class Roundtrip05_Generic
             Item1 = 123,
             Item2 = "abcdefghijklmnopqrstuvwxyz",
         };
-        await orig.Pack(_dataStore, CancellationToken.None);
+        orig.Freeze();
         ReadOnlySpan<byte> buffer = MemoryPackSerializer.Serialize<ModelsGeneric.MemPack.MyCoupleA>(orig);
         var copy = MemoryPackSerializer.Deserialize<ModelsGeneric.MemPack.MyCoupleA>(buffer);
         if (_checkValues)
@@ -54,8 +54,8 @@ public class Roundtrip05_Generic
             Item1 = 123,
             Item2 = "abcdefghijklmnopqrstuvwxyz",
         };
-        await orig.Pack(_dataStore, CancellationToken.None);
-        var buffer = orig.SerializeSync();
+        orig.Freeze();
+        var buffer = orig.Serialize();
         var copy = ModelsGeneric.NetStrux.MyCoupleA.DeserializeFrom(buffer.Span);
         if (_checkValues)
         {

@@ -79,7 +79,7 @@ namespace DTOMaker.SrcGen.MemBlocks.IntTests
         {
             using var blobStore = new DataFac.Storage.Testing.TestBlobStore();
             await orig.Pack(blobStore, CancellationToken.None);
-            var buffer = orig.SerializeSync();
+            var buffer = orig.Serialize();
             var copy = new Tree(buffer);
             copy.ShouldNotBeNull();
             copy.Freeze();

@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 
 namespace DTOMaker.Runtime.NetStrux
 {
-    public abstract class EntityBase : IEntityBase, IPackable, IEquatable<EntityBase>
+    public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<EntityBase>
     {
         [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot set {methodName} when frozen.");
         [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsNotFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot call {methodName} when not frozen.");
@@ -32,11 +32,6 @@ namespace DTOMaker.Runtime.NetStrux
             if (!_frozen) EntityBase.ThrowIsNotFrozenException(methodName);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        protected void ThrowIfNotPacked([CallerMemberName] string? methodName = null)
-        {
-            if (!_packed) ThrowIsNotPackedException(methodName);
-        }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected T IfNotFrozen<T>(in T value, [CallerMemberName] string? methodName = null)
         {
             if (_frozen) EntityBase.ThrowIsFrozenException(methodName);
@@ -49,7 +44,6 @@ namespace DTOMaker.Runtime.NetStrux
         public void Freeze()
         {
             if (_frozen) return;
-            if (!_packed) EntityBase.ThrowIsNotPackedException(nameof(Freeze));
             OnFreeze();
             _frozen = true;
         }
@@ -90,49 +84,8 @@ namespace DTOMaker.Runtime.NetStrux
         {
             _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
         }
-
         protected abstract ReadOnlyMemory<byte> OnOuterSerialize();
-
-        public ReadOnlyMemory<byte> SerializeSync()
-        {
-            ThrowIfNotPacked();
-            var buffer = OnOuterSerialize();
-            return buffer;
-        }
-
-        private volatile bool _packed;
-        /// <inheritdoc/>
-        public bool IsPacked() => _packed;
-        /// <inheritdoc/>
-        protected virtual ValueTask OnPack(IBlobStore blobStore, CancellationToken cancellation) => default;
-        /// <inheritdoc/>
-        public async ValueTask Pack(IBlobStore blobStore, CancellationToken cancellation)
-        {
-            if (_frozen) return;
-            if (_packed) return;
-            await OnPack(blobStore, cancellation);
-            _packed = true;
-            OnFreeze();
-            _frozen = true;
-            _unpacked = true;
-        }
-
-        private volatile bool _unpacked;
-        /// <inheritdoc/>
-        public bool IsUnpacked() => _unpacked;
-        /// <inheritdoc/>
-        protected virtual ValueTask OnUnpack(IBlobStore blobStore, int depth, CancellationToken cancellation) => default;
-        /// <inheritdoc/>
-        public async ValueTask Unpack(IBlobStore blobStore, int depth, CancellationToken cancellation)
-        {
-            ThrowIfNotFrozen();
-            if (depth < 0) return;
-            if (_unpacked) return;
-            await OnUnpack(blobStore, depth, cancellation);
-            _unpacked = true;
-        }
-        /// <inheritdoc/>
-        public ValueTask UnpackAll(IBlobStore blobStore, CancellationToken cancellation) => Unpack(blobStore, int.MaxValue, cancellation);
+        public ReadOnlyMemory<byte> Serialize() => OnOuterSerialize();
 
         /// <summary>
         /// Determines whether the this entity is equal to another entity of the same type.

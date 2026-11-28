@@ -44,26 +44,4 @@ public interface IPackable : IEntityBase
     /// </summary>
     ValueTask UnpackAll(IBlobStore blobStore, CancellationToken cancellation);
 
-    /// <summary>
-    /// Serializes the entity to a byte array. The entity  must be packed before serialization.
-    /// </summary>
-    /// <returns>A read-only memory region containing the serialized data.</returns>
-    ReadOnlyMemory<byte> SerializeSync();
-}
-
-/// <summary>
-/// Provides a contract for packing and unpacking values of type <typeparamref name="T"/>.
-/// </summary>
-/// <typeparam name="T">The type of value represented by this interface.</typeparam>
-public interface IPackable<T> : IPackable
-{
-#if NET5_0_OR_GREATER
-    /// <summary>
-    /// Deserializes a value from the specified byte buffer.
-    /// </summary>
-    /// <param name="buffer">The byte buffer containing the serialized value.</param>
-    /// <returns>The deserialized value.</returns>
-    static abstract T DeserializeFrom(ReadOnlySpan<byte> buffer);
-#endif
-
 }

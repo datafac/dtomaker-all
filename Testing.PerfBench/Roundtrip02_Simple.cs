@@ -34,7 +34,7 @@ public class Roundtrip02_Simple
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
-        await orig.Pack(_dataStore, CancellationToken.None);
+        orig.Freeze();
         var buffer = MemoryPackSerializer.Serialize<Testing.ModelsBasic.MemPack.Simple>(orig);
         var copy = MemoryPackSerializer.Deserialize<Testing.ModelsBasic.MemPack.Simple>(buffer);
         if (_checkValues)
@@ -70,8 +70,8 @@ public class Roundtrip02_Simple
         orig.Field1 = 123456L;
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
-        await orig.Pack(_dataStore, CancellationToken.None);
-        var buffer = orig.SerializeSync();
+        orig.Freeze();
+        var buffer = orig.Serialize();
         var copy = Testing.ModelsBasic.NetStrux.Simple.DeserializeFrom(buffer.Span);
         if (_checkValues)
         {
@@ -89,7 +89,7 @@ public class Roundtrip02_Simple
         orig.Field2 = -23456L;
         orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
         await orig.Pack(_dataStore, CancellationToken.None);
-        var buffer = orig.SerializeSync();
+        var buffer = orig.Serialize();
         var copy = new Testing.ModelsBasic.MemBlocks.Simple(buffer);
         if (_checkValues)
         {

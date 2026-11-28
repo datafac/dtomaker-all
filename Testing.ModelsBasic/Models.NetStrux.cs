@@ -5,7 +5,7 @@ using System;
 
 namespace Testing.ModelsBasic.NetStrux;
 
-public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IPackable<Nothing>
+public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IBinarySerializable<Nothing>
 {
     public const int EntityId = 1;
 
@@ -78,7 +78,7 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
     }
 }
 
-public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IPackable<Simple>
+public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IBinarySerializable<Simple>
 {
     public const int EntityId = 2;
 
@@ -184,7 +184,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IP
     }
 }
 
-public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IPackable<Large>
+public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBinarySerializable<Large>
 {
     public const int EntityId = 3;
 

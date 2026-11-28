@@ -10,7 +10,7 @@ namespace Testing.ModelsPolymorphic.MemPack;
 [MemoryPackable]
 [MemoryPackUnion(4, typeof(FloatNumber))]
 [MemoryPackUnion(5, typeof(WholeNumber))]
-public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<NumberBase>, IPackable<NumberBase>
+public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<NumberBase>, IBinarySerializable<NumberBase>
 {
     [MemoryPackConstructor]
     public NumberBase() { }
@@ -46,7 +46,7 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
 }
 
 [MemoryPackable]
-public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<FloatNumber>, IPackable<FloatNumber>
+public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<FloatNumber>, IBinarySerializable<FloatNumber>
 {
     [MemoryPackInclude] public Double Value { get; set; }
 
@@ -92,7 +92,7 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 }
 
 [MemoryPackable]
-public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<WholeNumber>, IPackable<WholeNumber>
+public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<WholeNumber>, IBinarySerializable<WholeNumber>
 {
     [MemoryPackInclude] public Int64 Value { get; set; }
 

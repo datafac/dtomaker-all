@@ -49,7 +49,7 @@ public abstract class EntityBase : IPackable, IEquatable<EntityBase>
     protected virtual ReadOnlyMemory<byte> OnSerialize() => ReadOnlyMemory<byte>.Empty;
 
     /// <inheritdoc/>
-    public ReadOnlyMemory<byte> SerializeSync()
+    public ReadOnlyMemory<byte> Serialize()
     {
         ThrowIfNotPacked();
         return OnSerialize();

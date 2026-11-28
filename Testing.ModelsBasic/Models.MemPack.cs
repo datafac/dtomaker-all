@@ -8,7 +8,7 @@ using Testing.Models.MemPack;
 namespace Testing.ModelsBasic.MemPack;
 
 [MemoryPackable]
-public partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IPackable<Nothing>
+public partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IBinarySerializable<Nothing>
 {
     protected override IEntityBase OnShallowCopy() => new Nothing() { };
 
@@ -39,7 +39,7 @@ public partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IPacka
 }
 
 [MemoryPackable]
-public partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IPackable<Simple>
+public partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IBinarySerializable<Simple>
 {
     protected override IEntityBase OnShallowCopy() => new Simple() { Field1 = this.Field1, Field2 = this.Field2, Field3 = this.Field3 };
     [MemoryPackInclude] public Int64 Field1 { get; set; }
@@ -79,7 +79,7 @@ public partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IPackable
 }
 
 [MemoryPackable]
-public partial class Large : EntityBase, ILarge, IEquatable<Large>, IPackable<Large>
+public partial class Large : EntityBase, ILarge, IEquatable<Large>, IBinarySerializable<Large>
 {
     protected override IEntityBase OnShallowCopy() => new Large() { Field1 = this.Field1, Field2 = this.Field2, Field3 = this.Field3, Field4 = this.Field4};
     [MemoryPackInclude] public String Field1 { get; set; } = string.Empty;

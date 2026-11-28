@@ -29,7 +29,7 @@ public class Cloning01_Nothing
     public async ValueTask<long> MemoryPack()
     {
         var orig = new Testing.ModelsBasic.MemPack.Nothing();
-        await orig.Pack(_dataStore, CancellationToken.None);
+        orig.Freeze();
         var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemPack.Nothing;
         if (_checkValues)
         {
@@ -57,7 +57,7 @@ public class Cloning01_Nothing
     public async ValueTask<long> NetStrux()
     {
         var orig = new Testing.ModelsBasic.NetStrux.Nothing();
-        await orig.Pack(_dataStore, CancellationToken.None);
+        orig.Freeze();
         var copy = orig.ShallowCopy() as Testing.ModelsBasic.NetStrux.Nothing;
         if (_checkValues)
         {
