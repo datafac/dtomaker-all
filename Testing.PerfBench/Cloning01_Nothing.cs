@@ -13,10 +13,10 @@ namespace Testing.PerfBench;
 [SimpleJob(RuntimeMoniker.Net10_0)]
 [MemoryDiagnoser]
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
-public class Cloning_Nothing
+public class Cloning01_Nothing
 {
-    public Cloning_Nothing() => _checkValues = false;
-    public Cloning_Nothing(bool checkValues) => _checkValues = checkValues;
+    public Cloning01_Nothing() => _checkValues = false;
+    public Cloning01_Nothing(bool checkValues) => _checkValues = checkValues;
 
     /// <summary>
     /// Unit tests should set this to true to validate that the values are correctly roundtripped.
