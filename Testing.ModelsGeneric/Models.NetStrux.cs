@@ -68,7 +68,7 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
 
     public static Couple<T1, T2> DeserializeFrom(ReadOnlySpan<byte> buffer)
     {
-        throw new InvalidOperationException($"Cannot deserialize abstract open generic type");
+        throw new InvalidOperationException($"Cannot deserialize abstract generic type");
     }
 
     public bool Equals(Couple<T1, T2>? other)

@@ -46,6 +46,7 @@ namespace DTOMaker.Runtime.NetStrux
             _codec.WriteToSpan(blockSpan, ValueOffset, ValueLength, FlagsOffset, value);
         }
     }
+
     public class FieldMap
     {
         private static readonly FieldMap _emptyBinary = new FieldMap(LayoutAlgo.Binary, 1, [new Bits64(0)], [], []);
@@ -162,53 +163,62 @@ namespace DTOMaker.Runtime.NetStrux
 
         private static (string?, bool, int) GetFieldLength<T>(int? fixedSize = null)
         {
-            // todo: Half, U/Int128
+            // todo: Half, U/Int128, Decimal
 
             // todo? enums
 
-            if (typeof(T).IsValueType)
+            Type outerType = typeof(T);
+            bool isNullable = false;
+            Type innerType = outerType;
+
+            // check for Packable<T>
+            if (outerType.IsGenericType && !outerType.IsGenericTypeDefinition)
             {
-                // todo check for Nullable<T>
-                if (typeof(T) == typeof(byte?)) return (null, true, 1);
-                if (typeof(T) == typeof(sbyte?)) return (null, true, 1);
-                if (typeof(T) == typeof(bool?)) return (null, true, 1);
+                Type genericType = outerType.GetGenericTypeDefinition();
+                if (ReferenceEquals(genericType, typeof(Packable<>)))
+                {
+                    innerType = outerType.GetGenericArguments()[0];
+                    if (innerType == typeof(string)) return (null, false, 64);
+                    // todo Octets and entities
+                    return ($"Packable<T> currently only supports <String>", false, 0);
+                }
+            }
 
-                if (typeof(T) == typeof(short?)) return (null, true, 2);
-                if (typeof(T) == typeof(ushort?)) return (null, true, 2);
-                if (typeof(T) == typeof(char?)) return (null, true, 2);
+            // check for Nullable<T>
+            if (outerType.IsGenericType && !outerType.IsGenericTypeDefinition)
+            {
+                Type genericType = outerType.GetGenericTypeDefinition();
+                if (ReferenceEquals(genericType, typeof(Nullable<>)))
+                {
+                    isNullable = true;
+                    innerType = outerType.GetGenericArguments()[0];
+                }
+            }
 
-                if (typeof(T) == typeof(int?)) return (null, true, 4);
-                if (typeof(T) == typeof(uint?)) return (null, true, 4);
-                if (typeof(T) == typeof(float?)) return (null, true, 4);
+            if (innerType.IsValueType)
+            {
+                if (innerType == typeof(byte)) return (null, isNullable, 1);
+                if (innerType == typeof(sbyte)) return (null, isNullable, 1);
+                if (innerType == typeof(bool)) return (null, isNullable, 1);
 
-                if (typeof(T) == typeof(long?)) return (null, true, 8);
-                if (typeof(T) == typeof(ulong?)) return (null, true, 8);
-                if (typeof(T) == typeof(double?)) return (null, true, 8);
+                if (innerType == typeof(short)) return (null, isNullable, 2);
+                if (innerType == typeof(ushort)) return (null, isNullable, 2);
+                if (innerType == typeof(char)) return (null, isNullable, 2);
 
-                if (typeof(T) == typeof(Guid?)) return (null, true, 16);
+                if (innerType == typeof(int)) return (null, isNullable, 4);
+                if (innerType == typeof(uint)) return (null, isNullable, 4);
+                if (innerType == typeof(float)) return (null, isNullable, 4);
 
-                if (typeof(T) == typeof(byte)) return (null, false, 1);
-                if (typeof(T) == typeof(sbyte)) return (null, false, 1);
-                if (typeof(T) == typeof(bool)) return (null, false, 1);
+                if (innerType == typeof(long)) return (null, isNullable, 8);
+                if (innerType == typeof(ulong)) return (null, isNullable, 8);
+                if (innerType == typeof(double)) return (null, isNullable, 8);
 
-                if (typeof(T) == typeof(short)) return (null, false, 2);
-                if (typeof(T) == typeof(ushort)) return (null, false, 2);
-                if (typeof(T) == typeof(char)) return (null, false, 2);
-
-                if (typeof(T) == typeof(int)) return (null, false, 4);
-                if (typeof(T) == typeof(uint)) return (null, false, 4);
-                if (typeof(T) == typeof(float)) return (null, false, 4);
-
-                if (typeof(T) == typeof(long)) return (null, false, 8);
-                if (typeof(T) == typeof(ulong)) return (null, false, 8);
-                if (typeof(T) == typeof(double)) return (null, false, 8);
-
-                if (typeof(T) == typeof(Guid)) return (null, false, 16);
+                if (innerType == typeof(Guid)) return (null, isNullable, 16);
             }
             else
             {
                 // check for reference types
-                if (typeof(T) == typeof(string))
+                if (innerType == typeof(string))
                 {
                     if (fixedSize.HasValue && IsValidFixedSize(fixedSize.Value))
                     {
@@ -217,7 +227,7 @@ namespace DTOMaker.Runtime.NetStrux
                     else
                         return (null, false, 64);
                 }
-                if (typeof(T) == typeof(Octets))
+                if (innerType == typeof(Octets))
                 {
                     if (fixedSize.HasValue && IsValidFixedSize(fixedSize.Value))
                     {

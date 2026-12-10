@@ -1,3 +1,4 @@
+using DTOMaker.Runtime;
 using Shouldly;
 using System;
 using System.Linq;

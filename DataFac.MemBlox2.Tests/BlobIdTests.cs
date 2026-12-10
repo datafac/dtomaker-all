@@ -1,5 +1,6 @@
 using DataFac.Compression;
 using DataFac.Hashing;
+using DTOMaker.Runtime;
 using Shouldly;
 using System;
 using System.Linq;

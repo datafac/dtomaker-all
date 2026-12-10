@@ -1,5 +1,4 @@
-﻿using DataFac.MemBlox2;
-using DataFac.Storage;
+﻿using DataFac.Storage;
 using DTOMaker.Models;
 using System;
 using System.IO;
@@ -78,7 +77,7 @@ public abstract class EntityBase : IEntityBase, IPackable, IEquatable<EntityBase
         _frozen = true;
     }
 
-    protected virtual IEntityBase OnShallowCopy() => throw new NotImplementedException();
+    protected virtual IEntityBase OnShallowCopy() => throw new NotImplementedException(); // todo make this abstract
     public IEntityBase ShallowCopy() => OnShallowCopy();
 
     [MethodImpl(MethodImplOptions.NoInlining)]

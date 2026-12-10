@@ -31,7 +31,6 @@ public class Roundtrip01_Nothing
     public async ValueTask<long> MemoryPack()
     {
         var orig = new ModelsBasic.MemPack.Nothing();
-        orig.Freeze();
         ReadOnlySpan<byte> buffer = MemoryPackSerializer.Serialize<ModelsBasic.MemPack.Nothing>(orig);
         var copy = MemoryPackSerializer.Deserialize<ModelsBasic.MemPack.Nothing>(buffer);
         if (_checkValues)
@@ -46,7 +45,6 @@ public class Roundtrip01_Nothing
     public async ValueTask<long> MsgPack2()
     {
         var orig = new Testing.ModelsBasic.MsgPack2.Nothing();
-        orig.Freeze();
         var buffer = orig.SerializeToMessagePack<Testing.ModelsBasic.MsgPack2.Nothing>();
         var copy = buffer.DeserializeFromMessagePack<Testing.ModelsBasic.MsgPack2.Nothing>();
         if (_checkValues)
@@ -61,7 +59,6 @@ public class Roundtrip01_Nothing
     public async ValueTask<long> NetStrux()
     {
         var orig = new ModelsBasic.NetStrux.Nothing();
-        orig.Freeze();
         var buffer = orig.Serialize();
         var copy = ModelsBasic.NetStrux.Nothing.DeserializeFrom(buffer.Span);
         if (_checkValues)

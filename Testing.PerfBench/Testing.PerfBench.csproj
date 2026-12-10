@@ -10,12 +10,13 @@
 
 	<ItemGroup>
 		<PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
-		<PackageReference Include="DataFac.Storage.Testing" Version="4.0.30-dev" />
+		<PackageReference Include="DataFac.Storage.Testing" Version="4.0.32-dev" />
 	</ItemGroup>
 
 	<ItemGroup>
 	  <ProjectReference Include="..\Testing.ModelsBasic\Testing.ModelsBasic.csproj" />
 	  <ProjectReference Include="..\Testing.ModelsGeneric\Testing.ModelsGeneric.csproj" />
+	  <ProjectReference Include="..\Testing.ModelsPackable\Testing.ModelsPackable.csproj" />
 	  <ProjectReference Include="..\Testing.ModelsPolymorphic\Testing.ModelsPolymorphic.csproj" />
 	</ItemGroup>
 
