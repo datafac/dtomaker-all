@@ -416,7 +416,7 @@ internal sealed class SpanReaderWriter_OptionalString : SpanReaderWriter<String?
 #if NET5_0_OR_GREATER
         return Encoding.UTF8.GetString(valueSpan.Span.Slice(1, length));
 #else
-        return Encoding.UTF8.GetString(valueSpan.Slice(1, length).ToArray());
+        return Encoding.UTF8.GetString(valueSpan.Slice(1, length).ToArray()); // required alloc
 #endif
     }
 

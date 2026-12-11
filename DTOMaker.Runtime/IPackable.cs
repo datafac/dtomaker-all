@@ -328,11 +328,11 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
             // unpack string
             var data = await UnpackData(_memory, blobStore, cancellation);
 #if NET8_0_OR_GREATER
-            string? xxx = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.Span) : null;
+            string? text = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.Span) : null;
 #else
-            string? xxx = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.ToArray()) : null;
+            string? text = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.ToArray()) : null; // required alloc
 #endif
-            T? value = xxx as T;
+            T? value = text as T;
             return new Packable<T>(true, true, value, _memory);
         }
 
