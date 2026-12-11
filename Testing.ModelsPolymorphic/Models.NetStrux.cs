@@ -10,7 +10,7 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
 {
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
+    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -77,7 +77,7 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
     public const int EntityId = 4;
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
+    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
@@ -160,7 +160,7 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
     public const int EntityId = 5;
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
+    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated

@@ -11,7 +11,7 @@ public sealed partial class Document : EntityBase, IDocument, IEquatable<Documen
     public const int EntityId = 1;
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
+    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = 64; // todo generated

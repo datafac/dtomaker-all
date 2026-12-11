@@ -10,7 +10,7 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
     public const int EntityId = 2;
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
+    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
@@ -96,7 +96,7 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
     public new const int EntityId = 11;
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
+    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;

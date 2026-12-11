@@ -10,7 +10,7 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
     public const int EntityId = 1;
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
+    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -83,7 +83,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
     public const int EntityId = 2;
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
+    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
@@ -189,7 +189,7 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
     public const int EntityId = 3;
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.BinaryLayout;
+    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = 256; // todo generated
