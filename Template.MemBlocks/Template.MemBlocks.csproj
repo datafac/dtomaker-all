@@ -10,7 +10,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-	  <PackageReference Include="DataFac.Memory" Version="2.2.1" />
+	  <PackageReference Include="DataFac.Memory" Version="2.2.4" />
 	</ItemGroup>
 
 	<ItemGroup>
