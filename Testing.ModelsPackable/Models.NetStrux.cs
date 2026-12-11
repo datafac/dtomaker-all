@@ -1,4 +1,5 @@
-﻿using DTOMaker.Models;
+﻿using DataFac.Memory;
+using DTOMaker.Models;
 using DTOMaker.Runtime;
 using DTOMaker.Runtime.NetStrux;
 using System;
@@ -26,17 +27,29 @@ public sealed partial class Document : EntityBase, IDocument, IEquatable<Documen
 
     // -------------------- Field002 ----------------------------------------
     private static readonly int? Field002_Size = 64; // todo generated
-    private static readonly FieldMap Field002_Map = Field001_Map.AddField<Packable<string>>("Content", Field002_Size);
+    private static readonly FieldMap Field002_Map = Field001_Map.AddField<Packable<string>>("StringContent", Field002_Size);
     private static readonly FieldDefn<Packable<string>> Field002_Def = (FieldDefn<Packable<string>>)Field002_Map.GetLastField();
 
-    public Packable<string> Content
+    public Packable<string> StringContent
+
     {
         get => Field002_Def.ReadFrom(_memory);
         set => Field002_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
+    // -------------------- Field003 ----------------------------------------
+    private static readonly int? Field003_Size = 64; // todo generated
+    private static readonly FieldMap Field003_Map = Field002_Map.AddField<Packable<Octets>>("BinaryContent", Field003_Size);
+    private static readonly FieldDefn<Packable<Octets>> Field003_Def = (FieldDefn<Packable<Octets>>)Field003_Map.GetLastField();
+
+    public Packable<Octets> BinaryContent
+    {
+        get => Field003_Def.ReadFrom(_memory);
+        set => Field003_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
+    }
+
     // -------------------- fields end ----------------------------------------
-    private static readonly FieldMap Field999_Map = Field002_Map;
+    private static readonly FieldMap Field999_Map = Field003_Map;
     private static readonly string? FirstMapError = Field999_Map.GetFirstError();
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;

@@ -37,9 +37,9 @@ namespace DTOMaker.Runtime.NetStrux
         {
         }
         public FieldDefn<T> WithValueOffset(int offset) => new FieldDefn<T>(Name, offset, ValueLength, FlagsOffset, _codec);
-        public T ReadFrom(ReadOnlyMemory<byte> blockSpan)
+        public T ReadFrom(ReadOnlyMemory<byte> block)
         {
-            return _codec.ReadFrom(blockSpan, ValueOffset, ValueLength, FlagsOffset);
+            return _codec.ReadFrom(block, ValueOffset, ValueLength, FlagsOffset);
         }
         public void WriteToSpan(Span<byte> blockSpan, T value)
         {
@@ -179,6 +179,7 @@ namespace DTOMaker.Runtime.NetStrux
                 {
                     innerType = outerType.GetGenericArguments()[0];
                     if (innerType == typeof(string)) return (null, false, 64);
+                    if (innerType == typeof(Octets)) return (null, false, 64);
                     // todo Octets and entities
                     return ($"Packable<T> currently only supports <String>", false, 0);
                 }

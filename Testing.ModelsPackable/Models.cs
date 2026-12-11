@@ -1,4 +1,5 @@
-﻿using DTOMaker.Models;
+﻿using DataFac.Memory;
+using DTOMaker.Models;
 using DTOMaker.Runtime;
 using DTOMaker.Runtime.NetStrux;
 using System;
@@ -9,5 +10,6 @@ namespace Testing.ModelsPackable;
 public interface IDocument : IEntityBase
 {
     [Member(1)] string Name { get; set; }
-    [Member(2)] Packable<string> Content { get; set; }
+    [Member(2)] Packable<string> StringContent { get; set; }
+    [Member(3)] Packable<Octets> BinaryContent { get; set; }
 }

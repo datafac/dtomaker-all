@@ -1,5 +1,6 @@
 ﻿using DataFac.Compression;
 using DataFac.Hashing;
+using DataFac.Memory;
 using DataFac.Storage;
 using DTOMaker.Models;
 using System;
@@ -270,7 +271,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void ThrowUnsupportedTypeException()
     {
-        throw new NotSupportedException($"Unsupported type: {typeof(Packable<T>).FullName}");
+        throw new NotSupportedException($"Unsupported type: Packable<{typeof(T).Name}>");
     }
 
     /// <summary>
@@ -284,7 +285,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
         if (!_hasValue) ThrowCannotPackException();
         if (typeof(T) == typeof(string))
         {
-            // pack string
+            // pack string text
             string? text = _value as string;
             Memory<byte> target = new byte[64];
             if (text is null)
@@ -302,7 +303,27 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
             return new Packable<T>(true, true, _value, target);
         }
 
-        // todo Octets and entities
+        if (typeof(T) == typeof(Octets))
+        {
+            // pack binary data
+            Octets? data = _value as Octets;
+            Memory<byte> target = new byte[64];
+            if (data is null)
+            {
+                target.Span.Clear();
+            }
+            else
+            {
+                (bool embedded, ReadOnlyMemory<byte> compressed) = BlobHelpers.CompressData(data.AsMemory(), target.Span);
+                if (!embedded)
+                {
+                    await blobStore.PutBlob(BlobKey.From(target), BlobData.From(compressed), cancellation);
+                }
+            }
+            return new Packable<T>(true, true, _value, target);
+        }
+
+        // todo entities
         ThrowUnsupportedTypeException();
         return default; // unreachable
     }
@@ -325,7 +346,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
         if (!_isPacked) ThrowCannotUnpackException();
         if (typeof(T) == typeof(string))
         {
-            // unpack string
+            // unpack string text
             var data = await UnpackData(_memory, blobStore, cancellation);
 #if NET8_0_OR_GREATER
             string? text = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.Span) : null;
@@ -336,7 +357,16 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
             return new Packable<T>(true, true, value, _memory);
         }
 
-        // todo Octets and entities
+        if (typeof(T) == typeof(Octets))
+        {
+            // unpack binary data
+            var data = await UnpackData(_memory, blobStore, cancellation);
+            Octets? octets = data.HasValue ? Octets.Wrap(data.Value) : null;
+            T? value = octets as T;
+            return new Packable<T>(true, true, value, _memory);
+        }
+
+        // todo entities
         ThrowUnsupportedTypeException();
         return default; // unreachable
     }

@@ -407,9 +407,9 @@ internal sealed class SpanReaderWriter_OptionalString : SpanReaderWriter<String?
 {
     private static readonly SpanReaderWriter_OptionalString _instance = new();
     public static SpanReaderWriter_OptionalString Instance => _instance;
-    protected sealed override String? OnReadFrom(ReadOnlyMemory<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+    protected sealed override String? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+        var valueSpan = block.Slice(valueOffset, valueLength);
         int length = (int)valueSpan.Span[0] - 1;
         if (length == -1) return null;
         if (length == 0) return string.Empty;
@@ -446,9 +446,9 @@ internal sealed class SpanReaderWriter_OptionalOctets : SpanReaderWriter<Octets?
 {
     private static readonly SpanReaderWriter_OptionalOctets _instance = new();
     public static SpanReaderWriter_OptionalOctets Instance => _instance;
-    protected sealed override Octets? OnReadFrom(ReadOnlyMemory<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+    protected sealed override Octets? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+        var valueSpan = block.Slice(valueOffset, valueLength);
         int length = (int)valueSpan.Span[0] - 1;
         if (length == -1) return null;
         if (length == 0) return Octets.Empty;
@@ -475,13 +475,29 @@ internal sealed class SpanReaderWriter_PackableString : SpanReaderWriter<Packabl
 {
     private static readonly SpanReaderWriter_PackableString _instance = new();
     public static SpanReaderWriter_PackableString Instance => _instance;
-    protected sealed override Packable<String> OnReadFrom(ReadOnlyMemory<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+    protected sealed override Packable<String> OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+        var valueSpan = block.Slice(valueOffset, valueLength);
         return new Packable<string>(valueSpan);
     }
 
     protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Packable<String> value)
+    {
+        var valueSpan = blockSpan.Slice(valueOffset, valueLength);
+        value.Memory.Span.CopyTo(valueSpan);
+    }
+}
+internal sealed class SpanReaderWriter_PackableOctets : SpanReaderWriter<Packable<Octets>>
+{
+    private static readonly SpanReaderWriter_PackableOctets _instance = new();
+    public static SpanReaderWriter_PackableOctets Instance => _instance;
+    protected sealed override Packable<Octets> OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
+    {
+        var valueSpan = block.Slice(valueOffset, valueLength);
+        return new Packable<Octets>(valueSpan);
+    }
+
+    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Packable<Octets> value)
     {
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         value.Memory.Span.CopyTo(valueSpan);
@@ -523,8 +539,8 @@ public static class CodecFactory
         if (typeof(T) == typeof(Octets)) return SpanReaderWriter_OptionalOctets.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
 
         if (typeof(T) == typeof(Packable<String>)) return SpanReaderWriter_PackableString.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+        if (typeof(T) == typeof(Packable<Octets>)) return SpanReaderWriter_PackableOctets.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
 
-        throw new NotImplementedException($"Unsupported type: {typeof(T).FullName}"); // todo remove this
         throw new NotSupportedException($"Unsupported type: {typeof(T).FullName}");
     }
 }

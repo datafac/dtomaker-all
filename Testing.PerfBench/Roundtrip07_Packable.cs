@@ -1,10 +1,12 @@
 ﻿using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Order;
+using DataFac.Memory;
 using DataFac.Storage.Testing;
 using DTOMaker.Runtime;
 using MemoryPack;
 using System;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -17,7 +19,8 @@ namespace Testing.PerfBench;
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
 public class Roundtrip07_Packable
 {
-    private static readonly string testValue = new string('A', 1024);
+    private static readonly string stringValue = new string('A', 1024);
+    private static readonly Octets binaryValue = new Octets(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 });
 
     public Roundtrip07_Packable() => _checkValues = false;
     public Roundtrip07_Packable(bool checkValues) => _checkValues = checkValues;
@@ -32,27 +35,32 @@ public class Roundtrip07_Packable
     [Benchmark(Baseline = true)]
     public async ValueTask<long> PackUnpack()
     {
-        Packable<string> content = new Packable<string>(testValue);
-        content = await content.Pack(_dataStore, CancellationToken.None);
+        Packable<string> stringContent = await (new Packable<string>(stringValue)).Pack(_dataStore, CancellationToken.None);
+        Packable<Octets> binaryContent = await (new Packable<Octets>(binaryValue)).Pack(_dataStore, CancellationToken.None);
         if (_checkValues)
         {
-            var content2 = new Packable<string>(content.Memory);
-            content2 = await content2.Unpack(_dataStore, CancellationToken.None);
-            var value2 = content2.Value;
-            if (value2 != testValue) throw new Exception("Roundtrip entity content != original");
+            var stringContent2 = new Packable<string>(stringContent.Memory);
+            stringContent2 = await stringContent2.Unpack(_dataStore, CancellationToken.None);
+            var stringValue2 = stringContent2.Value;
+            if (stringValue2 != stringValue) throw new Exception("Roundtrip entity string content != original");
+            var binaryContent2 = new Packable<Octets>(binaryContent.Memory);
+            binaryContent2 = await binaryContent2.Unpack(_dataStore, CancellationToken.None);
+            var binaryValue2 = binaryContent2.Value;
+            if (binaryValue2 != binaryValue) throw new Exception("Roundtrip entity binary content != original");
         }
-        return testValue.Length;
+        return stringValue.Length;
     }
 
     [Benchmark]
     public async ValueTask<long> MemoryPack()
     {
-        Packable<string> content = new Packable<string>(testValue);
-        content = await content.Pack(_dataStore, CancellationToken.None);
+        Packable<string> stringContent = await (new Packable<string>(stringValue)).Pack(_dataStore, CancellationToken.None);
+        Packable<Octets> binaryContent = await (new Packable<Octets>(binaryValue)).Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.MemPack.Document
         {
             Name = "Name1",
-            Content = content,
+            StringContent = stringContent,
+            BinaryContent = binaryContent,
         };
         orig.Freeze();
         var buffer = MemoryPackSerializer.Serialize<ModelsPackable.MemPack.Document>(orig);
@@ -63,9 +71,12 @@ public class Roundtrip07_Packable
             if (copy is not ModelsPackable.MemPack.Document) throw new Exception("Roundtrip entity is not correct type!");
             // equality check does not require unpacking
             if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-            var content2 = await copy.Content.Unpack(_dataStore, CancellationToken.None);
-            var value2 = content2.Value;
-            if (value2 != testValue) throw new Exception("Roundtrip entity content != original");
+            var stringContent2 = await copy.StringContent.Unpack(_dataStore, CancellationToken.None);
+            var stringValue2 = stringContent2.Value;
+            if (stringValue2 != stringValue) throw new Exception("Roundtrip entity string content != original");
+            var binaryContent2 = await copy.BinaryContent.Unpack(_dataStore, CancellationToken.None);
+            var binaryValue2 = binaryContent2.Value;
+            if (binaryValue2 != binaryValue) throw new Exception("Roundtrip entity binary content != original");
         }
         return buffer.Length;
     }
@@ -73,12 +84,13 @@ public class Roundtrip07_Packable
     [Benchmark]
     public async ValueTask<long> NetStrux()
     {
-        Packable<string> content = new Packable<string>(testValue);
-        content = await content.Pack(_dataStore, CancellationToken.None);
+        Packable<string> stringContent = await (new Packable<string>(stringValue)).Pack(_dataStore, CancellationToken.None);
+        Packable<Octets> binaryContent = await (new Packable<Octets>(binaryValue)).Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.NetStrux.Document
         {
             Name = "Name1",
-            Content = content,
+            StringContent = stringContent,
+            BinaryContent = binaryContent,
         };
         orig.Freeze();
         var buffer = orig.Serialize();
@@ -89,9 +101,12 @@ public class Roundtrip07_Packable
             if (copy is not ModelsPackable.NetStrux.Document) throw new Exception("Roundtrip entity is not correct type!");
             // equality check does not require unpacking
             if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-            var content2 = await copy.Content.Unpack(_dataStore, CancellationToken.None);
-            var value2 = content2.Value;
-            if (value2 != testValue) throw new Exception("Roundtrip entity content != original");
+            var stringContent2 = await copy.StringContent.Unpack(_dataStore, CancellationToken.None);
+            var stringValue2 = stringContent2.Value;
+            if (stringValue2 != stringValue) throw new Exception("Roundtrip entity content != original");
+            var binaryContent2 = await copy.BinaryContent.Unpack(_dataStore, CancellationToken.None);
+            var binaryValue2 = binaryContent2.Value;
+            if (binaryValue2 != binaryValue) throw new Exception("Roundtrip entity content != original");
         }
         return buffer.Length;
     }

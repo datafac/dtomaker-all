@@ -1,6 +1,7 @@
 ﻿using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Order;
+using DataFac.Memory;
 using DataFac.Storage.Testing;
 using DTOMaker.Runtime;
 using System;
@@ -40,7 +41,8 @@ public class Cloning04_Packable
         var orig = new ModelsPackable.MemPack.Document
         {
             Name = "Name1",
-            Content = content,
+            StringContent = content,
+            BinaryContent = new Packable<Octets>(new Octets(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 })),
         };
         orig.Freeze();
         var copy = orig.ShallowCopy() as ModelsPackable.MemPack.Document;
@@ -61,7 +63,8 @@ public class Cloning04_Packable
         var orig = new ModelsPackable.NetStrux.Document
         {
             Name = "Name1",
-            Content = content,
+            StringContent = content,
+            BinaryContent = new Packable<Octets>(new Octets(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 })),
         };
         orig.Freeze();
         var copy = orig.ShallowCopy() as ModelsPackable.NetStrux.Document;
