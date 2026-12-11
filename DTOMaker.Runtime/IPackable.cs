@@ -4,6 +4,7 @@ using DataFac.Storage;
 using DTOMaker.Models;
 using System;
 using System.Buffers.Binary;
+using System.ComponentModel.Design;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -230,39 +231,29 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
     // todo? private readonly BlockB064 _block;
     private readonly ReadOnlyMemory<byte> _memory;
     private readonly T? _value;
-    private readonly bool _packed = false;
-    private readonly bool _unpacked = false;
+
+    private readonly bool _isPacked;
+    private readonly bool _hasValue;
 
     public T? Value => _value;
-    public bool IsPacked => _packed;
-    public bool IsUnpacked => _unpacked;
+    public bool IsPacked => _isPacked;
+    public bool HasValue => _hasValue;
     public ReadOnlyMemory<byte> Memory => _memory;
 
-    public Packable(T? value)
+    private Packable(bool hasValue, bool isPacked, T? value, ReadOnlyMemory<byte> source)
     {
+        _hasValue = hasValue;
+        _isPacked = isPacked;
         _value = value;
-        _packed = false;
-        _unpacked = false;
-        _memory = ReadOnlyMemory<byte>.Empty;
-    }
-
-    public Packable(ReadOnlyMemory<byte> source)
-    {
-        if (source.Length != 64) throw new ArgumentException($"", nameof(source)); // todo perf
-        _value = null;
-        _packed = true;
-        _unpacked = false;
         _memory = source;
     }
 
-    private Packable(T? value, ReadOnlyMemory<byte> source)
-    {
-        if (source.Length != 64) throw new ArgumentException($"", nameof(source)); // todo perf
-        _value = value;
-        _packed = true;
-        _unpacked = true;
-        _memory = source;
-    }
+    /// <summary>
+    /// Initializes a new instance with the specified value.
+    /// </summary>
+    /// <param name="value">The value to store.</param>
+    public Packable(T? value) : this(true, false, value, ReadOnlyMemory<byte>.Empty) { }
+    public Packable(ReadOnlyMemory<byte> source) : this(false, true, null, source) { }
 
     /// <summary>
     /// Prepares the field for serialization, which includes generating an immutable content
@@ -270,10 +261,11 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
     /// </summary>
     public async ValueTask<Packable<T>> Pack(IBlobStore blobStore, CancellationToken cancellation)
     {
-        if (_packed) return this;
-        // pack text
-        if(typeof(T) == typeof(string))
+        if (_isPacked) return this;
+        if (!_hasValue) throw new InvalidOperationException("Cannot pack before value is set."); // todo perf
+        if (typeof(T) == typeof(string))
         {
+            // pack string
             string? text = _value as string;
             Memory<byte> target = new byte[64];
             if (text is null)
@@ -288,7 +280,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
                     await blobStore.PutBlob(BlobKey.From(target), BlobData.From(compressed), cancellation);
                 }
             }
-            return new Packable<T>(_value, target);
+            return new Packable<T>(true, true, _value, target);
         }
 
         // todo Octets and entities
@@ -297,15 +289,60 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
         throw new NotSupportedException($"Unsupported type: {typeof(Packable<T>).FullName}");
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static async ValueTask<ReadOnlyMemory<byte>?> UnpackData(ReadOnlyMemory<byte> fieldMemory, IBlobStore blobStore, CancellationToken cancellation)
+    {
+        (bool embedded, ReadOnlyMemory<byte>? embeddedData) = BlobHelpers.TryGetEmbedded(fieldMemory);
+        if (embedded) return embeddedData;
+
+        BlobData data = await blobStore.GetBlob(BlobKey.From(fieldMemory), cancellation);
+        return data.HasValue
+            ? BlobHelpers.DecompressData(fieldMemory.Span, data.Bytes)
+            : (ReadOnlyMemory<byte>?)null;
+    }
+
+    public async ValueTask<Packable<T>> Unpack(IBlobStore blobStore, CancellationToken cancellation)
+    {
+        if(_hasValue) return this;
+        if (!_isPacked) throw new InvalidOperationException("Cannot unpack without packed data."); // todo perf
+        if (typeof(T) == typeof(string))
+        {
+            // unpack string
+            var data = await UnpackData(_memory, blobStore, cancellation);
+#if NET8_0_OR_GREATER
+            string? xxx = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.Span) : null;
+#else
+            string? xxx = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.ToArray()) : null;
+#endif
+            T? value = xxx as T;
+            return new Packable<T>(true, true, value, _memory);
+        }
+        // todo Octets and entities
+        throw new NotImplementedException($"Unsupported type: {typeof(Packable<T>).FullName}"); // todo remove this
+        throw new NotSupportedException($"Unsupported type: {typeof(Packable<T>).FullName}");
+    }
+
     /// <inheritdoc/>
     public bool Equals(Packable<T> that)
     {
-        var thisValue = this._value;
-        var thatValue = that._value;
-        if (ReferenceEquals(thatValue, thisValue)) return true;
-        if (thatValue is null) return false;
-        if (thisValue is null) return false;
-        return thatValue.Equals(thisValue);
+        if (this._isPacked && that._isPacked)
+        {
+            return this._memory.Span.SequenceEqual(that._memory.Span);
+        }
+        else if (this._hasValue && that._hasValue)
+        {
+            var thisValue = this._value;
+            var thatValue = that._value;
+            if (ReferenceEquals(thatValue, thisValue)) return true;
+            if (thatValue is null) return false;
+            if (thisValue is null) return false;
+            return thatValue.Equals(thisValue);
+        }
+        else
+        {
+            // cannot compare!
+            return false;
+        }
     }
 
     /// <inheritdoc/>

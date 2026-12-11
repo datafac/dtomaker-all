@@ -43,6 +43,7 @@ namespace Testing.PerfBench.UnitTests
         [Fact] public async ValueTask Roundtrip_Large_JsonSystemText() => _ = await new Roundtrip06_Large(true).JsonSystemText();
         [Fact] public async ValueTask Roundtrip_Large_JsonNewtonSoft() => _ = await new Roundtrip06_Large(true).JsonNewtonSoft();
 
+        [Fact] public async ValueTask Roundtrip_Packable_PackUnpack() => _ = await new Roundtrip07_Packable(true).PackUnpack();
         [Fact] public async ValueTask Roundtrip_Packable_MemoryPack() => _ = await new Roundtrip07_Packable(true).MemoryPack();
         [Fact] public async ValueTask Roundtrip_Packable_NetStrux() => _ = await new Roundtrip07_Packable(true).NetStrux();
 

@@ -17,6 +17,8 @@ namespace Testing.PerfBench;
 [Orderer(SummaryOrderPolicy.FastestToSlowest)]
 public class Roundtrip07_Packable
 {
+    private static readonly string testValue = new string('A', 1024);
+
     public Roundtrip07_Packable() => _checkValues = false;
     public Roundtrip07_Packable(bool checkValues) => _checkValues = checkValues;
 
@@ -28,10 +30,24 @@ public class Roundtrip07_Packable
     private readonly TestBlobStore _dataStore = new TestBlobStore();
 
     [Benchmark(Baseline = true)]
+    public async ValueTask<long> PackUnpack()
+    {
+        Packable<string> content = new Packable<string>(testValue);
+        content = await content.Pack(_dataStore, CancellationToken.None);
+        if (_checkValues)
+        {
+            var content2 = new Packable<string>(content.Memory);
+            content2 = await content2.Unpack(_dataStore, CancellationToken.None);
+            var value2 = content2.Value;
+            if (value2 != testValue) throw new Exception("Roundtrip entity content != original");
+        }
+        return testValue.Length;
+    }
+
+    [Benchmark]
     public async ValueTask<long> MemoryPack()
     {
-        string value = new string('A', 1024);
-        Packable<string> content = new Packable<string>(value);
+        Packable<string> content = new Packable<string>(testValue);
         content = await content.Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.MemPack.Document
         {
@@ -39,13 +55,17 @@ public class Roundtrip07_Packable
             Content = content,
         };
         orig.Freeze();
-        ReadOnlySpan<byte> buffer = MemoryPackSerializer.Serialize<ModelsPackable.MemPack.Document>(orig);
+        var buffer = MemoryPackSerializer.Serialize<ModelsPackable.MemPack.Document>(orig);
         var copy = MemoryPackSerializer.Deserialize<ModelsPackable.MemPack.Document>(buffer);
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
             if (copy is not ModelsPackable.MemPack.Document) throw new Exception("Roundtrip entity is not correct type!");
+            // equality check does not require unpacking
             if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
+            var content2 = await copy.Content.Unpack(_dataStore, CancellationToken.None);
+            var value2 = content2.Value;
+            if (value2 != testValue) throw new Exception("Roundtrip entity content != original");
         }
         return buffer.Length;
     }
@@ -53,8 +73,7 @@ public class Roundtrip07_Packable
     [Benchmark]
     public async ValueTask<long> NetStrux()
     {
-        string value = new string('A', 1024);
-        Packable<string> content = new Packable<string>(value);
+        Packable<string> content = new Packable<string>(testValue);
         content = await content.Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.NetStrux.Document
         {
@@ -68,7 +87,11 @@ public class Roundtrip07_Packable
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
             if (copy is not ModelsPackable.NetStrux.Document) throw new Exception("Roundtrip entity is not correct type!");
+            // equality check does not require unpacking
             if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
+            var content2 = await copy.Content.Unpack(_dataStore, CancellationToken.None);
+            var value2 = content2.Value;
+            if (value2 != testValue) throw new Exception("Roundtrip entity content != original");
         }
         return buffer.Length;
     }

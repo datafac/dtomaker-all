@@ -21,14 +21,8 @@ public partial class Document : EntityBase, IDocument, IEquatable<Document>, IBi
     [MemoryPackIgnore]
     public Packable<String> Content
     {
-        get
-        {
-            return new Packable<string>(_packed_Content);
-        }
-        set
-        {
-            _packed_Content = value.Memory;
-        }
+        get => new Packable<string>(_packed_Content);
+        set => _packed_Content = IfNotFrozen(value.Memory);
     }
 
     public bool Equals(Document? other)
