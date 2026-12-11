@@ -255,14 +255,33 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
     public Packable(T? value) : this(true, false, value, ReadOnlyMemory<byte>.Empty) { }
     public Packable(ReadOnlyMemory<byte> source) : this(false, true, null, source) { }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ThrowCannotPackException()
+    {
+        throw new InvalidOperationException("Cannot pack before value is set.");
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ThrowCannotUnpackException()
+    {
+        throw new InvalidOperationException("Cannot unpack without packed data.");
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ThrowUnsupportedTypeException()
+    {
+        throw new NotSupportedException($"Unsupported type: {typeof(Packable<T>).FullName}");
+    }
+
     /// <summary>
     /// Prepares the field for serialization, which includes generating an immutable content
     /// identifier, and compressing and storing the value in the data store.
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public async ValueTask<Packable<T>> Pack(IBlobStore blobStore, CancellationToken cancellation)
     {
         if (_isPacked) return this;
-        if (!_hasValue) throw new InvalidOperationException("Cannot pack before value is set."); // todo perf
+        if (!_hasValue) ThrowCannotPackException();
         if (typeof(T) == typeof(string))
         {
             // pack string
@@ -284,9 +303,8 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
         }
 
         // todo Octets and entities
-
-        throw new NotImplementedException($"Unsupported type: {typeof(Packable<T>).FullName}"); // todo remove this
-        throw new NotSupportedException($"Unsupported type: {typeof(Packable<T>).FullName}");
+        ThrowUnsupportedTypeException();
+        return default; // unreachable
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -304,7 +322,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
     public async ValueTask<Packable<T>> Unpack(IBlobStore blobStore, CancellationToken cancellation)
     {
         if(_hasValue) return this;
-        if (!_isPacked) throw new InvalidOperationException("Cannot unpack without packed data."); // todo perf
+        if (!_isPacked) ThrowCannotUnpackException();
         if (typeof(T) == typeof(string))
         {
             // unpack string
@@ -317,9 +335,10 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
             T? value = xxx as T;
             return new Packable<T>(true, true, value, _memory);
         }
+
         // todo Octets and entities
-        throw new NotImplementedException($"Unsupported type: {typeof(Packable<T>).FullName}"); // todo remove this
-        throw new NotSupportedException($"Unsupported type: {typeof(Packable<T>).FullName}");
+        ThrowUnsupportedTypeException();
+        return default; // unreachable
     }
 
     /// <inheritdoc/>
