@@ -86,7 +86,7 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 
     public Double Value
     {
-        get => Field001_Def.ReadFromSpan(_memory.Span);
+        get => Field001_Def.ReadFrom(_memory);
         set => Field001_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
@@ -169,7 +169,7 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
 
     public Int64 Value
     {
-        get => Field001_Def.ReadFromSpan(_memory.Span);
+        get => Field001_Def.ReadFrom(_memory);
         set => Field001_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 

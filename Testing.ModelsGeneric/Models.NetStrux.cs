@@ -19,7 +19,7 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
 
     public T1 Item1
     {
-        get => Field001_Def.ReadFromSpan(_memory.Span);
+        get => Field001_Def.ReadFrom(_memory);
         set => Field001_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
@@ -30,7 +30,7 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
 
     public T2 Item2
     {
-        get => Field002_Def.ReadFromSpan(_memory.Span);
+        get => Field002_Def.ReadFrom(_memory);
         set => Field002_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 

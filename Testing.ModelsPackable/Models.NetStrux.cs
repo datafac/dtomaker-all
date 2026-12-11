@@ -20,7 +20,7 @@ public sealed partial class Document : EntityBase, IDocument, IEquatable<Documen
 
     public String Name
     {
-        get => Field001_Def.ReadFromSpan(_memory.Span);
+        get => Field001_Def.ReadFrom(_memory);
         set => Field001_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
@@ -31,7 +31,7 @@ public sealed partial class Document : EntityBase, IDocument, IEquatable<Documen
 
     public Packable<string> Content
     {
-        get => Field002_Def.ReadFromSpan(_memory.Span);
+        get => Field002_Def.ReadFrom(_memory);
         set => Field002_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 

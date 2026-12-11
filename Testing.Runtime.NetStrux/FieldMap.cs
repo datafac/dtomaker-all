@@ -37,9 +37,9 @@ namespace DTOMaker.Runtime.NetStrux
         {
         }
         public FieldDefn<T> WithValueOffset(int offset) => new FieldDefn<T>(Name, offset, ValueLength, FlagsOffset, _codec);
-        public T ReadFromSpan(ReadOnlySpan<byte> blockSpan)
+        public T ReadFrom(ReadOnlyMemory<byte> blockSpan)
         {
-            return _codec.ReadFromSpan(blockSpan, ValueOffset, ValueLength, FlagsOffset);
+            return _codec.ReadFrom(blockSpan, ValueOffset, ValueLength, FlagsOffset);
         }
         public void WriteToSpan(Span<byte> blockSpan, T value)
         {

@@ -92,7 +92,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     public Int64 Field1
     {
-        get => Field001_Def.ReadFromSpan(_memory.Span);
+        get => Field001_Def.ReadFrom(_memory);
         set => Field001_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
@@ -103,7 +103,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     public Int64? Field2
     {
-        get => Field002_Def.ReadFromSpan(_memory.Span);
+        get => Field002_Def.ReadFrom(_memory);
         set => Field002_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
@@ -114,7 +114,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     public String? Field3
     {
-        get => Field003_Def.ReadFromSpan(_memory.Span);
+        get => Field003_Def.ReadFrom(_memory);
         set => Field003_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
@@ -198,7 +198,7 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field1
     {
-        get => Field001_Def.ReadFromSpan(_memory.Span);
+        get => Field001_Def.ReadFrom(_memory);
         set => Field001_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
@@ -209,7 +209,7 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field2
     {
-        get => Field002_Def.ReadFromSpan(_memory.Span);
+        get => Field002_Def.ReadFrom(_memory);
         set => Field002_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
@@ -220,7 +220,7 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field3
     {
-        get => Field003_Def.ReadFromSpan(_memory.Span);
+        get => Field003_Def.ReadFrom(_memory);
         set => Field003_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
@@ -231,7 +231,7 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field4
     {
-        get => Field004_Def.ReadFromSpan(_memory.Span);
+        get => Field004_Def.ReadFrom(_memory);
         set => Field004_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
     }
 
