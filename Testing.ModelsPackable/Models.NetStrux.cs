@@ -22,7 +22,7 @@ public sealed partial class Document : EntityBase, IDocument, IEquatable<Documen
     public String Name
     {
         get => Field001_Def.ReadFrom(_memory);
-        set => Field001_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
+        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- Field002 ----------------------------------------
@@ -34,7 +34,7 @@ public sealed partial class Document : EntityBase, IDocument, IEquatable<Documen
 
     {
         get => Field002_Def.ReadFrom(_memory);
-        set => Field002_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
+        set => Field002_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- Field003 ----------------------------------------
@@ -45,7 +45,7 @@ public sealed partial class Document : EntityBase, IDocument, IEquatable<Documen
     public PackableOctets BinaryContent
     {
         get => Field003_Def.ReadFrom(_memory);
-        set => Field003_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
+        set => Field003_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------

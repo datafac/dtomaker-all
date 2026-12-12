@@ -9,6 +9,7 @@ namespace DTOMaker.Runtime;
 
 public readonly struct PackableString : IEquatable<PackableString>
 {
+    public const int PackedSize = 64; // bytes
     private readonly ReadOnlyMemory<byte> _memory;
     private readonly String? _value;
 
@@ -57,7 +58,7 @@ public readonly struct PackableString : IEquatable<PackableString>
         if (_isPacked) return this;
         if (!_hasValue) ThrowCannotPackException();
 
-        Memory<byte> target = new byte[64];
+        Memory<byte> target = new byte[PackedSize];
         if (_value is null)
         {
             target.Span.Clear();
@@ -137,6 +138,7 @@ public readonly struct PackableString : IEquatable<PackableString>
 
 public readonly struct PackableOctets : IEquatable<PackableOctets>
 {
+    public const int PackedSize = 64; // bytes
     private readonly ReadOnlyMemory<byte> _memory;
     private readonly Octets? _value;
 
@@ -185,7 +187,7 @@ public readonly struct PackableOctets : IEquatable<PackableOctets>
         if (_isPacked) return this;
         if (!_hasValue) ThrowCannotPackException();
 
-        Memory<byte> target = new byte[64];
+        Memory<byte> target = new byte[PackedSize];
         if (_value is null)
         {
             target.Span.Clear();

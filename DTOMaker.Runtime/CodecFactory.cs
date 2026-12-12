@@ -8,8 +8,8 @@ public abstract class SpanReaderWriter<T>
 {
     protected abstract T OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset);
     public T ReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset) => OnReadFrom(block, valueOffset, valueLength, flagsOffset);
-    protected abstract void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, T value);
-    public void WriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, T value) => OnWriteToSpan(blockSpan, valueOffset, valueLength, flagsOffset, value);
+    protected abstract void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, T value);
+    public void WriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, T value) => OnWriteTo(block, valueOffset, valueLength, flagsOffset, value);
 }
 internal sealed class SpanReaderWriter_OptionalBoolean : SpanReaderWriter<Boolean?>
 {
@@ -17,11 +17,13 @@ internal sealed class SpanReaderWriter_OptionalBoolean : SpanReaderWriter<Boolea
     public static SpanReaderWriter_OptionalBoolean Instance => _instance;
     protected sealed override Boolean? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return block.Span[flagsOffset] == 0 ? null : (block.Span[valueOffset] != 0);
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return blockSpan[flagsOffset] == 0 ? null : (blockSpan[valueOffset] != 0);
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Boolean? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Boolean? value)
     {
+        Span<byte> blockSpan = block.Span;
         if (value.HasValue)
         {
             blockSpan[flagsOffset] = (byte)1;
@@ -40,11 +42,13 @@ internal sealed class SpanReaderWriter_RequiredBoolean : SpanReaderWriter<Boolea
     public static SpanReaderWriter_RequiredBoolean Instance => _instance;
     protected sealed override Boolean OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return (block.Span[valueOffset] != 0);
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return (blockSpan[valueOffset] != 0);
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Boolean value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Boolean value)
     {
+        Span<byte> blockSpan = block.Span;
         blockSpan[valueOffset] = value ? (byte)1 : (byte)0;
     }
 }
@@ -54,11 +58,13 @@ internal sealed class SpanReaderWriter_OptionalByte : SpanReaderWriter<Byte?>
     public static SpanReaderWriter_OptionalByte Instance => _instance;
     protected sealed override Byte? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return block.Span[flagsOffset] == 0 ? null : (Byte)block.Span[valueOffset];
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return blockSpan[flagsOffset] == 0 ? null : (Byte)blockSpan[valueOffset];
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Byte? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Byte? value)
     {
+        Span<byte> blockSpan = block.Span;
         if (value.HasValue)
         {
             blockSpan[flagsOffset] = (byte)1;
@@ -77,11 +83,13 @@ internal sealed class SpanReaderWriter_RequiredByte : SpanReaderWriter<Byte>
     public static SpanReaderWriter_RequiredByte Instance => _instance;
     protected sealed override Byte OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return (Byte)block.Span[valueOffset];
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return (Byte)blockSpan[valueOffset];
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Byte value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Byte value)
     {
+        Span<byte> blockSpan = block.Span;
         blockSpan[valueOffset] = (byte)value;
     }
 }
@@ -91,11 +99,13 @@ internal sealed class SpanReaderWriter_OptionalSByte : SpanReaderWriter<SByte?>
     public static SpanReaderWriter_OptionalSByte Instance => _instance;
     protected sealed override SByte? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return block.Span[flagsOffset] == 0 ? null : (SByte)block.Span[valueOffset];
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return blockSpan[flagsOffset] == 0 ? null : (SByte)blockSpan[valueOffset];
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, SByte? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, SByte? value)
     {
+        Span<byte> blockSpan = block.Span;
         if (value.HasValue)
         {
             blockSpan[flagsOffset] = (byte)1;
@@ -114,11 +124,13 @@ internal sealed class SpanReaderWriter_RequiredSByte : SpanReaderWriter<SByte>
     public static SpanReaderWriter_RequiredSByte Instance => _instance;
     protected sealed override SByte OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return (SByte)block.Span[valueOffset];
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return (SByte)blockSpan[valueOffset];
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, SByte value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, SByte value)
     {
+        Span<byte> blockSpan = block.Span;
         blockSpan[valueOffset] = (byte)value;
     }
 }
@@ -128,12 +140,14 @@ internal sealed class SpanReaderWriter_OptionalInt16 : SpanReaderWriter<Int16?>
     public static SpanReaderWriter_OptionalInt16 Instance => _instance;
     protected sealed override Int16? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        if (block.Span[flagsOffset] == 0) return null;
-        return Codec_Int16_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        if (blockSpan[flagsOffset] == 0) return null;
+        return Codec_Int16_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int16? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Int16? value)
     {
+        Span<byte> blockSpan = block.Span;
         blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         if (value.HasValue) Codec_Int16_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
@@ -145,11 +159,13 @@ internal sealed class SpanReaderWriter_RequiredInt16 : SpanReaderWriter<Int16>
     public static SpanReaderWriter_RequiredInt16 Instance => _instance;
     protected sealed override Int16 OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return Codec_Int16_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return Codec_Int16_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int16 value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Int16 value)
     {
+        Span<byte> blockSpan = block.Span;
         Codec_Int16_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
     }
 }
@@ -159,12 +175,14 @@ internal sealed class SpanReaderWriter_OptionalInt32 : SpanReaderWriter<Int32?>
     public static SpanReaderWriter_OptionalInt32 Instance => _instance;
     protected sealed override Int32? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        if (block.Span[flagsOffset] == 0) return null;
-        return Codec_Int32_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        if (blockSpan[flagsOffset] == 0) return null;
+        return Codec_Int32_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int32? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Int32? value)
     {
+        Span<byte> blockSpan = block.Span;
         blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         if (value.HasValue) Codec_Int32_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
@@ -176,11 +194,13 @@ internal sealed class SpanReaderWriter_RequiredInt32 : SpanReaderWriter<Int32>
     public static SpanReaderWriter_RequiredInt32 Instance => _instance;
     protected sealed override Int32 OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return Codec_Int32_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return Codec_Int32_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int32 value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Int32 value)
     {
+        Span<byte> blockSpan = block.Span;
         Codec_Int32_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
     }
 }
@@ -190,12 +210,14 @@ internal sealed class SpanReaderWriter_OptionalInt64 : SpanReaderWriter<Int64?>
     public static SpanReaderWriter_OptionalInt64 Instance => _instance;
     protected sealed override Int64? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        if (block.Span[flagsOffset] == 0) return null;
-        return Codec_Int64_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        if (blockSpan[flagsOffset] == 0) return null;
+        return Codec_Int64_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int64? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Int64? value)
     {
+        Span<byte> blockSpan = block.Span;
         blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         if (value.HasValue) Codec_Int64_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
@@ -207,11 +229,13 @@ internal sealed class SpanReaderWriter_RequiredInt64 : SpanReaderWriter<Int64>
     public static SpanReaderWriter_RequiredInt64 Instance => _instance;
     protected sealed override Int64 OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return Codec_Int64_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return Codec_Int64_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Int64 value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Int64 value)
     {
+        Span<byte> blockSpan = block.Span;
         Codec_Int64_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
     }
 }
@@ -221,12 +245,14 @@ internal sealed class SpanReaderWriter_OptionalUInt16 : SpanReaderWriter<UInt16?
     public static SpanReaderWriter_OptionalUInt16 Instance => _instance;
     protected sealed override UInt16? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        if (block.Span[flagsOffset] == 0) return null;
-        return Codec_UInt16_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        if (blockSpan[flagsOffset] == 0) return null;
+        return Codec_UInt16_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, UInt16? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, UInt16? value)
     {
+        Span<byte> blockSpan = block.Span;
         blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         if (value.HasValue) Codec_UInt16_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
@@ -238,11 +264,13 @@ internal sealed class SpanReaderWriter_RequiredUInt16 : SpanReaderWriter<UInt16>
     public static SpanReaderWriter_RequiredUInt16 Instance => _instance;
     protected sealed override UInt16 OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return Codec_UInt16_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return Codec_UInt16_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, UInt16 value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, UInt16 value)
     {
+        Span<byte> blockSpan = block.Span;
         Codec_UInt16_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
     }
 }
@@ -252,12 +280,14 @@ internal sealed class SpanReaderWriter_OptionalUInt32 : SpanReaderWriter<UInt32?
     public static SpanReaderWriter_OptionalUInt32 Instance => _instance;
     protected sealed override UInt32? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        if (block.Span[flagsOffset] == 0) return null;
-        return Codec_UInt32_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        if (blockSpan[flagsOffset] == 0) return null;
+        return Codec_UInt32_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, UInt32? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, UInt32? value)
     {
+        Span<byte> blockSpan = block.Span;
         blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         if (value.HasValue) Codec_UInt32_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
@@ -269,11 +299,13 @@ internal sealed class SpanReaderWriter_RequiredUInt32 : SpanReaderWriter<UInt32>
     public static SpanReaderWriter_RequiredUInt32 Instance => _instance;
     protected sealed override UInt32 OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return Codec_UInt32_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return Codec_UInt32_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, UInt32 value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, UInt32 value)
     {
+        Span<byte> blockSpan = block.Span;
         Codec_UInt32_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
     }
 }
@@ -283,12 +315,14 @@ internal sealed class SpanReaderWriter_OptionalUInt64 : SpanReaderWriter<UInt64?
     public static SpanReaderWriter_OptionalUInt64 Instance => _instance;
     protected sealed override UInt64? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        if (block.Span[flagsOffset] == 0) return null;
-        return Codec_UInt64_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        if (blockSpan[flagsOffset] == 0) return null;
+        return Codec_UInt64_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, UInt64? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, UInt64? value)
     {
+        Span<byte> blockSpan = block.Span;
         blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         if (value.HasValue) Codec_UInt64_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
@@ -300,11 +334,13 @@ internal sealed class SpanReaderWriter_RequiredUInt64 : SpanReaderWriter<UInt64>
     public static SpanReaderWriter_RequiredUInt64 Instance => _instance;
     protected sealed override UInt64 OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return Codec_UInt64_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return Codec_UInt64_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, UInt64 value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, UInt64 value)
     {
+        Span<byte> blockSpan = block.Span;
         Codec_UInt64_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
     }
 }
@@ -315,12 +351,14 @@ internal sealed class SpanReaderWriter_OptionalHalf : SpanReaderWriter<Half?>
     public static SpanReaderWriter_OptionalHalf Instance => _instance;
     protected sealed override Half? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        if (block.Span[flagsOffset] == 0) return null;
-        return Codec_Half_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        if (blockSpan[flagsOffset] == 0) return null;
+        return Codec_Half_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Half? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Half? value)
     {
+        Span<byte> blockSpan = block.Span;
         blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         if (value.HasValue) Codec_Half_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
@@ -332,11 +370,13 @@ internal sealed class SpanReaderWriter_RequiredHalf : SpanReaderWriter<Half>
     public static SpanReaderWriter_RequiredHalf Instance => _instance;
     protected sealed override Half OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return Codec_Half_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return Codec_Half_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Half value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Half value)
     {
+        Span<byte> blockSpan = block.Span;
         Codec_Half_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
     }
 }
@@ -347,12 +387,14 @@ internal sealed class SpanReaderWriter_OptionalSingle : SpanReaderWriter<Single?
     public static SpanReaderWriter_OptionalSingle Instance => _instance;
     protected sealed override Single? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        if (block.Span[flagsOffset] == 0) return null;
-        return Codec_Single_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        if (blockSpan[flagsOffset] == 0) return null;
+        return Codec_Single_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Single? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Single? value)
     {
+        Span<byte> blockSpan = block.Span;
         blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         if (value.HasValue) Codec_Single_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
@@ -364,11 +406,13 @@ internal sealed class SpanReaderWriter_RequiredSingle : SpanReaderWriter<Single>
     public static SpanReaderWriter_RequiredSingle Instance => _instance;
     protected sealed override Single OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return Codec_Single_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return Codec_Single_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Single value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Single value)
     {
+        Span<byte> blockSpan = block.Span;
         Codec_Single_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
     }
 }
@@ -378,12 +422,14 @@ internal sealed class SpanReaderWriter_OptionalDouble : SpanReaderWriter<Double?
     public static SpanReaderWriter_OptionalDouble Instance => _instance;
     protected sealed override Double? OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        if (block.Span[flagsOffset] == 0) return null;
-        return Codec_Double_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        if (blockSpan[flagsOffset] == 0) return null;
+        return Codec_Double_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Double? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Double? value)
     {
+        Span<byte> blockSpan = block.Span;
         blockSpan[flagsOffset] = value.HasValue ? (byte)1 : (byte)0;
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         if (value.HasValue) Codec_Double_LE.WriteToSpan(valueSpan, value.Value); else valueSpan.Clear();
@@ -395,11 +441,13 @@ internal sealed class SpanReaderWriter_RequiredDouble : SpanReaderWriter<Double>
     public static SpanReaderWriter_RequiredDouble Instance => _instance;
     protected sealed override Double OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
-        return Codec_Double_LE.ReadFromSpan(block.Span.Slice(valueOffset, valueLength));
+        ReadOnlySpan<byte> blockSpan = block.Span;
+        return Codec_Double_LE.ReadFromSpan(blockSpan.Slice(valueOffset, valueLength));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Double value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Double value)
     {
+        Span<byte> blockSpan = block.Span;
         Codec_Double_LE.WriteToSpan(blockSpan.Slice(valueOffset, valueLength), value);
     }
 }
@@ -420,8 +468,9 @@ internal sealed class SpanReaderWriter_OptionalString : SpanReaderWriter<String?
 #endif
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, String? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, String? value)
     {
+        Span<byte> blockSpan = block.Span;
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         valueSpan.Clear();
         if (value is null) return;
@@ -455,8 +504,9 @@ internal sealed class SpanReaderWriter_OptionalOctets : SpanReaderWriter<Octets?
         return Octets.Wrap(valueSpan.Slice(1, length));
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Octets? value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, Octets? value)
     {
+        Span<byte> blockSpan = block.Span;
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         valueSpan.Clear();
         if (value is null) return;
@@ -481,10 +531,10 @@ internal sealed class SpanReaderWriter_PackableString : SpanReaderWriter<Packabl
         return new PackableString(valueSpan);
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, PackableString value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, PackableString value)
     {
-        var valueSpan = blockSpan.Slice(valueOffset, valueLength);
-        value.Memory.Span.CopyTo(valueSpan);
+        var field = block.Slice(valueOffset, valueLength);
+        value.Memory.CopyTo(field);
     }
 }
 internal sealed class SpanReaderWriter_PackableOctets : SpanReaderWriter<PackableOctets>
@@ -497,10 +547,10 @@ internal sealed class SpanReaderWriter_PackableOctets : SpanReaderWriter<Packabl
         return new PackableOctets(valueSpan);
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, PackableOctets value)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, PackableOctets value)
     {
-        var valueSpan = blockSpan.Slice(valueOffset, valueLength);
-        value.Memory.Span.CopyTo(valueSpan);
+        var field = block.Slice(valueOffset, valueLength);
+        value.Memory.CopyTo(field);
     }
 }
 public static class CodecFactory

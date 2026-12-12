@@ -93,7 +93,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
     public Int64 Field1
     {
         get => Field001_Def.ReadFrom(_memory);
-        set => Field001_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
+        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- Field002 ----------------------------------------
@@ -104,7 +104,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
     public Int64? Field2
     {
         get => Field002_Def.ReadFrom(_memory);
-        set => Field002_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
+        set => Field002_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- Field003 ----------------------------------------
@@ -115,7 +115,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
     public String? Field3
     {
         get => Field003_Def.ReadFrom(_memory);
-        set => Field003_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
+        set => Field003_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------
@@ -199,7 +199,7 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
     public String Field1
     {
         get => Field001_Def.ReadFrom(_memory);
-        set => Field001_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
+        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- Field002 ----------------------------------------
@@ -210,7 +210,7 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
     public String Field2
     {
         get => Field002_Def.ReadFrom(_memory);
-        set => Field002_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
+        set => Field002_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- Field003 ----------------------------------------
@@ -221,7 +221,7 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
     public String Field3
     {
         get => Field003_Def.ReadFrom(_memory);
-        set => Field003_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
+        set => Field003_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- Field004 ----------------------------------------
@@ -232,7 +232,7 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
     public String Field4
     {
         get => Field004_Def.ReadFrom(_memory);
-        set => Field004_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));
+        set => Field004_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------

@@ -41,9 +41,9 @@ namespace DTOMaker.Runtime.NetStrux
         {
             return _codec.ReadFrom(block, ValueOffset, ValueLength, FlagsOffset);
         }
-        public void WriteToSpan(Span<byte> blockSpan, T value)
+        public void WriteTo(Memory<byte> block, T value)
         {
-            _codec.WriteToSpan(blockSpan, ValueOffset, ValueLength, FlagsOffset, value);
+            _codec.WriteTo(block, ValueOffset, ValueLength, FlagsOffset, value);
         }
     }
 
