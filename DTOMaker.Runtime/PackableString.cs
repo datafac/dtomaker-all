@@ -74,30 +74,32 @@ public readonly struct PackableString : IEquatable<PackableString>
         return new PackableString(true, true, _value, target);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static async ValueTask<ReadOnlyMemory<byte>?> UnpackData(ReadOnlyMemory<byte> fieldMemory, IBlobStore blobStore, CancellationToken cancellation)
-    {
-        (bool embedded, ReadOnlyMemory<byte>? embeddedData) = BlobHelpers.TryGetEmbedded(fieldMemory);
-        if (embedded) return embeddedData;
-
-        BlobData data = await blobStore.GetBlob(BlobKey.From(fieldMemory), cancellation);
-        return data.HasValue
-            ? BlobHelpers.DecompressData(fieldMemory.Span, data.Bytes)
-            : (ReadOnlyMemory<byte>?)null;
-    }
-
     public async ValueTask<PackableString> Unpack(IBlobStore blobStore, CancellationToken cancellation)
     {
         if (_hasValue) return this;
         if (!_isPacked) ThrowCannotUnpackException();
 
-        var data = await UnpackData(_memory, blobStore, cancellation);
+        (bool embedded, ReadOnlyMemory<byte>? embeddedData) = BlobHelpers.TryGetEmbedded(_memory);
+        ReadOnlyMemory<byte>? data;
+        if (embedded)
+        {
+            data = embeddedData;
+        }
+        else
+        {
+            BlobData blobData = await blobStore.GetBlob(BlobKey.From(_memory), cancellation);
+            data = blobData.HasValue
+                ? BlobHelpers.DecompressData(_memory.Span, blobData.Bytes)
+                : (ReadOnlyMemory<byte>?)null;
+        }
+
+        if (!data.HasValue) return new PackableString(true, true, null, _memory);
+
 #if NET8_0_OR_GREATER
-        string? value = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.Span) : null;
+        return new PackableString(true, true, System.Text.Encoding.UTF8.GetString(data.Value.Span), _memory);
 #else
-        string? value = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.ToArray()) : null; // required alloc
+        return new PackableString(true, true, System.Text.Encoding.UTF8.GetString(data.Value.ToArray()), _memory); // required alloc
 #endif
-        return new PackableString(true, true, value, _memory);
     }
 
     /// <inheritdoc/>
