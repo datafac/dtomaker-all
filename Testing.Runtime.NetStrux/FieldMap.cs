@@ -171,19 +171,9 @@ namespace DTOMaker.Runtime.NetStrux
             bool isNullable = false;
             Type innerType = outerType;
 
-            // check for Packable<T>
-            if (outerType.IsGenericType && !outerType.IsGenericTypeDefinition)
-            {
-                Type genericType = outerType.GetGenericTypeDefinition();
-                if (ReferenceEquals(genericType, typeof(Packable<>)))
-                {
-                    innerType = outerType.GetGenericArguments()[0];
-                    if (innerType == typeof(string)) return (null, false, 64);
-                    if (innerType == typeof(Octets)) return (null, false, 64);
-                    // todo Octets and entities
-                    return ($"Packable<T> currently only supports <String>", false, 0);
-                }
-            }
+            // check for Packables
+            if (outerType == typeof(PackableString)) return (null, false, 64);
+            if (outerType == typeof(PackableOctets)) return (null, false, 64);
 
             // check for Nullable<T>
             if (outerType.IsGenericType && !outerType.IsGenericTypeDefinition)

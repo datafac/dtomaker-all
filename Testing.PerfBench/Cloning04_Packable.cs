@@ -36,13 +36,13 @@ public class Cloning04_Packable
     public async ValueTask<long> MemoryPack()
     {
         string value = new string('A', 1024);
-        Packable<string> content = new Packable<string>(value);
+        PackableString content = new PackableString(value);
         content = await content.Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.MemPack.Document
         {
             Name = "Name1",
             StringContent = content,
-            BinaryContent = new Packable<Octets>(new Octets(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 })),
+            BinaryContent = new PackableOctets(new Octets(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 })),
         };
         orig.Freeze();
         var copy = orig.ShallowCopy() as ModelsPackable.MemPack.Document;
@@ -58,13 +58,13 @@ public class Cloning04_Packable
     public async ValueTask<long> NetStrux()
     {
         string value = new string('A', 1024);
-        Packable<string> content = new Packable<string>(value);
+        PackableString content = new PackableString(value);
         content = await content.Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.NetStrux.Document
         {
             Name = "Name1",
             StringContent = content,
-            BinaryContent = new Packable<Octets>(new Octets(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 })),
+            BinaryContent = new PackableOctets(new Octets(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 })),
         };
         orig.Freeze();
         var copy = orig.ShallowCopy() as ModelsPackable.NetStrux.Document;

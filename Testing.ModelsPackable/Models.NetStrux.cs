@@ -27,10 +27,10 @@ public sealed partial class Document : EntityBase, IDocument, IEquatable<Documen
 
     // -------------------- Field002 ----------------------------------------
     private static readonly int? Field002_Size = 64; // todo generated
-    private static readonly FieldMap Field002_Map = Field001_Map.AddField<Packable<string>>("StringContent", Field002_Size);
-    private static readonly FieldDefn<Packable<string>> Field002_Def = (FieldDefn<Packable<string>>)Field002_Map.GetLastField();
+    private static readonly FieldMap Field002_Map = Field001_Map.AddField<PackableString>("StringContent", Field002_Size);
+    private static readonly FieldDefn<PackableString> Field002_Def = (FieldDefn<PackableString>)Field002_Map.GetLastField();
 
-    public Packable<string> StringContent
+    public PackableString StringContent
 
     {
         get => Field002_Def.ReadFrom(_memory);
@@ -39,10 +39,10 @@ public sealed partial class Document : EntityBase, IDocument, IEquatable<Documen
 
     // -------------------- Field003 ----------------------------------------
     private static readonly int? Field003_Size = 64; // todo generated
-    private static readonly FieldMap Field003_Map = Field002_Map.AddField<Packable<Octets>>("BinaryContent", Field003_Size);
-    private static readonly FieldDefn<Packable<Octets>> Field003_Def = (FieldDefn<Packable<Octets>>)Field003_Map.GetLastField();
+    private static readonly FieldMap Field003_Map = Field002_Map.AddField<PackableOctets>("BinaryContent", Field003_Size);
+    private static readonly FieldDefn<PackableOctets> Field003_Def = (FieldDefn<PackableOctets>)Field003_Map.GetLastField();
 
-    public Packable<Octets> BinaryContent
+    public PackableOctets BinaryContent
     {
         get => Field003_Def.ReadFrom(_memory);
         set => Field003_Def.WriteToSpan(_memory.Span, IfNotFrozen(value));

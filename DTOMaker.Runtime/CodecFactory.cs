@@ -471,33 +471,33 @@ internal sealed class SpanReaderWriter_OptionalOctets : SpanReaderWriter<Octets?
         }
     }
 }
-internal sealed class SpanReaderWriter_PackableString : SpanReaderWriter<Packable<String>>
+internal sealed class SpanReaderWriter_PackableString : SpanReaderWriter<PackableString>
 {
     private static readonly SpanReaderWriter_PackableString _instance = new();
     public static SpanReaderWriter_PackableString Instance => _instance;
-    protected sealed override Packable<String> OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
+    protected sealed override PackableString OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
         var valueSpan = block.Slice(valueOffset, valueLength);
-        return new Packable<string>(valueSpan);
+        return new PackableString(valueSpan);
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Packable<String> value)
+    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, PackableString value)
     {
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         value.Memory.Span.CopyTo(valueSpan);
     }
 }
-internal sealed class SpanReaderWriter_PackableOctets : SpanReaderWriter<Packable<Octets>>
+internal sealed class SpanReaderWriter_PackableOctets : SpanReaderWriter<PackableOctets>
 {
     private static readonly SpanReaderWriter_PackableOctets _instance = new();
     public static SpanReaderWriter_PackableOctets Instance => _instance;
-    protected sealed override Packable<Octets> OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
+    protected sealed override PackableOctets OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
         var valueSpan = block.Slice(valueOffset, valueLength);
-        return new Packable<Octets>(valueSpan);
+        return new PackableOctets(valueSpan);
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, Packable<Octets> value)
+    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, PackableOctets value)
     {
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
         value.Memory.Span.CopyTo(valueSpan);
@@ -538,8 +538,8 @@ public static class CodecFactory
         if (typeof(T) == typeof(String)) return SpanReaderWriter_OptionalString.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
         if (typeof(T) == typeof(Octets)) return SpanReaderWriter_OptionalOctets.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
 
-        if (typeof(T) == typeof(Packable<String>)) return SpanReaderWriter_PackableString.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
-        if (typeof(T) == typeof(Packable<Octets>)) return SpanReaderWriter_PackableOctets.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+        if (typeof(T) == typeof(PackableString)) return SpanReaderWriter_PackableString.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+        if (typeof(T) == typeof(PackableOctets)) return SpanReaderWriter_PackableOctets.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
 
         throw new NotSupportedException($"Unsupported type: {typeof(T).FullName}");
     }

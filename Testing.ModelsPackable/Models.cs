@@ -10,6 +10,13 @@ namespace Testing.ModelsPackable;
 public interface IDocument : IEntityBase
 {
     [Member(1)] string Name { get; set; }
-    [Member(2)] Packable<string> StringContent { get; set; }
-    [Member(3)] Packable<Octets> BinaryContent { get; set; }
+    [Member(2)] PackableString StringContent { get; set; }
+    [Member(3)] PackableOctets BinaryContent { get; set; }
 }
+
+//[Entity(2)]
+//public interface IDocumentPair : IEntityBase
+//{
+//    [Member(1)] Packable<IDocument> Document1 { get; set; }
+//    [Member(2)] Packable<IDocument> Document2 { get; set; }
+//}

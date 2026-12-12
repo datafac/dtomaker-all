@@ -43,9 +43,12 @@ namespace Testing.PerfBench.UnitTests
         [Fact] public async ValueTask Roundtrip_Large_JsonSystemText() => _ = await new Roundtrip06_Large(true).JsonSystemText();
         [Fact] public async ValueTask Roundtrip_Large_JsonNewtonSoft() => _ = await new Roundtrip06_Large(true).JsonNewtonSoft();
 
-        [Fact] public async ValueTask Roundtrip_Packable_PackUnpack() => _ = await new Roundtrip07_Packable(true).PackUnpack();
-        [Fact] public async ValueTask Roundtrip_Packable_MemoryPack() => _ = await new Roundtrip07_Packable(true).MemoryPack();
-        [Fact] public async ValueTask Roundtrip_Packable_NetStrux() => _ = await new Roundtrip07_Packable(true).NetStrux();
+        [Fact] public async ValueTask Roundtrip_PackableEmbedded_PackUnpack() => _ = await new Roundtrip07_PackableEmbedded(true).PackUnpack();
+        [Fact] public async ValueTask Roundtrip_PackableEmbedded_MemoryPack() => _ = await new Roundtrip07_PackableEmbedded(true).MemoryPack();
+        [Fact] public async ValueTask Roundtrip_PackableEmbedded_NetStrux() => _ = await new Roundtrip07_PackableEmbedded(true).NetStrux();
 
+        [Fact] public async ValueTask Roundtrip_PackableExternal_PackUnpack() => _ = await new Roundtrip08_PackableExternal(true).PackUnpack();
+        [Fact] public async ValueTask Roundtrip_PackableExternal_MemoryPack() => _ = await new Roundtrip08_PackableExternal(true).MemoryPack();
+        [Fact] public async ValueTask Roundtrip_PackableExternal_NetStrux() => _ = await new Roundtrip08_PackableExternal(true).NetStrux();
     }
 }

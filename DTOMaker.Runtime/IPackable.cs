@@ -226,7 +226,7 @@ public static class BlobHelpers
     }
 }
 
-public readonly struct Packable<T> : IEquatable<Packable<T>>
+public readonly struct Packableqqq<T> : IEquatable<Packableqqq<T>>
     where T : class, IEquatable<T>
 {
     // todo? private readonly BlockB064 _block;
@@ -241,7 +241,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
     public bool HasValue => _hasValue;
     public ReadOnlyMemory<byte> Memory => _memory;
 
-    private Packable(bool hasValue, bool isPacked, T? value, ReadOnlyMemory<byte> source)
+    private Packableqqq(bool hasValue, bool isPacked, T? value, ReadOnlyMemory<byte> source)
     {
         _hasValue = hasValue;
         _isPacked = isPacked;
@@ -253,8 +253,8 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
     /// Initializes a new instance with the specified value.
     /// </summary>
     /// <param name="value">The value to store.</param>
-    public Packable(T? value) : this(true, false, value, ReadOnlyMemory<byte>.Empty) { }
-    public Packable(ReadOnlyMemory<byte> source) : this(false, true, null, source) { }
+    public Packableqqq(T? value) : this(true, false, value, ReadOnlyMemory<byte>.Empty) { }
+    public Packableqqq(ReadOnlyMemory<byte> source) : this(false, true, null, source) { }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void ThrowCannotPackException()
@@ -271,7 +271,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void ThrowUnsupportedTypeException()
     {
-        throw new NotSupportedException($"Unsupported type: Packable<{typeof(T).Name}>");
+        throw new NotSupportedException($"Unsupported type: Packableqqq<{typeof(T).Name}>");
     }
 
     /// <summary>
@@ -279,7 +279,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
     /// identifier, and compressing and storing the value in the data store.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public async ValueTask<Packable<T>> Pack(IBlobStore blobStore, CancellationToken cancellation)
+    public async ValueTask<Packableqqq<T>> Pack(IBlobStore blobStore, CancellationToken cancellation)
     {
         if (_isPacked) return this;
         if (!_hasValue) ThrowCannotPackException();
@@ -300,7 +300,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
                     await blobStore.PutBlob(BlobKey.From(target), BlobData.From(compressed), cancellation);
                 }
             }
-            return new Packable<T>(true, true, _value, target);
+            return new Packableqqq<T>(true, true, _value, target);
         }
 
         if (typeof(T) == typeof(Octets))
@@ -320,7 +320,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
                     await blobStore.PutBlob(BlobKey.From(target), BlobData.From(compressed), cancellation);
                 }
             }
-            return new Packable<T>(true, true, _value, target);
+            return new Packableqqq<T>(true, true, _value, target);
         }
 
         // todo entities
@@ -340,7 +340,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
             : (ReadOnlyMemory<byte>?)null;
     }
 
-    public async ValueTask<Packable<T>> Unpack(IBlobStore blobStore, CancellationToken cancellation)
+    public async ValueTask<Packableqqq<T>> Unpack(IBlobStore blobStore, CancellationToken cancellation)
     {
         if(_hasValue) return this;
         if (!_isPacked) ThrowCannotUnpackException();
@@ -354,7 +354,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
             string? text = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.ToArray()) : null; // required alloc
 #endif
             T? value = text as T;
-            return new Packable<T>(true, true, value, _memory);
+            return new Packableqqq<T>(true, true, value, _memory);
         }
 
         if (typeof(T) == typeof(Octets))
@@ -363,7 +363,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
             var data = await UnpackData(_memory, blobStore, cancellation);
             Octets? octets = data.HasValue ? Octets.Wrap(data.Value) : null;
             T? value = octets as T;
-            return new Packable<T>(true, true, value, _memory);
+            return new Packableqqq<T>(true, true, value, _memory);
         }
 
         // todo entities
@@ -372,7 +372,7 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
     }
 
     /// <inheritdoc/>
-    public bool Equals(Packable<T> that)
+    public bool Equals(Packableqqq<T> that)
     {
         if (this._isPacked && that._isPacked)
         {
@@ -395,16 +395,16 @@ public readonly struct Packable<T> : IEquatable<Packable<T>>
     }
 
     /// <inheritdoc/>
-    public override bool Equals(object? obj) => obj is Packable<T> other && Equals(other);
+    public override bool Equals(object? obj) => obj is Packableqqq<T> other && Equals(other);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(typeof(Packable<T>), _value);
+    public override int GetHashCode() => HashCode.Combine(typeof(Packableqqq<T>), _value);
 
     /// <inheritdoc/>
-    public static bool operator ==(Packable<T> left, Packable<T> right) => left.Equals(right);
+    public static bool operator ==(Packableqqq<T> left, Packableqqq<T> right) => left.Equals(right);
 
     /// <inheritdoc/>
-    public static bool operator !=(Packable<T> left, Packable<T> right) => !left.Equals(right);
+    public static bool operator !=(Packableqqq<T> left, Packableqqq<T> right) => !left.Equals(right);
 }
 
 /// <summary>

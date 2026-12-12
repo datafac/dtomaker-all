@@ -21,18 +21,18 @@ public partial class Document : EntityBase, IDocument, IEquatable<Document>, IBi
     [MemoryPackInclude] private ReadOnlyMemory<byte> _packed_StringContent { get; set; } = ReadOnlyMemory<byte>.Empty;
 
     [MemoryPackIgnore]
-    public Packable<String> StringContent
+    public PackableString StringContent
     {
-        get => new Packable<string>(_packed_StringContent);
+        get => new PackableString(_packed_StringContent);
         set => _packed_StringContent = IfNotFrozen(value.Memory);
     }
 
     [MemoryPackInclude] private ReadOnlyMemory<byte> _packed_BinaryContent { get; set; }
 
     [MemoryPackIgnore]
-    public Packable<Octets> BinaryContent
+    public PackableOctets BinaryContent
     {
-        get => new Packable<Octets>(_packed_BinaryContent);
+        get => new PackableOctets(_packed_BinaryContent);
         set => _packed_BinaryContent = IfNotFrozen(value.Memory);
     }
 
