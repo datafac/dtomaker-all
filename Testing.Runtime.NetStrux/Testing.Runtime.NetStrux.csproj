@@ -8,7 +8,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="DataFac.Storage.Testing" Version="4.0.32-dev" />
+		<PackageReference Include="DataFac.Storage.Testing" Version="4.0.34-dev" />
 		<PackageReference Include="System.Threading.Tasks.Extensions" Version="4.6.3" />
 	</ItemGroup>
 
