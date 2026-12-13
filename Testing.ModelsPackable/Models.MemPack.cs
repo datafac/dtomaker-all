@@ -13,10 +13,9 @@ using Testing.Models.MemPack;
 namespace Testing.ModelsPackable.MemPack;
 
 [MemoryPackable]
-public partial class Document : EntityBase, IDocument, IEquatable<Document>, IBinarySerializable<Document>
+public partial class PackedString : EntityBase, IPackedString, IEquatable<PackedString>, IBinarySerializable<PackedString>
 {
-    protected override IEntityBase OnShallowCopy() => new Document() { Name = this.Name, StringContent = this.StringContent };
-    [MemoryPackInclude] public String Name { get; set; } = string.Empty;
+    protected override IEntityBase OnShallowCopy() => new PackedString() { StringContent = this.StringContent };
 
     [MemoryPackInclude] private ReadOnlyMemory<byte> _packed_StringContent { get; set; } = ReadOnlyMemory<byte>.Empty;
 
@@ -27,6 +26,39 @@ public partial class Document : EntityBase, IDocument, IEquatable<Document>, IBi
         set => _packed_StringContent = IfNotFrozen(value.Memory);
     }
 
+    public bool Equals(PackedString? other)
+    {
+        if (ReferenceEquals(this, other)) return true;
+        if (other is null) return false;
+        if (!base.Equals(other)) return false;
+        if (StringContent != other.StringContent) return false;
+        return true;
+    }
+
+    public override bool Equals(object? obj) => obj is PackedString other && Equals(other);
+    public override int GetHashCode()
+    {
+        HashCode hasher = new();
+        hasher.Add(typeof(PackedString));
+        hasher.Add(StringContent);
+        return hasher.ToHashCode();
+    }
+
+    protected override ReadOnlyMemory<byte> OnSerialize()
+    {
+        return MemoryPackSerializer.Serialize<PackedString>(this);
+    }
+    public static PackedString DeserializeFrom(ReadOnlySpan<byte> buffer)
+    {
+        return MemoryPackSerializer.Deserialize<PackedString>(buffer) ?? throw new InvalidDataException();
+    }
+}
+
+[MemoryPackable]
+public partial class PackedOctets : EntityBase, IPackedOctets, IEquatable<PackedOctets>, IBinarySerializable<PackedOctets>
+{
+    protected override IEntityBase OnShallowCopy() => new PackedOctets() { BinaryContent = this.BinaryContent };
+
     [MemoryPackInclude] private ReadOnlyMemory<byte> _packed_BinaryContent { get; set; }
 
     [MemoryPackIgnore]
@@ -36,35 +68,31 @@ public partial class Document : EntityBase, IDocument, IEquatable<Document>, IBi
         set => _packed_BinaryContent = IfNotFrozen(value.Memory);
     }
 
-    public bool Equals(Document? other)
+    public bool Equals(PackedOctets? other)
     {
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
         if (!base.Equals(other)) return false;
-        if (Name != other.Name) return false;
-        if (StringContent != other.StringContent) return false;
         if (BinaryContent != other.BinaryContent) return false;
         return true;
     }
 
-    public override bool Equals(object? obj) => obj is Document other && Equals(other);
+    public override bool Equals(object? obj) => obj is PackedOctets other && Equals(other);
     public override int GetHashCode()
     {
         HashCode hasher = new();
-        hasher.Add(typeof(Document));
-        hasher.Add(Name);
-        hasher.Add(StringContent);
+        hasher.Add(typeof(PackedOctets));
         hasher.Add(BinaryContent);
         return hasher.ToHashCode();
     }
 
     protected override ReadOnlyMemory<byte> OnSerialize()
     {
-        return MemoryPackSerializer.Serialize<Document>(this);
+        return MemoryPackSerializer.Serialize<PackedOctets>(this);
     }
-    public static Document DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static PackedOctets DeserializeFrom(ReadOnlySpan<byte> buffer)
     {
-        return MemoryPackSerializer.Deserialize<Document>(buffer) ?? throw new InvalidDataException();
+        return MemoryPackSerializer.Deserialize<PackedOctets>(buffer) ?? throw new InvalidDataException();
     }
 }
 

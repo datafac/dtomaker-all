@@ -1,5 +1,4 @@
-﻿using DataFac.Memory;
-using DataFac.Storage;
+﻿using DataFac.Storage;
 using System;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -9,6 +8,12 @@ namespace DTOMaker.Runtime;
 
 public readonly struct PackableString : IEquatable<PackableString>
 {
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ThrowInvalidMemorySizeException(string paramName)
+    {
+        throw new ArgumentException($"Must be empty or exactly {PackedSize} bytes long.", paramName);
+    }
+
     public const int PackedSize = 64; // bytes
     private readonly ReadOnlyMemory<byte> _memory;
     private readonly String? _value;
@@ -21,18 +26,16 @@ public readonly struct PackableString : IEquatable<PackableString>
     public bool HasValue => _hasValue;
     public ReadOnlyMemory<byte> Memory => _memory;
 
-    private PackableString(bool hasValue, bool isPacked, String? value, ReadOnlyMemory<byte> source)
+    private PackableString(bool hasValue, bool isPacked, String? value, ReadOnlyMemory<byte> memory)
     {
+        if (!memory.IsEmpty && memory.Length != PackedSize) ThrowInvalidMemorySizeException(nameof(memory));
         _hasValue = hasValue;
         _isPacked = isPacked;
         _value = value;
-        _memory = source;
+        _memory = memory;
     }
 
-    /// <summary>
-    /// Initializes a new instance with the specified value.
-    /// </summary>
-    /// <param name="value">The value to store.</param>
+    public PackableString() : this(false, false, null, ReadOnlyMemory<byte>.Empty) { }
     public PackableString(String? value) : this(true, false, value, ReadOnlyMemory<byte>.Empty) { }
     public PackableString(ReadOnlyMemory<byte> source) : this(false, true, null, source) { }
 

@@ -5,6 +5,7 @@ using DataFac.Memory;
 using DataFac.Storage.Testing;
 using DTOMaker.Runtime;
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -27,25 +28,20 @@ public class Cloning04_Packable
 
     private readonly TestBlobStore _dataStore = new TestBlobStore();
 
-    private static readonly string testValue1 = new string('A', 254);
-    private static readonly string testValue2 = new string('B', 254);
-    private static readonly string testValue3 = new string('C', 254);
-    private static readonly string testValue4 = new string('D', 254);
+    private static readonly string stringValue = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    private static readonly Octets binaryValue = new Octets(Enumerable.Range(0, 26).Select(x => (byte)x).ToArray());
 
     [Benchmark(Baseline = true)]
-    public async ValueTask<long> MemoryPack()
+    public async ValueTask<long> MemoryPackString()
     {
-        string value = new string('A', 1024);
-        PackableString content = new PackableString(value);
+        PackableString content = new PackableString(stringValue);
         content = await content.Pack(_dataStore, CancellationToken.None);
-        var orig = new ModelsPackable.MemPack.Document
+        var orig = new ModelsPackable.MemPack.PackedString
         {
-            Name = "Name1",
             StringContent = content,
-            BinaryContent = new PackableOctets(new Octets(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 })),
         };
         orig.Freeze();
-        var copy = orig.ShallowCopy() as ModelsPackable.MemPack.Document;
+        var copy = orig.ShallowCopy() as ModelsPackable.MemPack.PackedString;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -55,19 +51,54 @@ public class Cloning04_Packable
     }
 
     [Benchmark]
-    public async ValueTask<long> NetStrux()
+    public async ValueTask<long> MemoryPackBinary()
     {
-        string value = new string('A', 1024);
-        PackableString content = new PackableString(value);
+        PackableOctets content = new PackableOctets(binaryValue);
         content = await content.Pack(_dataStore, CancellationToken.None);
-        var orig = new ModelsPackable.NetStrux.Document
+        var orig = new ModelsPackable.MemPack.PackedOctets
         {
-            Name = "Name1",
-            StringContent = content,
-            BinaryContent = new PackableOctets(new Octets(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 })),
+            BinaryContent = content,
         };
         orig.Freeze();
-        var copy = orig.ShallowCopy() as ModelsPackable.NetStrux.Document;
+        var copy = orig.ShallowCopy() as ModelsPackable.MemPack.PackedOctets;
+        if (_checkValues)
+        {
+            if (copy is null) throw new Exception("Roundtrip entity is null!");
+            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
+        }
+        return 1;
+    }
+
+    [Benchmark]
+    public async ValueTask<long> NetStruxString()
+    {
+        PackableString content = new PackableString(stringValue);
+        content = await content.Pack(_dataStore, CancellationToken.None);
+        var orig = new ModelsPackable.NetStrux.PackedString
+        {
+            StringContent = content,
+        };
+        orig.Freeze();
+        var copy = orig.ShallowCopy() as ModelsPackable.NetStrux.PackedString;
+        if (_checkValues)
+        {
+            if (copy is null) throw new Exception("Roundtrip entity is null!");
+            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
+        }
+        return 1;
+    }
+
+    [Benchmark]
+    public async ValueTask<long> NetStruxBinary()
+    {
+        PackableOctets content = new PackableOctets(binaryValue);
+        content = await content.Pack(_dataStore, CancellationToken.None);
+        var orig = new ModelsPackable.NetStrux.PackedOctets
+        {
+            BinaryContent = content,
+        };
+        orig.Freeze();
+        var copy = orig.ShallowCopy() as ModelsPackable.NetStrux.PackedOctets;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");

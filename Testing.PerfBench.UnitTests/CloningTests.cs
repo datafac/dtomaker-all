@@ -26,7 +26,9 @@ namespace Testing.PerfBench.UnitTests
         [Fact] public async ValueTask Cloning_Large_JsonSystemText() => _ = await new Cloning03_Large(true).JsonSystemText();
         [Fact] public async ValueTask Cloning_Large_JsonNewtonSoft() => _ = await new Cloning03_Large(true).JsonNewtonSoft();
 
-        [Fact] public async ValueTask Cloning_Packable_MemoryPack() => _ = await new Cloning04_Packable(true).MemoryPack();
-        [Fact] public async ValueTask Cloning_Packable_NetStrux() => _ = await new Cloning04_Packable(true).NetStrux();
+        [Fact] public async ValueTask Cloning_Packable_MemoryPackString() => _ = await new Cloning04_Packable(true).MemoryPackString();
+        [Fact] public async ValueTask Cloning_Packable_MemoryPackBinary() => _ = await new Cloning04_Packable(true).MemoryPackBinary();
+        [Fact] public async ValueTask Cloning_Packable_NetStruxString() => _ = await new Cloning04_Packable(true).NetStruxString();
+        [Fact] public async ValueTask Cloning_Packable_NetStruxBinary() => _ = await new Cloning04_Packable(true).NetStruxBinary();
     }
 }
