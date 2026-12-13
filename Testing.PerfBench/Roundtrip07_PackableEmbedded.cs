@@ -35,11 +35,10 @@ public class Roundtrip07_PackableEmbedded
     [Benchmark(Baseline = true)]
     public async ValueTask<long> PackUnpackString()
     {
-        PackableString stringContent = await (new PackableString(embeddedString)).Pack(_dataStore, CancellationToken.None);
+        var stringContent = await (new Packable2String(embeddedString)).Pack(_dataStore, CancellationToken.None);
         if (_checkValues)
         {
-            var stringContent2 = new PackableString(stringContent.Memory);
-            stringContent2 = await stringContent2.Unpack(_dataStore, CancellationToken.None);
+            var stringContent2 = await new Packable2String(stringContent.Memory).Unpack(_dataStore, CancellationToken.None);
             var stringValue2 = stringContent2.Value;
             if (stringValue2 != embeddedString) throw new Exception("Roundtrip entity string content != original");
         }
@@ -49,11 +48,10 @@ public class Roundtrip07_PackableEmbedded
     [Benchmark]
     public async ValueTask<long> PackUnpackBinary()
     {
-        PackableOctets binaryContent = await (new PackableOctets(embeddedBinary)).Pack(_dataStore, CancellationToken.None);
+        var binaryContent = await (new Packable2Octets(embeddedBinary)).Pack(_dataStore, CancellationToken.None);
         if (_checkValues)
         {
-            var binaryContent2 = new PackableOctets(binaryContent.Memory);
-            binaryContent2 = await binaryContent2.Unpack(_dataStore, CancellationToken.None);
+            var binaryContent2 = await new Packable2Octets(binaryContent.Memory).Unpack(_dataStore, CancellationToken.None);
             var binaryValue2 = binaryContent2.Value;
             if (binaryValue2 != embeddedBinary) throw new Exception("Roundtrip entity binary content != original");
         }
@@ -63,7 +61,7 @@ public class Roundtrip07_PackableEmbedded
     [Benchmark]
     public async ValueTask<long> MemoryPackString()
     {
-        PackableString stringContent = await (new PackableString(embeddedString)).Pack(_dataStore, CancellationToken.None);
+        var stringContent = await new Packable2String(embeddedString).Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.MemPack.PackedString
         {
             StringContent = stringContent,
@@ -87,7 +85,7 @@ public class Roundtrip07_PackableEmbedded
     [Benchmark]
     public async ValueTask<long> MemoryPackBinary()
     {
-        PackableOctets binaryContent = await (new PackableOctets(embeddedBinary)).Pack(_dataStore, CancellationToken.None);
+        var binaryContent = await new Packable2Octets(embeddedBinary).Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.MemPack.PackedOctets
         {
             BinaryContent = binaryContent,
@@ -111,7 +109,7 @@ public class Roundtrip07_PackableEmbedded
     [Benchmark]
     public async ValueTask<long> NetStruxString()
     {
-        PackableString stringContent = await (new PackableString(embeddedString)).Pack(_dataStore, CancellationToken.None);
+        var stringContent = await new Packable2String(embeddedString).Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.NetStrux.PackedString
         {
             StringContent = stringContent,
@@ -135,7 +133,7 @@ public class Roundtrip07_PackableEmbedded
     [Benchmark]
     public async ValueTask<long> NetStruxBinary()
     {
-        PackableOctets binaryContent = await (new PackableOctets(embeddedBinary)).Pack(_dataStore, CancellationToken.None);
+        var binaryContent = await (new Packable2Octets(embeddedBinary)).Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.NetStrux.PackedOctets
         {
             BinaryContent = binaryContent,

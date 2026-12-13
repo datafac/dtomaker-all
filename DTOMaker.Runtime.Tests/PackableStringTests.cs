@@ -45,7 +45,7 @@ namespace DTOMaker.Runtime.Tests
 
             var origValue = GetString(kind);
 
-            var step0 = new PackableString(origValue);
+            var step0 = new Packable2String(origValue);
             step0.HasValue.ShouldBeTrue();
             step0.IsPacked.ShouldBeFalse();
 
@@ -54,7 +54,7 @@ namespace DTOMaker.Runtime.Tests
             step1.IsPacked.ShouldBeTrue();
 
             // simulate deserialization
-            var step2 = new PackableString(step1.Memory);
+            var step2 = new Packable2String(step1.Memory);
             step2.HasValue.ShouldBeFalse();
             step2.IsPacked.ShouldBeTrue();
 
@@ -81,7 +81,7 @@ namespace DTOMaker.Runtime.Tests
             TestBlobStore _blobStore = new TestBlobStore();
 
             var origValue = GetString(kind);
-            var step0 = new PackableString(origValue);
+            var step0 = new Packable2String(origValue);
             var step1 = await step0.Pack(_blobStore, cancellation);
 
             // verify buffer

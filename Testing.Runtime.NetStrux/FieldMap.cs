@@ -1,4 +1,5 @@
 ﻿using DataFac.Memory;
+using DTOMaker.Models;
 using System;
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
@@ -171,15 +172,28 @@ namespace DTOMaker.Runtime.NetStrux
             bool isNullable = false;
             Type innerType = outerType;
 
-            // check for Packables
-            if (outerType == typeof(PackableString)) return (null, false, 64);
-            if (outerType == typeof(PackableOctets)) return (null, false, 64);
-
-            // check for Nullable<T>
             if (outerType.IsGenericType && !outerType.IsGenericTypeDefinition)
             {
                 Type genericType = outerType.GetGenericTypeDefinition();
-                if (ReferenceEquals(genericType, typeof(Nullable<>)))
+
+                // check for IPackable2<T>
+                if (genericType == typeof(IPackable2<>))
+                {
+                    innerType = outerType.GetGenericArguments()[0];
+                    if (innerType == typeof(String)) return (null, false, 64);
+                    if (innerType == typeof(Octets)) return (null, false, 64);
+
+                    // check is derived from IEntityBase
+                    if (innerType.IsInterface && typeof(IEntityBase).IsAssignableFrom(innerType))
+                    {
+                        return (null, false, 64);
+                    }
+
+                    return ($"Unsupported inner type for IPackable2<>: {innerType.FullName}", false, 0);
+                }
+
+                // check for Nullable<T>
+                if (genericType == typeof(Nullable<>))
                 {
                     isNullable = true;
                     innerType = outerType.GetGenericArguments()[0];

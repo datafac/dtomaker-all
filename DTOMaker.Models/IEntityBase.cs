@@ -1,4 +1,6 @@
-﻿namespace DTOMaker.Models;
+﻿using System;
+
+namespace DTOMaker.Models;
 
 /// <summary>
 /// Represents an entity, a freezable type which is modifiable until frozen.

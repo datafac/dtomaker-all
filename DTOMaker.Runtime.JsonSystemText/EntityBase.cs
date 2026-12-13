@@ -55,5 +55,17 @@ namespace DTOMaker.Runtime.JsonSystemText
             return left.AsSpan().SequenceEqual(right.AsSpan());
         }
 
+        /// <summary>
+        /// When implemented in a derived class, serializes the entity's data into a byte array.
+        /// </summary>
+        /// <returns></returns>
+        protected virtual ReadOnlyMemory<byte> OnSerialize() => ReadOnlyMemory<byte>.Empty;
+
+        /// <inheritdoc/>
+        public ReadOnlyMemory<byte> Serialize()
+        {
+            return OnSerialize();
+        }
+
     }
 }

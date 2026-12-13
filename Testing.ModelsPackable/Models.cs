@@ -1,4 +1,5 @@
-﻿using DTOMaker.Models;
+﻿using DataFac.Memory;
+using DTOMaker.Models;
 using DTOMaker.Runtime;
 using System;
 
@@ -7,19 +8,27 @@ namespace Testing.ModelsPackable;
 [Entity(1)]
 public interface IPackedString : IEntityBase
 {
-    [Member(1)] PackableString StringContent { get; set; }
+    [Member(1)] IPackable2<String> StringContent { get; set; }
 }
 
 [Entity(2)]
 public interface IPackedOctets : IEntityBase
 {
-    [Member(1)] PackableOctets BinaryContent { get; set; }
+    [Member(1)] IPackable2<Octets> BinaryContent { get; set; }
+}
+
+[Entity(4)]
+public interface ISimple : IEntityBase
+{
+    [Member(1)] Int64 Field1 { get; set; }
+    [Member(2)] Int64? Field2 { get; set; }
+    [Member(3)] String? Field3 { get; set; } // todo 32 bytes
 }
 
 [Entity(3)]
 public interface IPackedEntity : IEntityBase
 {
-    [Member(1)] Packable<IEntityBase> Entity { get; set; }
+    [Member(1)] IPackable2<ISimple> Entity { get; set; }
 }
 
 //[Entity(3)]
