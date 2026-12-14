@@ -20,10 +20,18 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
     private static readonly FieldDefn<IPackable2<String>> Field001_Def = (FieldDefn<IPackable2<String>>)Field001_Map.GetLastField();
 
     public IPackable2<String> StringContent
-
     {
-        get => Field001_Def.ReadFrom(_memory);
-        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
+        get
+        {
+            return new Packable2String(_memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength));
+        }
+
+        set
+        {
+            ThrowIfFrozen();
+            if (!value.IsPacked) ThrowIsNotPackedException();
+            value.Memory.CopyTo(_memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength));
+        }
     }
 
     // -------------------- fields end ----------------------------------------
@@ -105,10 +113,18 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
     private static readonly FieldDefn<IPackable2<Octets>> Field001_Def = (FieldDefn<IPackable2<Octets>>)Field001_Map.GetLastField();
 
     public IPackable2<Octets> BinaryContent
-
     {
-        get => Field001_Def.ReadFrom(_memory);
-        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
+        get
+        {
+            return new Packable2Octets(_memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength));
+        }
+
+        set
+        {
+            ThrowIfFrozen();
+            if (!value.IsPacked) ThrowIsNotPackedException();
+            value.Memory.CopyTo(_memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength));
+        }
     }
 
     // -------------------- fields end ----------------------------------------
@@ -297,8 +313,16 @@ public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable
 
     public IPackable2<ISimple> Entity
     {
-        get => Field001_Def.ReadFrom(_memory);
-        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
+        get
+        {
+            return new Packable2Entity<ISimple, Simple>(_memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength));
+        }
+        set
+        {
+            ThrowIfFrozen();
+            if (!value.IsPacked) ThrowIsNotPackedException();
+            value.Memory.CopyTo(_memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength));
+        }
     }
 
     // -------------------- fields end ----------------------------------------

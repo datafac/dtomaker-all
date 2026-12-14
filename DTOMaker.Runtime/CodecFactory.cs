@@ -555,8 +555,9 @@ internal sealed class SpanReaderWriter_PackableString : SpanReaderWriter<IPackab
 }
 public static class CodecFactory
 {
-    public static SpanReaderWriter<T> GetCodec<T>()
+    public static SpanReaderWriter<T>? GetCodec<T>()
     {
+        // todo remove all codecs
         // todo: Guid, Decimal, Int128
         if (typeof(T) == typeof(Boolean)) return SpanReaderWriter_RequiredBoolean.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
         if (typeof(T) == typeof(Boolean?)) return SpanReaderWriter_OptionalBoolean.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
@@ -588,9 +589,10 @@ public static class CodecFactory
         if (typeof(T) == typeof(String)) return SpanReaderWriter_OptionalString.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
         if (typeof(T) == typeof(Octets)) return SpanReaderWriter_OptionalOctets.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
 
-        if (typeof(T) == typeof(IPackable2<String>)) return SpanReaderWriter_PackableString.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
-        if (typeof(T) == typeof(IPackable2<Octets>)) return SpanReaderWriter_PackableOctets.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+        //if (typeof(T) == typeof(IPackable2<String>)) return SpanReaderWriter_PackableString.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+        //if (typeof(T) == typeof(IPackable2<Octets>)) return SpanReaderWriter_PackableOctets.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
 
-        throw new NotSupportedException($"Unsupported type: {typeof(T).FullName}");
+        //throw new NotSupportedException($"Unsupported type: {typeof(T).FullName}");
+        return null;
     }
 }

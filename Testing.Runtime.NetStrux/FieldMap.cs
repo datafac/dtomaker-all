@@ -16,35 +16,39 @@ namespace DTOMaker.Runtime.NetStrux
         public string Name { get; }
         public int ValueOffset { get; }
         public int ValueLength { get; }
+        public bool IsNullable { get; }
         public int FlagsOffset { get; }
-        protected FieldDefnBase(string name, int valueOffset, int valueLength, int flagsOffset)
+        protected FieldDefnBase(string name, int valueOffset, int valueLength, bool isNullable, int flagsOffset)
         {
             Name = name;
             ValueOffset = valueOffset;
             ValueLength = valueLength;
+            IsNullable = isNullable;
             FlagsOffset = flagsOffset;
         }
     }
     public sealed class FieldDefn<T> : FieldDefnBase
     {
-        private readonly SpanReaderWriter<T> _codec;
-        private FieldDefn(string name, int valueOffset, int valueLength, int flagsOffset, SpanReaderWriter<T> codec)
-            : base(name, valueOffset, valueLength, flagsOffset)
+        private readonly SpanReaderWriter<T>? _codecqqq;
+        private FieldDefn(string name, int valueOffset, int valueLength, bool isNullable, int flagsOffset, SpanReaderWriter<T>? codec)
+            : base(name, valueOffset, valueLength, isNullable, flagsOffset)
         {
-            _codec = codec;
+            _codecqqq = codec;
         }
-        public FieldDefn(string name, int valueOffset, int valueLength, int flagsOffset)
-            : this(name, valueOffset, valueLength, flagsOffset, CodecFactory.GetCodec<T>())
+        public FieldDefn(string name, int valueOffset, int valueLength, bool isNullable, int flagsOffset)
+            : this(name, valueOffset, valueLength, isNullable, flagsOffset, CodecFactory.GetCodec<T>())
         {
         }
-        public FieldDefn<T> WithValueOffset(int offset) => new FieldDefn<T>(Name, offset, ValueLength, FlagsOffset, _codec);
+        public FieldDefn<T> WithValueOffset(int offset) => new FieldDefn<T>(Name, offset, ValueLength, IsNullable, FlagsOffset, _codecqqq);
         public T ReadFrom(ReadOnlyMemory<byte> block)
         {
-            return _codec.ReadFrom(block, ValueOffset, ValueLength, FlagsOffset);
+            if (_codecqqq is null) throw new InvalidOperationException($"No codec found for type '{typeof(T).FullName}'"); // todo remove _codec
+            return _codecqqq.ReadFrom(block, ValueOffset, ValueLength, FlagsOffset);
         }
         public void WriteTo(Memory<byte> block, T value)
         {
-            _codec.WriteTo(block, ValueOffset, ValueLength, FlagsOffset, value);
+            if (_codecqqq is null) throw new InvalidOperationException($"No codec found for type '{typeof(T).FullName}'"); // todo remove _codec
+            _codecqqq.WriteTo(block, ValueOffset, ValueLength, FlagsOffset, value);
         }
     }
 
@@ -319,7 +323,7 @@ namespace DTOMaker.Runtime.NetStrux
                 newMap = newMap.AllocateFieldBytes($"{name}.HasValue", 1, out flagsOffset);
             }
 
-            var fieldDef = new FieldDefn<T>(name, valueOffset, valueLength, flagsOffset);
+            var fieldDef = new FieldDefn<T>(name, valueOffset, valueLength, isNullable, flagsOffset);
             return newMap.AddFieldDef(fieldDef);
         }
 

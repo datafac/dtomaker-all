@@ -1,16 +1,9 @@
 ﻿using DataFac.Memory;
-using DataFac.Storage;
 using DTOMaker.Models;
 using System;
 using System.Buffers.Binary;
-using System.Collections;
-using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace DTOMaker.Runtime.NetStrux
 {
@@ -18,23 +11,23 @@ namespace DTOMaker.Runtime.NetStrux
     {
         [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot set {methodName} when frozen.");
         [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsNotFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot call {methodName} when not frozen.");
-        [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsNotPackedException(string? methodName) => throw new InvalidOperationException($"Cannot call {methodName} when not packed.");
+        [MethodImpl(MethodImplOptions.NoInlining)] protected static void ThrowIsNotPackedException([CallerMemberName] string? methodName = null) => throw new InvalidOperationException($"Cannot call {methodName} when value is not packed.");
         [MethodImpl(MethodImplOptions.NoInlining)] protected static void ThrowInvalidDataException(Type type, string message) => throw new InvalidDataException($"{type}: {message}");
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected void ThrowIfFrozen([CallerMemberName] string? methodName = null)
         {
-            if (_frozen) EntityBase.ThrowIsFrozenException(methodName);
+            if (_frozen) ThrowIsFrozenException(methodName);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected void ThrowIfNotFrozen([CallerMemberName] string? methodName = null)
         {
-            if (!_frozen) EntityBase.ThrowIsNotFrozenException(methodName);
+            if (!_frozen) ThrowIsNotFrozenException(methodName);
         }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected T IfNotFrozen<T>(in T value, [CallerMemberName] string? methodName = null)
         {
-            if (_frozen) EntityBase.ThrowIsFrozenException(methodName);
+            if (_frozen) ThrowIsFrozenException(methodName);
             return value;
         }
 
