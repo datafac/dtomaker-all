@@ -4,6 +4,5 @@ public enum ImplKind
 {
     Reference,
     JsonSystemText,
-    JsonNewtonSoft,
     MsgPack2,
 }

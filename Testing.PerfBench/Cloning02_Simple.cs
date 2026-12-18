@@ -110,21 +110,4 @@ public class Cloning02_Simple
         }
         return 1;
     }
-
-    [Benchmark]
-    public async ValueTask<long> JsonNewtonSoft()
-    {
-        var orig = new Testing.ModelsBasic.JsonNewtonSoft.Simple();
-        orig.Field1 = 123456L;
-        orig.Field2 = -23456L;
-        orig.Field3 = "abcdefghijklmnopqrstuvwxyz";
-        orig.Freeze();
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.JsonNewtonSoft.Simple;
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return 1;
-    }
 }

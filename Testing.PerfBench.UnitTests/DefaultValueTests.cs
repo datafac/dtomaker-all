@@ -49,14 +49,5 @@ namespace Testing.PerfBench.UnitTests
             orig.Field2.ShouldBeNull();
             orig.Field3.ShouldBeNull();
         }
-
-        [Fact]
-        public void JsonNS()
-        {
-            var orig = new Testing.ModelsBasic.JsonNewtonSoft.Simple();
-            orig.Field1.ShouldBe(0L);
-            orig.Field2.ShouldBeNull();
-            orig.Field3.ShouldBeNull();
-        }
     }
 }

@@ -98,19 +98,4 @@ public class Roundtrip01_Nothing
         }
         return buffer.Length;
     }
-
-    [Benchmark]
-    public async ValueTask<long> JsonNewtonSoft()
-    {
-        var orig = new Testing.ModelsBasic.JsonNewtonSoft.Nothing();
-        orig.Freeze();
-        string buffer = DTOMaker.Runtime.JsonNewtonSoft.SerializationHelpers.SerializeToJson(orig);
-        var copy = DTOMaker.Runtime.JsonNewtonSoft.SerializationHelpers.DeserializeFromJson<Testing.ModelsBasic.JsonNewtonSoft.Nothing>(buffer);
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return buffer.Length;
-    }
 }

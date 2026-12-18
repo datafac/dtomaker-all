@@ -109,20 +109,4 @@ public class Roundtrip03_PolyLeaf
         }
         return buffer.Length;
     }
-
-    [Benchmark]
-    public async ValueTask<long> JsonNewtonSoft()
-    {
-        var orig = new Testing.ModelsPolymorphic.JsonNewtonSoft.FloatNumber();
-        orig.Value = Math.PI;
-        orig.Freeze();
-        string buffer = DTOMaker.Runtime.JsonNewtonSoft.SerializationHelpers.SerializeToJson(orig);
-        var copy = DTOMaker.Runtime.JsonNewtonSoft.SerializationHelpers.DeserializeFromJson<Testing.ModelsPolymorphic.JsonNewtonSoft.FloatNumber>(buffer);
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return buffer.Length;
-    }
 }

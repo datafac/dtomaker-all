@@ -94,18 +94,4 @@ public class Cloning01_Nothing
         }
         return 1;
     }
-
-    [Benchmark]
-    public async ValueTask<long> JsonNewtonSoft()
-    {
-        var orig = new Testing.ModelsBasic.JsonNewtonSoft.Nothing();
-        orig.Freeze();
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.JsonNewtonSoft.Nothing;
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return 1;
-    }
 }

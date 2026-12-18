@@ -124,23 +124,4 @@ public class Roundtrip04_PolyBase
         }
         return buffer.Length;
     }
-
-    [Benchmark]
-    public async ValueTask<long> JsonNewtonSoft()
-    {
-        var orig = new ModelsPolymorphic.JsonNewtonSoft.FloatNumber
-        {
-            Value = Math.PI
-        };
-        orig.Freeze();
-        string buffer = DTOMaker.Runtime.JsonNewtonSoft.SerializationHelpers.SerializeToJson<ModelsPolymorphic.JsonNewtonSoft.NumberBase>(orig);
-        var copy = DTOMaker.Runtime.JsonNewtonSoft.SerializationHelpers.DeserializeFromJson<ModelsPolymorphic.JsonNewtonSoft.NumberBase>(buffer);
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (copy is not ModelsPolymorphic.JsonNewtonSoft.FloatNumber) throw new Exception("Roundtrip entity is not correct type!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return buffer.Length;
-    }
 }

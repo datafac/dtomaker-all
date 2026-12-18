@@ -28,11 +28,6 @@ public class DictionaryFacadeTests
                     var node = new TestOrg.TestApp.Models.JsonSystemText.VarSet();
                     return new DictionaryFacade<string, IVarBase, TestOrg.TestApp.Models.JsonSystemText.VarSetNode>(() => node.Root, n => node.Root = n);
                 }
-            case ImplKind.JsonNewtonSoft:
-                {
-                    var node = new TestOrg.TestApp.Models.JsonNewtonSoft.VarSet();
-                    return new DictionaryFacade<string, IVarBase, TestOrg.TestApp.Models.JsonNewtonSoft.VarSetNode>(() => node.Root, n => node.Root = n);
-                }
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind), kind, null);
         }
@@ -48,8 +43,6 @@ public class DictionaryFacadeTests
                 return new TestOrg.TestApp.Models.MsgPack2.VarString() { Value = "someString" };
             case ImplKind.JsonSystemText:
                 return new TestOrg.TestApp.Models.JsonSystemText.VarString() { Value = "someString" };
-            case ImplKind.JsonNewtonSoft:
-                return new TestOrg.TestApp.Models.JsonNewtonSoft.VarString() { Value = "someString" };
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind), kind, null);
         }
@@ -58,7 +51,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.JsonNewtonSoft)]
     [InlineData(ImplKind.MsgPack2)]
     public void Writable00_Create(ImplKind kind)
     {
@@ -75,7 +67,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.JsonNewtonSoft)]
     [InlineData(ImplKind.MsgPack2)]
     public void Writable01_Add(ImplKind kind)
     {
@@ -98,7 +89,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.JsonNewtonSoft)]
     [InlineData(ImplKind.MsgPack2)]
     public void Writable02_AddAgain(ImplKind kind)
     {
@@ -123,7 +113,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.JsonNewtonSoft)]
     [InlineData(ImplKind.MsgPack2)]
     public void Writable03_Remove(ImplKind kind)
     {
@@ -147,7 +136,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.JsonNewtonSoft)]
     [InlineData(ImplKind.MsgPack2)]
     public void Writable04_RemoveAgain(ImplKind kind)
     {
@@ -172,7 +160,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.JsonNewtonSoft)]
     [InlineData(ImplKind.MsgPack2)]
     public void Writable05_AddMany(ImplKind kind)
     {
@@ -196,7 +183,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.JsonNewtonSoft)]
     [InlineData(ImplKind.MsgPack2)]
     public void Writable06_Clear(ImplKind kind)
     {
