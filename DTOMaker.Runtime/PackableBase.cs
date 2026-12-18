@@ -1,0 +1,83 @@
+﻿using DataFac.Storage;
+using System;
+using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace DTOMaker.Runtime;
+
+public abstract class PackableBase<T> : IPackable2<T> where T : class
+{
+    public const int PackedSize = 64; // bytes
+    [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowInvalidMemorySizeException(string paramName) => throw new ArgumentException($"Must be empty or exactly {PackedSize} bytes long.", paramName);
+    [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowValueNotSetException() => throw new InvalidOperationException("Value not initialized. Have you called Unpack()?");
+    [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowValueNotPackedException() => throw new InvalidOperationException("Buffer not initialized. Have you called Pack()?");
+
+    private readonly bool _isPacked; public bool IsPacked => _isPacked;
+    private readonly bool _hasValue; public bool HasValue => _hasValue;
+    protected abstract T? OnGetValue();
+
+    protected abstract (bool isNull, bool embedded, ReadOnlyMemory<byte> compressed) OnCompressValue(Span<byte> target);
+    protected abstract IPackable2<T> OnNewPacked(ReadOnlyMemory<byte> memory);
+    protected abstract IPackable2<T> OnNewUnpacked(bool valueIsNull, ReadOnlyMemory<byte> data);
+
+    public async ValueTask<IPackable2<T>> Pack(IBlobStore blobStore, CancellationToken cancellation)
+    {
+        if (_isPacked) return this;
+        if (!_hasValue) ThrowValueNotSetException();
+
+        Memory<byte> target = new byte[PackedSize];
+        target.Span.Clear();
+
+        (bool isNull, bool embedded, ReadOnlyMemory<byte> compressed) = OnCompressValue(target.Span);
+
+        if (!isNull && !embedded)
+        {
+            await blobStore.PutBlob(BlobKey.From(target), BlobData.From(compressed), cancellation);
+        }
+
+        return OnNewPacked(target);
+    }
+
+    public async ValueTask<IPackable2<T>> Unpack(IBlobStore blobStore, CancellationToken cancellation)
+    {
+        if (_hasValue) return this;
+        if (!_isPacked) ThrowValueNotPackedException();
+
+        (bool embedded, ReadOnlyMemory<byte>? embeddedData) = BlobHelpers.TryGetEmbedded(_memory);
+        if (embedded)
+        {
+            return embeddedData.HasValue
+                ? OnNewUnpacked(false, embeddedData.Value)
+                : OnNewUnpacked(true, ReadOnlyMemory<byte>.Empty);
+        }
+        else
+        {
+            BlobData blobData = await blobStore.GetBlob(BlobKey.From(_memory), cancellation);
+            return blobData.HasValue
+                ? OnNewUnpacked(false, BlobHelpers.DecompressData(_memory.Span, blobData.Bytes))
+                : OnNewUnpacked(true, ReadOnlyMemory<byte>.Empty);
+        }
+    }
+
+    public T? Value
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => OnGetValue();
+    }
+
+    protected readonly ReadOnlyMemory<byte> _memory;
+    public ReadOnlyMemory<byte> Memory
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => _memory;
+    }
+
+    protected PackableBase(bool hasValue, bool isPacked, ReadOnlyMemory<byte> memory)
+    {
+        if (!memory.IsEmpty && memory.Length != PackedSize) ThrowInvalidMemorySizeException(nameof(memory));
+        _hasValue = hasValue;
+        _isPacked = isPacked;
+        _memory = memory;
+    }
+}

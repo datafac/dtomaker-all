@@ -1,0 +1,43 @@
+﻿using System;
+
+namespace DTOMaker.Runtime.NetStrux;
+
+public abstract class FieldDefnBase
+{
+    public string Name { get; }
+    public int ValueOffset { get; }
+    public int ValueLength { get; }
+    public bool IsNullable { get; }
+    public int FlagsOffset { get; }
+    protected FieldDefnBase(string name, int valueOffset, int valueLength, bool isNullable, int flagsOffset)
+    {
+        Name = name;
+        ValueOffset = valueOffset;
+        ValueLength = valueLength;
+        IsNullable = isNullable;
+        FlagsOffset = flagsOffset;
+    }
+}
+
+public sealed class FieldDefn<T> : FieldDefnBase
+{
+    private readonly SpanReaderWriter<T> _codec;
+    private FieldDefn(string name, int valueOffset, int valueLength, bool isNullable, int flagsOffset, SpanReaderWriter<T> codec)
+        : base(name, valueOffset, valueLength, isNullable, flagsOffset)
+    {
+        _codec = codec;
+    }
+    public FieldDefn(string name, int valueOffset, int valueLength, bool isNullable, int flagsOffset)
+        : this(name, valueOffset, valueLength, isNullable, flagsOffset, CodecFactory.GetCodec<T>())
+    {
+    }
+    public FieldDefn<T> WithValueOffset(int offset) => new FieldDefn<T>(Name, offset, ValueLength, IsNullable, FlagsOffset, _codec);
+    public T ReadFrom(ReadOnlyMemory<byte> block)
+    {
+        return _codec.ReadFrom(block, ValueOffset, ValueLength, FlagsOffset);
+    }
+    public void WriteTo(Memory<byte> block, T value)
+    {
+        _codec.WriteTo(block, ValueOffset, ValueLength, FlagsOffset, value);
+    }
+}

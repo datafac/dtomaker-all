@@ -36,7 +36,7 @@ public class Cloning04_Packable
     [Benchmark(Baseline = true)]
     public async ValueTask<long> MemoryPackString()
     {
-        IPackable2<string> packableString = new Packable2String(stringValue);
+        IPackable2<string> packableString = new PackableString(stringValue);
         packableString = await packableString.Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.MemPack.PackedString
         {
@@ -55,7 +55,7 @@ public class Cloning04_Packable
     [Benchmark]
     public async ValueTask<long> MemoryPackBinary()
     {
-        var packableBinary = await new Packable2Octets(binaryValue).Pack(_dataStore, CancellationToken.None);
+        var packableBinary = await new PackableOctets(binaryValue).Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.MemPack.PackedOctets
         {
             BinaryContent = packableBinary,
@@ -75,7 +75,7 @@ public class Cloning04_Packable
     {
         var entity = new ModelsPackable.MemPack.Simple() { Field1 = 123456L, Field2 = null, Field3 = stringValue };
         entity.Freeze();
-        var content = await new Packable2Entity<ISimple, Testing.ModelsPackable.MemPack.Simple>(entity).Pack(_dataStore, CancellationToken.None);
+        var content = await new PackableEntity<ISimple, Testing.ModelsPackable.MemPack.Simple>(entity).Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.MemPack.PackedEntity
         {
             Entity = content,
@@ -93,7 +93,7 @@ public class Cloning04_Packable
     [Benchmark]
     public async ValueTask<long> NetStruxString()
     {
-        var packableString = await new Packable2String(stringValue).Pack(_dataStore, CancellationToken.None);
+        var packableString = await new PackableString(stringValue).Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.NetStrux.PackedString
         {
             StringContent = packableString,
@@ -111,7 +111,7 @@ public class Cloning04_Packable
     [Benchmark]
     public async ValueTask<long> NetStruxBinary()
     {
-        var packableBinary = await new Packable2Octets(binaryValue).Pack(_dataStore, CancellationToken.None);
+        var packableBinary = await new PackableOctets(binaryValue).Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.NetStrux.PackedOctets
         {
             BinaryContent = packableBinary,
@@ -131,7 +131,7 @@ public class Cloning04_Packable
     {
         var entity = new ModelsPackable.NetStrux.Simple() { Field1 = 123456L, Field2 = null, Field3 = stringValue };
         entity.Freeze();
-        var content = await new Packable2Entity<ISimple, ModelsPackable.NetStrux.Simple>(entity).Pack(_dataStore, CancellationToken.None);
+        var content = await new PackableEntity<ISimple, ModelsPackable.NetStrux.Simple>(entity).Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.NetStrux.PackedEntity
         {
             Entity = content,
