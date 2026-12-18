@@ -5,19 +5,19 @@ using System;
 
 namespace Testing.ModelsPackable;
 
-[Entity(1)]
+[Entity(11)]
 public interface IPackedString : IEntityBase
 {
     [Member(1)] IPackable2<String> StringContent { get; set; }
 }
 
-[Entity(2)]
+[Entity(12)]
 public interface IPackedOctets : IEntityBase
 {
     [Member(1)] IPackable2<Octets> BinaryContent { get; set; }
 }
 
-[Entity(4)]
+[Entity(14)]
 public interface ISimple : IEntityBase
 {
     [Member(1)] Int64 Field1 { get; set; }
@@ -25,7 +25,7 @@ public interface ISimple : IEntityBase
     [Member(3)] String? Field3 { get; set; } // todo 32 bytes
 }
 
-[Entity(3)]
+[Entity(13)]
 public interface IPackedEntity : IEntityBase
 {
     [Member(1)] IPackable2<ISimple> Entity { get; set; }

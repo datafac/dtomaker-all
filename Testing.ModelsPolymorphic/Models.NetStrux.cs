@@ -8,13 +8,16 @@ namespace Testing.ModelsPolymorphic.NetStrux;
 
 public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<NumberBase>, IBinarySerializable<NumberBase>
 {
+    public const int EntityId = 4;
+    private static readonly string? RegistrationError = RegisterEntity<INumberBase, NumberBase>(EntityId);
+
 
     // ==================== fields begin ========================================
     private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
-    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError(RegistrationError);
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
@@ -74,7 +77,8 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
 
 public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<FloatNumber>, IBinarySerializable<FloatNumber>
 {
-    public const int EntityId = 4;
+    public const int EntityId = 5;
+    private static readonly string? RegistrationError = RegisterEntity<IFloatNumber, FloatNumber>(EntityId);
 
     // ==================== fields begin ========================================
     private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
@@ -92,7 +96,7 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field001_Map;
-    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError(RegistrationError);
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = NumberBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
@@ -157,7 +161,8 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 
 public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<WholeNumber>, IBinarySerializable<WholeNumber>
 {
-    public const int EntityId = 5;
+    public const int EntityId = 6;
+    private static readonly string? RegistrationError = RegisterEntity<IWholeNumber, WholeNumber>(EntityId);
 
     // ==================== fields begin ========================================
     private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
@@ -175,7 +180,7 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field001_Map;
-    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError(RegistrationError);
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = NumberBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;

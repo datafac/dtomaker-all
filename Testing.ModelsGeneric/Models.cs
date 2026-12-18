@@ -2,24 +2,24 @@
 
 namespace Testing.ModelsGeneric;
 
-[Entity(9)]
+[Entity(7)]
 public interface ICoupleBase : IEntityBase
 {
 }
 
-[Entity(10)]
+[Entity(8)]
 public interface ICouple<T1, T2> : ICoupleBase
 {
     [Member(1)] T1 Item1 { get; set; }
     [Member(2)] T2 Item2 { get; set; }
 }
 
-[Entity(11)]
+[Entity(9)]
 public interface IMyCoupleA : ICouple<int, string>
 {
 }
 
-[Entity(12)]
+[Entity(10)]
 public interface IMyCoupleB : IEntityBase
 {
     [Member(1)] ICouple<int, string> Pair { get; set; }

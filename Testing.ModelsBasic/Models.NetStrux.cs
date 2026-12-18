@@ -1,20 +1,23 @@
-﻿using DTOMaker.Models;
+﻿using DataFac.Memory;
+using DTOMaker.Models;
 using DTOMaker.Runtime;
 using DTOMaker.Runtime.NetStrux;
 using System;
+using System.Text;
 
 namespace Testing.ModelsBasic.NetStrux;
 
 public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IBinarySerializable<Nothing>
 {
     public const int EntityId = 1;
+    private static readonly string? RegistrationError = RegisterEntity<INothing, Nothing>(EntityId);
 
     // ==================== fields begin ========================================
     private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
-    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError(RegistrationError);
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
@@ -81,6 +84,7 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IBinarySerializable<Simple>
 {
     public const int EntityId = 2;
+    private static readonly string? RegistrationError = RegisterEntity<ISimple, Simple>(EntityId);
 
     // ==================== fields begin ========================================
     private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
@@ -114,13 +118,22 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     public String? Field3
     {
-        get => Field003_Def.ReadFrom(_memory);
-        set => Field003_Def.WriteTo(_memory, IfNotFrozen(value));
+        get
+        {
+            ReadOnlySpan<byte> fieldSpan = _memory.Slice(Field003_Def.ValueOffset, Field003_Def.ValueLength).Span;
+            return Codec_String_NE.ReadFromSpan(fieldSpan);
+        }
+        set
+        {
+            ThrowIfFrozen();
+            Span<byte> fieldSpan = _memory.Slice(Field003_Def.ValueOffset, Field003_Def.ValueLength).Span;
+            Codec_String_NE.WriteToSpan(fieldSpan, value);
+        }
     }
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field003_Map;
-    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError(RegistrationError);
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
@@ -187,6 +200,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBinarySerializable<Large>
 {
     public const int EntityId = 3;
+    private static readonly string? RegistrationError = RegisterEntity<ILarge, Large>(EntityId);
 
     // ==================== fields begin ========================================
     private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
@@ -198,8 +212,17 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field1
     {
-        get => Field001_Def.ReadFrom(_memory);
-        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
+        get
+        {
+            ReadOnlySpan<byte> fieldSpan = _memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength).Span;
+            return Codec_String_NE.ReadFromSpan(fieldSpan) ?? string.Empty;
+        }
+        set
+        {
+            ThrowIfFrozen();
+            Span<byte> fieldSpan = _memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength).Span;
+            Codec_String_NE.WriteToSpan(fieldSpan, value);
+        }
     }
 
     // -------------------- Field002 ----------------------------------------
@@ -209,8 +232,17 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field2
     {
-        get => Field002_Def.ReadFrom(_memory);
-        set => Field002_Def.WriteTo(_memory, IfNotFrozen(value));
+        get
+        {
+            ReadOnlySpan<byte> fieldSpan = _memory.Slice(Field002_Def.ValueOffset, Field002_Def.ValueLength).Span;
+            return Codec_String_NE.ReadFromSpan(fieldSpan) ?? string.Empty;
+        }
+        set
+        {
+            ThrowIfFrozen();
+            Span<byte> fieldSpan = _memory.Slice(Field002_Def.ValueOffset, Field002_Def.ValueLength).Span;
+            Codec_String_NE.WriteToSpan(fieldSpan, value);
+        }
     }
 
     // -------------------- Field003 ----------------------------------------
@@ -220,8 +252,17 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field3
     {
-        get => Field003_Def.ReadFrom(_memory);
-        set => Field003_Def.WriteTo(_memory, IfNotFrozen(value));
+        get
+        {
+            ReadOnlySpan<byte> fieldSpan = _memory.Slice(Field003_Def.ValueOffset, Field003_Def.ValueLength).Span;
+            return Codec_String_NE.ReadFromSpan(fieldSpan) ?? string.Empty;
+        }
+        set
+        {
+            ThrowIfFrozen();
+            Span<byte> fieldSpan = _memory.Slice(Field003_Def.ValueOffset, Field003_Def.ValueLength).Span;
+            Codec_String_NE.WriteToSpan(fieldSpan, value);
+        }
     }
 
     // -------------------- Field004 ----------------------------------------
@@ -231,13 +272,22 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field4
     {
-        get => Field004_Def.ReadFrom(_memory);
-        set => Field004_Def.WriteTo(_memory, IfNotFrozen(value));
+        get
+        {
+            ReadOnlySpan<byte> fieldSpan = _memory.Slice(Field004_Def.ValueOffset, Field004_Def.ValueLength).Span;
+            return Codec_String_NE.ReadFromSpan(fieldSpan) ?? string.Empty;
+        }
+        set
+        {
+            ThrowIfFrozen();
+            Span<byte> fieldSpan = _memory.Slice(Field004_Def.ValueOffset, Field004_Def.ValueLength).Span;
+            Codec_String_NE.WriteToSpan(fieldSpan, value);
+        }
     }
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field004_Map;
-    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError(RegistrationError);
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;

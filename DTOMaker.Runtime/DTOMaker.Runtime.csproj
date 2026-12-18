@@ -37,7 +37,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="DataFac.Compression" Version="1.2.7" />
-		<PackageReference Include="DataFac.Memory" Version="2.2.4" />
+		<PackageReference Include="DataFac.Memory" Version="2.3.5-dev" />
 		<PackageReference Include="DataFac.Storage" Version="4.0.34-dev" />
 		<PackageReference Include="Microsoft.Bcl.HashCode" Version="6.0.0" />
 		<PackageReference Include="Nerdbank.GitVersioning" Version="3.10.94">

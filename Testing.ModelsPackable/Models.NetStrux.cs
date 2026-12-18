@@ -3,13 +3,15 @@ using DTOMaker.Models;
 using DTOMaker.Runtime;
 using DTOMaker.Runtime.NetStrux;
 using System;
+using static System.Net.Mime.MediaTypeNames;
 
 
 namespace Testing.ModelsPackable.NetStrux;
 
 public sealed partial class PackedString : EntityBase, IPackedString, IEquatable<PackedString>, IBinarySerializable<PackedString>
 {
-    public const int EntityId = 1;
+    public const int EntityId = 11;
+    private static readonly string? RegistrationError = RegisterEntity<IPackedString, PackedString>(EntityId);
 
     // ==================== fields begin ========================================
     private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
@@ -36,7 +38,7 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field001_Map;
-    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError(RegistrationError);
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
@@ -102,7 +104,8 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
 
 public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable<PackedOctets>, IBinarySerializable<PackedOctets>
 {
-    public const int EntityId = 2;
+    public const int EntityId = 12;
+    private static readonly string? RegistrationError = RegisterEntity<IPackedOctets, PackedOctets>(EntityId);
 
     // ==================== fields begin ========================================
     private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
@@ -129,7 +132,7 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field001_Map;
-    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError(RegistrationError);
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
@@ -195,7 +198,8 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
 
 public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IBinarySerializable<Simple>
 {
-    public const int EntityId = 2;
+    public const int EntityId = 14;
+    private static readonly string? RegistrationError = RegisterEntity<ISimple, Simple>(EntityId);
 
     // ==================== fields begin ========================================
     private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
@@ -229,13 +233,22 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     public String? Field3
     {
-        get => Field003_Def.ReadFrom(_memory);
-        set => Field003_Def.WriteTo(_memory, IfNotFrozen(value));
+        get
+        {
+            ReadOnlySpan<byte> fieldSpan = _memory.Slice(Field003_Def.ValueOffset, Field003_Def.ValueLength).Span;
+            return Codec_String_NE.ReadFromSpan(fieldSpan);
+        }
+        set
+        {
+            ThrowIfFrozen();
+            Span<byte> fieldSpan = _memory.Slice(Field003_Def.ValueOffset, Field003_Def.ValueLength).Span;
+            Codec_String_NE.WriteToSpan(fieldSpan, value);
+        }
     }
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field003_Map;
-    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError(RegistrationError);
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
@@ -301,7 +314,8 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
 public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable<PackedEntity>, IBinarySerializable<PackedEntity>
 {
-    public const int EntityId = 3;
+    public const int EntityId = 13;
+    private static readonly string? RegistrationError = RegisterEntity<IPackedEntity, PackedEntity>(EntityId);
 
     // ==================== fields begin ========================================
     private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
@@ -327,7 +341,7 @@ public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field001_Map;
-    private static readonly string? FirstMapError = Field999_Map.GetFirstError();
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError(RegistrationError);
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
