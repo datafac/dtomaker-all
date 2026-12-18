@@ -15,7 +15,7 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="DataFac.Storage.Testing" Version="4.0.34-dev" />
+		<PackageReference Include="DataFac.Storage.Testing" Version="4.0.35-dev" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 		<PackageReference Include="Shouldly" Version="4.3.0" />
 		<PackageReference Include="Verify.XunitV3" Version="33.9.4" />

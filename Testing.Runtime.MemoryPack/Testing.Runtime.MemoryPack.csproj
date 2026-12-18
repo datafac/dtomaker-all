@@ -13,7 +13,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="DataFac.Storage" Version="4.0.34-dev" />
+		<PackageReference Include="DataFac.Storage" Version="4.0.35-dev" />
 		<PackageReference Include="MemoryPack" Version="1.22.0" />
 	</ItemGroup>
 
