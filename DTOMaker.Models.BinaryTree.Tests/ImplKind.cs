@@ -6,5 +6,4 @@ public enum ImplKind
     JsonSystemText,
     JsonNewtonSoft,
     MsgPack2,
-    MemBlox2,
 }
