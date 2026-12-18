@@ -36,7 +36,7 @@ public class Cloning04_Packable
     [Benchmark(Baseline = true)]
     public async ValueTask<long> MemoryPackString()
     {
-        IPackable2<string> packableString = new PackableString(stringValue);
+        IPackable<string> packableString = new PackableString(stringValue);
         packableString = await packableString.Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.MemPack.PackedString
         {

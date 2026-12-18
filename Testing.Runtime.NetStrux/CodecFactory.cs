@@ -487,51 +487,51 @@ internal sealed class SpanReaderWriter_OptionalOctets : SpanReaderWriter<Octets?
         Codec_Octets_NE.WriteToSpan(valueSpan, value);
     }
 }
-internal sealed class SpanReaderWriter_PackableString : SpanReaderWriter<IPackable2<String>>
+internal sealed class SpanReaderWriter_PackableString : SpanReaderWriter<IPackable<String>>
 {
     private static readonly SpanReaderWriter_PackableString _instance = new();
     public static SpanReaderWriter_PackableString Instance => _instance;
-    protected sealed override IPackable2<String> OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
+    protected sealed override IPackable<String> OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
         var valueSpan = block.Slice(valueOffset, valueLength);
         return new PackableString(valueSpan);
     }
 
-    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, IPackable2<String> source)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, IPackable<String> source)
     {
         var target = block.Slice(valueOffset, valueLength);
         source.Memory.CopyTo(target);
     }
 }
-internal sealed class SpanReaderWriter_PackableOctets : SpanReaderWriter<IPackable2<Octets>>
+internal sealed class SpanReaderWriter_PackableOctets : SpanReaderWriter<IPackable<Octets>>
 {
     private static readonly SpanReaderWriter_PackableOctets _instance = new();
     public static SpanReaderWriter_PackableOctets Instance => _instance;
-    protected sealed override IPackable2<Octets> OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
+    protected sealed override IPackable<Octets> OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
         var valueSpan = block.Slice(valueOffset, valueLength);
         return new PackableOctets(valueSpan);
     }
 
-    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, IPackable2<Octets> source)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, IPackable<Octets> source)
     {
         var target = block.Slice(valueOffset, valueLength);
         source.Memory.CopyTo(target);
     }
 }
-public sealed class SpanReaderWriter_PackableEntity<TIntf, TImpl> : SpanReaderWriter<IPackable2<TIntf>>
+public sealed class SpanReaderWriter_PackableEntity<TIntf, TImpl> : SpanReaderWriter<IPackable<TIntf>>
     where TIntf : class, IEntityBase
     where TImpl : TIntf, IBinarySerializable<TImpl>
 {
     private static readonly SpanReaderWriter_PackableEntity<TIntf, TImpl> _instance = new();
     public static SpanReaderWriter_PackableEntity<TIntf, TImpl> Instance => _instance;
-    protected sealed override IPackable2<TIntf> OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
+    protected sealed override IPackable<TIntf> OnReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset)
     {
         var valueSpan = block.Slice(valueOffset, valueLength);
         return new PackableEntity<TIntf, TImpl>(valueSpan);
     }
 
-    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, IPackable2<TIntf> source)
+    protected sealed override void OnWriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, IPackable<TIntf> source)
     {
         var target = block.Slice(valueOffset, valueLength);
         source.Memory.CopyTo(target);
@@ -577,8 +577,8 @@ public static class CodecFactory
         {
             Type genericType = outerType.GetGenericTypeDefinition();
 
-            // check for IPackable2<T>
-            if (genericType == typeof(IPackable2<>))
+            // check for IPackable<T>
+            if (genericType == typeof(IPackable<>))
             {
                 var innerType = outerType.GetGenericArguments()[0];
                 if (innerType == typeof(String)) return SpanReaderWriter_PackableString.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
@@ -590,7 +590,7 @@ public static class CodecFactory
                     return EntityBase.FindEntityCodec<T>() as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
                 }
 
-                throw new NotSupportedException($"Unsupported inner type for IPackable2<>: {innerType.FullName}");
+                throw new NotSupportedException($"Unsupported inner type for IPackable<>: {innerType.FullName}");
             }
         }
 

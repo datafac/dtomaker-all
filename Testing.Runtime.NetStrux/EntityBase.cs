@@ -36,8 +36,8 @@ namespace DTOMaker.Runtime.NetStrux
             where TImpl : TIntf, IBinarySerializable<TImpl>
         {
             {
-                SpanReaderWriter<IPackable2<TIntf>> codec = SpanReaderWriter_PackableEntity<TIntf, TImpl>.Instance;
-                var key = typeof(IPackable2<TIntf>);
+                SpanReaderWriter<IPackable<TIntf>> codec = SpanReaderWriter_PackableEntity<TIntf, TImpl>.Instance;
+                var key = typeof(IPackable<TIntf>);
                 if (!_codecsByIntfType.TryAdd(key, codec))
                 {
                     return $"Cannot register codec 'SpanReaderWriter_PackableEntity<{typeof(TIntf).FullName}, {typeof(TImpl).FullName}>'";

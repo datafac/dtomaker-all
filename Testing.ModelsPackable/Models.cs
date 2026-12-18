@@ -8,13 +8,13 @@ namespace Testing.ModelsPackable;
 [Entity(11)]
 public interface IPackedString : IEntityBase
 {
-    [Member(1)] IPackable2<String> StringContent { get; set; }
+    [Member(1)] IPackable<String> StringContent { get; set; }
 }
 
 [Entity(12)]
 public interface IPackedOctets : IEntityBase
 {
-    [Member(1)] IPackable2<Octets> BinaryContent { get; set; }
+    [Member(1)] IPackable<Octets> BinaryContent { get; set; }
 }
 
 [Entity(14)]
@@ -28,7 +28,7 @@ public interface ISimple : IEntityBase
 [Entity(13)]
 public interface IPackedEntity : IEntityBase
 {
-    [Member(1)] IPackable2<ISimple> Entity { get; set; }
+    [Member(1)] IPackable<ISimple> Entity { get; set; }
 }
 
 //[Entity(3)]

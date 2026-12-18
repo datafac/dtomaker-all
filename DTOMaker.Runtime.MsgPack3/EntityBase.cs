@@ -13,7 +13,7 @@ namespace DTOMaker.Runtime.MsgPack3;
 /// Provides a base class for MsgPack3 generated entities, supporting identity, equality comparison, 
 /// and a frozen state to prevent further modification.
 /// </summary>
-public abstract class EntityBase : IPackable, IEquatable<EntityBase>
+public abstract class EntityBase : IPackableOld, IEquatable<EntityBase>
 {
     private static readonly IFormatterResolver _resolver = CompositeResolver.Create(
             // resolve custom types first
@@ -123,7 +123,7 @@ public abstract class EntityBase : IPackable, IEquatable<EntityBase>
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine<Type>(typeof(EntityBase));
 
-    #region IPackable implementation
+    #region IPackableOld implementation
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void ThrowIsNotPackedException(string? methodName) => throw new InvalidOperationException($"Cannot call {methodName} when not packed.");
 

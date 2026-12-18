@@ -20,7 +20,7 @@ public partial class PackedString : EntityBase, IPackedString, IEquatable<Packed
     [MemoryPackInclude] private ReadOnlyMemory<byte> _packed_Content { get; set; } = ReadOnlyMemory<byte>.Empty;
 
     [MemoryPackIgnore]
-    public IPackable2<String> StringContent
+    public IPackable<String> StringContent
     {
         get => new PackableString(_packed_Content);
         set => _packed_Content = IfNotFrozen(value.Memory);
@@ -62,7 +62,7 @@ public partial class PackedOctets : EntityBase, IPackedOctets, IEquatable<Packed
     [MemoryPackInclude] private ReadOnlyMemory<byte> _packed_Content { get; set; }
 
     [MemoryPackIgnore]
-    public IPackable2<Octets> BinaryContent
+    public IPackable<Octets> BinaryContent
     {
         get => new PackableOctets(_packed_Content);
         set => _packed_Content = IfNotFrozen(value.Memory);
@@ -144,7 +144,7 @@ public partial class PackedEntity : EntityBase, IPackedEntity, IEquatable<Packed
     [MemoryPackInclude] private ReadOnlyMemory<byte> _packed_Entity { get; set; }
 
     [MemoryPackIgnore]
-    public IPackable2<ISimple> Entity
+    public IPackable<ISimple> Entity
     {
         get => new PackableEntity<ISimple, Simple>(_packed_Entity);
         set => _packed_Entity = IfNotFrozen(value.Memory);

@@ -39,7 +39,7 @@ namespace DTOMaker.Models.BinaryTree.Tests
                 count++;
 
                 // pack and freeze the tree after each addition
-                if (tree is IPackable packable) packable.Pack(blobStore, cancellation);
+                if (tree is IPackableOld packable) packable.Pack(blobStore, cancellation);
                 tree.Freeze();
             }
 
@@ -99,7 +99,7 @@ namespace DTOMaker.Models.BinaryTree.Tests
                 count++;
 
                 // pack and freeze the tree after each addition
-                if (tree is IPackable packable) packable.Pack(blobStore, cancellation);
+                if (tree is IPackableOld packable) packable.Pack(blobStore, cancellation);
                 tree.Freeze();
             }
 
@@ -111,7 +111,7 @@ namespace DTOMaker.Models.BinaryTree.Tests
                 count--;
 
                 // pack and freeze the tree after each removal
-                if (tree is IPackable packable) packable.Pack(blobStore, cancellation);
+                if (tree is IPackableOld packable) packable.Pack(blobStore, cancellation);
                 tree?.Freeze();
             }
 
@@ -182,7 +182,7 @@ namespace DTOMaker.Models.BinaryTree.Tests
         //        {
         //            var tree = CreateEmpty(impl);
         //            {
-        //                if (tree is IPackable packable) packable.Pack(blobStore, cancellation);
+        //                if (tree is IPackableOld packable) packable.Pack(blobStore, cancellation);
         //                tree.Freeze();
         //            }
         //            tree.Count.ShouldBe(0);
@@ -197,7 +197,7 @@ namespace DTOMaker.Models.BinaryTree.Tests
         //                count++;
 
         //                // pack and freeze the tree after each addition
-        //                if (tree is IPackable packable) packable.Pack(blobStore, cancellation);
+        //                if (tree is IPackableOld packable) packable.Pack(blobStore, cancellation);
         //                tree.Freeze();
         //            }
 

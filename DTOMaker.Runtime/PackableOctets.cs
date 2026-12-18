@@ -11,14 +11,14 @@ public sealed class PackableOctets : PackableBase<Octets>
     public PackableOctets(ReadOnlyMemory<byte> memory) : base(false, true, memory) => _value = null;
     public PackableOctets(Octets? value) : base(true, false, ReadOnlyMemory<byte>.Empty) => _value = value;
     private PackableOctets(bool hasValue, bool isPacked, Octets? value, ReadOnlyMemory<byte> memory) : base(hasValue, isPacked, memory) => _value = value;
-    protected override IPackable2<Octets> OnNewPacked(ReadOnlyMemory<byte> memory) => new PackableOctets(true, true, _value, memory);
+    protected override IPackable<Octets> OnNewPacked(ReadOnlyMemory<byte> memory) => new PackableOctets(true, true, _value, memory);
     protected override (bool isNull, bool embedded, ReadOnlyMemory<byte> compressed) OnCompressValue(Span<byte> target)
     {
         if (_value is null) return (true, false, ReadOnlyMemory<byte>.Empty);
         (bool embedded, ReadOnlyMemory<byte> compressed) = BlobHelpers.CompressData(_value.AsMemory(), target);
         return (false, embedded, compressed);
     }
-    protected override IPackable2<Octets> OnNewUnpacked(bool valueIsNull, ReadOnlyMemory<byte> data)
+    protected override IPackable<Octets> OnNewUnpacked(bool valueIsNull, ReadOnlyMemory<byte> data)
     {
         return valueIsNull
             ? new PackableOctets(true, true, null, _memory)

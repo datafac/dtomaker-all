@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 
 namespace DTOMaker.Runtime.MemBlocks;
 
-public abstract class EntityBase : IEntityBase, IPackable, IEquatable<EntityBase>
+public abstract class EntityBase : IEntityBase, IPackableOld, IEquatable<EntityBase>
 {
-    public static async ValueTask<T> CreateEmpty<T>(IBlobStore blobStore, CancellationToken cancellation) where T : class, IPackable, IEntityBase, new()
+    public static async ValueTask<T> CreateEmpty<T>(IBlobStore blobStore, CancellationToken cancellation) where T : class, IPackableOld, IEntityBase, new()
     {
         var empty = new T();
         await empty.Pack(blobStore, cancellation);
@@ -198,7 +198,7 @@ public abstract class EntityBase : IEntityBase, IPackable, IEquatable<EntityBase
         }
     }
 
-    #region IPackable
+    #region IPackableOld
     /// <inheritdoc/>
     public ReadOnlyMemory<byte> Serialize()
     {

@@ -20,9 +20,9 @@ public sealed class PackableEntity<TPublic, TConcrete> : PackableBase<TPublic>
         return (false, embedded, compressed);
     }
 
-    protected override IPackable2<TPublic> OnNewPacked(ReadOnlyMemory<byte> memory) => new PackableEntity<TPublic, TConcrete>(true, true, _concrete, memory);
+    protected override IPackable<TPublic> OnNewPacked(ReadOnlyMemory<byte> memory) => new PackableEntity<TPublic, TConcrete>(true, true, _concrete, memory);
 
-    protected override IPackable2<TPublic> OnNewUnpacked(bool valueIsNull, ReadOnlyMemory<byte> data)
+    protected override IPackable<TPublic> OnNewUnpacked(bool valueIsNull, ReadOnlyMemory<byte> data)
     {
         TConcrete? concrete = default;
         if (!valueIsNull)

@@ -18,10 +18,10 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = 64; // todo generated
-    private static readonly FieldMap Field001_Map = Field000_Map.AddField<IPackable2<String>>("StringContent", Field001_Size);
-    private static readonly FieldDefn<IPackable2<String>> Field001_Def = (FieldDefn<IPackable2<String>>)Field001_Map.GetLastField();
+    private static readonly FieldMap Field001_Map = Field000_Map.AddField<IPackable<String>>("StringContent", Field001_Size);
+    private static readonly FieldDefn<IPackable<String>> Field001_Def = (FieldDefn<IPackable<String>>)Field001_Map.GetLastField();
 
-    public IPackable2<String> StringContent
+    public IPackable<String> StringContent
     {
         get => Field001_Def.ReadFrom(_memory);
         set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
@@ -103,10 +103,10 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = 64; // todo generated
-    private static readonly FieldMap Field001_Map = Field000_Map.AddField<IPackable2<Octets>>("BinaryContent", Field001_Size);
-    private static readonly FieldDefn<IPackable2<Octets>> Field001_Def = (FieldDefn<IPackable2<Octets>>)Field001_Map.GetLastField();
+    private static readonly FieldMap Field001_Map = Field000_Map.AddField<IPackable<Octets>>("BinaryContent", Field001_Size);
+    private static readonly FieldDefn<IPackable<Octets>> Field001_Def = (FieldDefn<IPackable<Octets>>)Field001_Map.GetLastField();
 
-    public IPackable2<Octets> BinaryContent
+    public IPackable<Octets> BinaryContent
     {
         get => Field001_Def.ReadFrom(_memory);
         set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
@@ -295,10 +295,10 @@ public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = 64; // todo generated
-    private static readonly FieldMap Field001_Map = Field000_Map.AddField<IPackable2<ISimple>>("Entity", Field001_Size);
-    private static readonly FieldDefn<IPackable2<ISimple>> Field001_Def = (FieldDefn<IPackable2<ISimple>>)Field001_Map.GetLastField();
+    private static readonly FieldMap Field001_Map = Field000_Map.AddField<IPackable<ISimple>>("Entity", Field001_Size);
+    private static readonly FieldDefn<IPackable<ISimple>> Field001_Def = (FieldDefn<IPackable<ISimple>>)Field001_Map.GetLastField();
 
-    public IPackable2<ISimple> Entity
+    public IPackable<ISimple> Entity
     {
         get => Field001_Def.ReadFrom(_memory);
         set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));

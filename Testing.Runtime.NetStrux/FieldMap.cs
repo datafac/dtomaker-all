@@ -139,8 +139,8 @@ public class FieldMap
         {
             Type genericType = outerType.GetGenericTypeDefinition();
 
-            // check for IPackable2<T>
-            if (genericType == typeof(IPackable2<>))
+            // check for IPackable<T>
+            if (genericType == typeof(IPackable<>))
             {
                 innerType = outerType.GetGenericArguments()[0];
                 if (innerType == typeof(String)) return (null, false, 64);
@@ -152,7 +152,7 @@ public class FieldMap
                     return (null, false, 64);
                 }
 
-                return ($"Unsupported inner type for IPackable2<>: {innerType.FullName}", false, 0);
+                return ($"Unsupported inner type for IPackable<>: {innerType.FullName}", false, 0);
             }
 
             // check for Nullable<T>

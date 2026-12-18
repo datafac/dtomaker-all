@@ -1,8 +1,8 @@
 ![Icon](GreenPrinterIcon256.jpg)
 
-*This is the main development repo.*
+*Warning: This repo is the main development branch for V3 of DTOMaker, which is still in pre-release, so use at your own risk.*
 
-# DTOMaker
+# DTOMaker (V3)
 
 [![Build-Deploy](https://github.com/datafac/dtomaker-all/actions/workflows/dotnet.yml/badge.svg)](https://github.com/datafac/dtomaker-all/actions/workflows/dotnet.yml)
 ![NuGet Version](https://img.shields.io/nuget/v/DTOMaker.Models)
@@ -10,6 +10,9 @@
 ![GitHub License](https://img.shields.io/github/license/Datafac/dtomaker-all)
 ![GitHub Sponsors](https://img.shields.io/github/sponsors/psiman62)
 ![GitHub Repo stars](https://img.shields.io/github/stars/datafac/dtomaker-all)
+
+*Note: V3 has many breaking changes over V2. Refer to Upgrading from V2 for more details. 
+V2 remains supported for the foreseeable future, and can be found at https://github.com/datafac/dtomaker-v2.*
 
 This repo contains model-driven compile-time source generators for quickly creating 
 and maintaining polymorphic, immutable DTOs (Data Transport Objects) supporting various
@@ -21,41 +24,63 @@ on the more interesting data model design, rather than on coding the implementat
 
 ## Features
 
-All DTOs created by these generators support the following features:
-- Common interfaces: Models are defined as C# interfaces. As each implementation has constructors
-  that accept these interfaces, different implementations can be used interchangeably, allowing 
-  simple conversion between different serialization formats.
-- Immutability/Freezability: Newly created instances are mutable until frozen. Once frozen, 
-  instances become immutable and can be safely shared across threads without locking. 
-- Backward compatibility: New properties can be added to models without breaking backward 
+### Model evolution
+- Backward-compatible. New properties can be added to models without breaking backward 
   compatibility. Older versions of the DTOs will simply ignore new properties.
-- Polymorphism: Model types are defined as interfaces that can inherit from other interfaces. This 
-  allows for polymorphic types, where a property of a base type can hold instances of derived 
-  types.
-- Incremental serialization: When serializing an object graph, only the parts of the graph 
-  that have changed since the last serialization need to be re-serialized. This can significantly 
-  improve performance when working with large object graphs where only a small portion of 
-  the data changes between serializations. For some serialization protocols, this will be
-  optional on an opt-in basis, and for others it is mandatory e.g. MemBlox2. All DTOs implement 
-  incremental serialization via the IPackable interface.
-- Built-in type support: Most .NET primitive types are supported out of the box, including 
-  integers, floats, strings, Guid, etc. Raw byte arrays are supported using the built-in 
-  Octets type. Other common types such as DateTime, DateTimeOffset, TimeSpan are supported 
-  by built-in converters. All types can be nullable.
-- Custom type support: User-defined value types can be supported via user-defined converters 
+- Future-safe. Members and entities can be 'reserved' for future use.
+- Refactor-safe. Model entity and member names can be renamed without affecting serialization.
+
+### Immutability/Freezability
+- Newly created instances are mutable until frozen. Once frozen, instances become immutable 
+and can be safely shared across threads without locking.
+
+### Polymorphism
+- Model types (entities) are defined as interfaces that can inherit from another entity, allowing
+  you to create serializable polymorphic entity hierarchies.
+
+### Incremental serialization
+- When serializing an object graph, only the entities in the graph that have changed need 
+  to be re-serialized. This can significantly improve performance when working with large 
+  or deep object graphs. All generated DTOs support this at the member level using the IPackable 
+  interface. Only strings, binary (Octets) and entities are packable.
+
+### Common interfaces
+- Models are defined as C# interfaces and each generator implements these directly. As each 
+  implementation has constructors accepting these interfaces, different implementations can 
+  be used interchangeably, allowing easy conversion between different serialization formats.
+
+### Generic member types
+- You can define generic models i.e. models with generic member types. This can be useful 
+  for implementing generic patterns in your models, such as specialized collections, that 
+  can be handled generically. There are limitations however.
+
+### Built-in types
+- Most .NET primitive types are supported out of the box, including integers, floats, strings, 
+  Guid, etc. Raw byte arrays are supported using the built-in Octets type. Other common types 
+  such as DateTime, DateTimeOffset, TimeSpan are supported by built-in converters. All value 
+  types can be nullable. All reference types always optional (not required).
+
+### Built-in converters
+- Common types such as: DateTime, TimeSpan, BitArray and many others
+- System.Numerics: Complex, Vector2, vector3, etc.
+- NodaTime
+- UOM
+
+### Custom member types
+- User-defined value types can be supported via user-defined converters 
   to built-in types. For example, a custom type representing a 3D point could be converted 
   to and from a built-in type such as a tuple of three floats.
-- Collections types: Collection properties are natively supported. Initially only array-like
-  collections are supported, but support for other collection types is planned.
 
-## Serialization Protocols
-The following serialization protocols are supported via separate source generators and runtime 
-libraries. You can choose which ones to use by referencing the appropriate source generator 
-and runtime library in your project.
+### Collections
+- TBD
+
+### Serialization protocols
+- The following serialization protocols are supported via separate source generators and 
+  runtime libraries. You can choose which ones to use by referencing the appropriate source 
+  generator and runtime library in your project.
   - JSON (System.Text.Json)
-  - JSON (Newtonsoft.Json)
-  - MessagePack 3.x
-  - MemBlox2 (a performant binary format based on fixed memory blocks)
+  - MessagePack 4.x
+  - MemBlox2
 
 ## Example
 
@@ -115,15 +140,27 @@ it up to you to decide how much. Any amount is appreciated.
 
 You can [contribute via GitHub Sponsors](https://github.com/sponsors/Psiman62).
 
-## Coming in V3.0
-- Breaking changes.
-- Incremental serialization (IPackable support) for all DTOs
-- reference type converters
-- Generators for records and plain classes
-- MessagePack 3.x generator
+## Upgrading from V2
+### What's new in V3
+- Incremental serialization: When serializing an object graph, only the parts of the graph 
+  that have changed since the last serialization need to be re-serialized. This can significantly 
+  improve performance when working with large object graphs where only a small portion of 
+  the data changes between serializations. All DTOs implement incremental serialization via 
+  the IPackable interface.
+- support for generic types: you can now define generic models i.e. models with generic 
+  member types. This can be useful for implementing generic patterns in your models, such as specialized
+  collections, that can be handled generically. There are limitations however.
+- MemBlox2: a new serialization format that is incredibly fast.
+- MessagePack 4.x
+### What's not in V3
+- support for Json.NET (NewtonSoft)
+- MemBlocks (V1).
 
 ## Coming later
 - more collection types
+- reference type converters
+- generators for records and plain classes
+- MessagePack 3.x generator
 - Orleans generators
 - Protobuf.Net generators
 - model.json generation

@@ -12,7 +12,7 @@ namespace DTOMaker.Runtime.MsgPack2
     /// Provides a base class for MsgPack2 generated entities, supporting identity, equality comparison, 
     /// and a frozen state to prevent further modification.
     /// </summary>
-    public abstract class EntityBase : IPackable, IEquatable<EntityBase>
+    public abstract class EntityBase : IPackableOld, IEquatable<EntityBase>
     {
         /// <summary>
         /// Represents the default entity identifier value.
@@ -95,7 +95,7 @@ namespace DTOMaker.Runtime.MsgPack2
         /// </summary>
         public override int GetHashCode() => HashCode.Combine<Type>(typeof(EntityBase));
 
-        #region IPackable implementation
+        #region IPackableOld implementation
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void ThrowIsNotPackedException(string? methodName) => throw new InvalidOperationException($"Cannot call {methodName} when not packed.");
 

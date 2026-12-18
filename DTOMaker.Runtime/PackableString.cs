@@ -17,8 +17,8 @@ public sealed class PackableString : PackableBase<string>
         return (false, embedded, compressed);
     }
 
-    protected override IPackable2<string> OnNewPacked(ReadOnlyMemory<byte> memory) => new PackableString(true, true, _value, memory);
-    protected override IPackable2<string> OnNewUnpacked(bool valueIsNull, ReadOnlyMemory<byte> data)
+    protected override IPackable<string> OnNewPacked(ReadOnlyMemory<byte> memory) => new PackableString(true, true, _value, memory);
+    protected override IPackable<string> OnNewUnpacked(bool valueIsNull, ReadOnlyMemory<byte> data)
     {
         if (valueIsNull) return new PackableString(true, true, null, _memory);
 #if NET5_0_OR_GREATER

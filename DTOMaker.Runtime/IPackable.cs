@@ -13,7 +13,7 @@ namespace DTOMaker.Runtime;
 /// through a data store, called packing and unpacking, allowing for efficient handling of 
 /// large entities with potentially deep object graphs.
 /// </summary>
-public interface IPackable : IEntityBase
+public interface IPackableOld : IEntityBase
 {
     /// <summary>
     /// Returns true if the entity is packed and ready for serialization, otherwise false. 
@@ -48,7 +48,7 @@ public interface IPackable : IEntityBase
 
 }
 
-public interface IPackable2<TPublic> where TPublic : class
+public interface IPackable<TPublic> where TPublic : class
 {
     bool IsPacked { get; }
     bool HasValue { get; }
@@ -62,7 +62,7 @@ public interface IPackable2<TPublic> where TPublic : class
     /// <param name="blobStore">The blob store that receives the packed value or content identifier.</param>
     /// <param name="cancellation">A cancellation token that can cancel the packing operation.</param>
     /// <returns>A task that represents the packing operation.</returns>
-    ValueTask<IPackable2<TPublic>> Pack(IBlobStore blobStore, CancellationToken cancellation);
+    ValueTask<IPackable<TPublic>> Pack(IBlobStore blobStore, CancellationToken cancellation);
 
-    ValueTask<IPackable2<TPublic>> Unpack(IBlobStore blobStore, CancellationToken cancellation);
+    ValueTask<IPackable<TPublic>> Unpack(IBlobStore blobStore, CancellationToken cancellation);
 }

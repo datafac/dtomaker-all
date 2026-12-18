@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace DTOMaker.Runtime;
 
-public abstract class PackableBase<T> : IPackable2<T> where T : class
+public abstract class PackableBase<T> : IPackable<T> where T : class
 {
     public const int PackedSize = 64; // bytes
     [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowInvalidMemorySizeException(string paramName) => throw new ArgumentException($"Must be empty or exactly {PackedSize} bytes long.", paramName);
@@ -18,10 +18,10 @@ public abstract class PackableBase<T> : IPackable2<T> where T : class
     protected abstract T? OnGetValue();
 
     protected abstract (bool isNull, bool embedded, ReadOnlyMemory<byte> compressed) OnCompressValue(Span<byte> target);
-    protected abstract IPackable2<T> OnNewPacked(ReadOnlyMemory<byte> memory);
-    protected abstract IPackable2<T> OnNewUnpacked(bool valueIsNull, ReadOnlyMemory<byte> data);
+    protected abstract IPackable<T> OnNewPacked(ReadOnlyMemory<byte> memory);
+    protected abstract IPackable<T> OnNewUnpacked(bool valueIsNull, ReadOnlyMemory<byte> data);
 
-    public async ValueTask<IPackable2<T>> Pack(IBlobStore blobStore, CancellationToken cancellation)
+    public async ValueTask<IPackable<T>> Pack(IBlobStore blobStore, CancellationToken cancellation)
     {
         if (_isPacked) return this;
         if (!_hasValue) ThrowValueNotSetException();
@@ -39,7 +39,7 @@ public abstract class PackableBase<T> : IPackable2<T> where T : class
         return OnNewPacked(target);
     }
 
-    public async ValueTask<IPackable2<T>> Unpack(IBlobStore blobStore, CancellationToken cancellation)
+    public async ValueTask<IPackable<T>> Unpack(IBlobStore blobStore, CancellationToken cancellation)
     {
         if (_hasValue) return this;
         if (!_isPacked) ThrowValueNotPackedException();
