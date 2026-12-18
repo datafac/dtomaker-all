@@ -102,7 +102,8 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
     protected abstract IEntityBase OnShallowCopy();
     public IEntityBase ShallowCopy() => OnShallowCopy();
 
-    private Memory<byte> _memory = new byte[BlockLength];
+    //private Memory<byte> _memory = new byte[BlockLength];
+    private readonly int _entityId;
     public static readonly int BlockOffset = 0;
     public static readonly int BlockLength = 4;
     public static readonly int TotalLength = BlockOffset + BlockLength;
@@ -116,16 +117,17 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         }
     }
 
-    protected static Header GetHeader(ReadOnlySpan<byte> buffer)
+    protected static Header GetHeader(ReadOnlySpan<byte> source)
     {
-        int entityId = BinaryPrimitives.ReadInt32LittleEndian(buffer);
+        var header = source.Slice(BlockOffset, BlockLength);
+        int entityId = Codec_Int32_LE.ReadFromSpan(header);
         return new Header(entityId);
     }
 
-    public int GetEntityId() => Codec_Int32_LE.ReadFromSpan(_memory.Span);
-    protected EntityBase(int entityId) => Codec_Int32_LE.WriteToSpan(_memory.Span, entityId);
-    protected EntityBase(int entityId, ReadOnlySpan<byte> _) => Codec_Int32_LE.WriteToSpan(_memory.Span, entityId);
-    protected EntityBase(EntityBase source) => Codec_Int32_LE.WriteToSpan(_memory.Span, source.GetEntityId());
+    public int GetEntityId() => _entityId;
+    protected EntityBase(int entityId) => _entityId = entityId;
+    protected EntityBase(int entityId, ReadOnlySpan<byte> _) => _entityId = entityId;
+    protected EntityBase(EntityBase source) => _entityId = source.GetEntityId();
 
     /// <summary>
     /// When implemented in a derived class, serializes the entity's data into a byte array.
@@ -133,7 +135,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
     /// <returns></returns>
     protected virtual void OnSerialize(Span<byte> target)
     {
-        _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
+        Codec_Int32_LE.WriteToSpan(target.Slice(BlockOffset, BlockLength), _entityId);
     }
     protected abstract ReadOnlyMemory<byte> OnOuterSerialize();
     public ReadOnlyMemory<byte> Serialize() => OnOuterSerialize();
