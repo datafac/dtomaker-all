@@ -69,7 +69,6 @@ namespace DTOMaker.Runtime.NetStrux
 
         [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot set {methodName} when frozen.");
         [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsNotFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot call {methodName} when not frozen.");
-        [MethodImpl(MethodImplOptions.NoInlining)] protected static void ThrowIsNotPackedException([CallerMemberName] string? methodName = null) => throw new InvalidOperationException($"Cannot call {methodName} when value is not packed.");
         [MethodImpl(MethodImplOptions.NoInlining)] protected static void ThrowInvalidDataException(Type type, string message) => throw new InvalidDataException($"{type}: {message}");
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

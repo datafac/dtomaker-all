@@ -118,17 +118,8 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     public String? Field3
     {
-        get
-        {
-            ReadOnlySpan<byte> fieldSpan = _memory.Slice(Field003_Def.ValueOffset, Field003_Def.ValueLength).Span;
-            return Codec_String_NE.ReadFromSpan(fieldSpan);
-        }
-        set
-        {
-            ThrowIfFrozen();
-            Span<byte> fieldSpan = _memory.Slice(Field003_Def.ValueOffset, Field003_Def.ValueLength).Span;
-            Codec_String_NE.WriteToSpan(fieldSpan, value);
-        }
+        get => Field003_Def.ReadFrom(_memory);
+        set => Field003_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------

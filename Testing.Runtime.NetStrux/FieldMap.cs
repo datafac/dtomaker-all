@@ -127,8 +127,6 @@ public class FieldMap
 
     private static (string?, bool, int) GetFieldLength<T>(int? fixedSize = null)
     {
-        // todo: Half, U/Int128, Decimal
-
         // todo? enums
 
         Type outerType = typeof(T);
@@ -172,6 +170,9 @@ public class FieldMap
             if (innerType == typeof(short)) return (null, isNullable, 2);
             if (innerType == typeof(ushort)) return (null, isNullable, 2);
             if (innerType == typeof(char)) return (null, isNullable, 2);
+#if NET5_0_OR_GREATER
+            if (innerType == typeof(Half)) return (null, isNullable, 2);
+#endif
 
             if (innerType == typeof(int)) return (null, isNullable, 4);
             if (innerType == typeof(uint)) return (null, isNullable, 4);
@@ -182,6 +183,11 @@ public class FieldMap
             if (innerType == typeof(double)) return (null, isNullable, 8);
 
             if (innerType == typeof(Guid)) return (null, isNullable, 16);
+            if (innerType == typeof(Decimal)) return (null, isNullable, 16);
+#if NET7_0_OR_GREATER
+            if (innerType == typeof(Int128)) return (null, isNullable, 16);
+            if (innerType == typeof(UInt128)) return (null, isNullable, 16);
+#endif
         }
         else
         {

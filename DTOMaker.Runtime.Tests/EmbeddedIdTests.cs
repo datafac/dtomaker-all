@@ -1,11 +1,10 @@
-using DTOMaker.Runtime;
-using Shouldly;
+﻿using Shouldly;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
 
-namespace DataFac.MemBlox2.Tests;
+namespace DTOMaker.Runtime.Tests;
 
 public class EmbeddedIdTests
 {
@@ -50,4 +49,3 @@ public class EmbeddedIdTests
     }
 
 }
-

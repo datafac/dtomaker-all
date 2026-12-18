@@ -12,7 +12,6 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
 {
     [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot set {methodName} when frozen.");
     [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsNotFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot call {methodName} when not frozen.");
-    [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsNotPackedException(string? methodName) => throw new InvalidOperationException($"Cannot call {methodName} when not packed.");
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected void ThrowIfFrozen([CallerMemberName] string? methodName = null)
