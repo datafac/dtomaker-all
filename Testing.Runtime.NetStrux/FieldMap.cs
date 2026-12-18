@@ -636,12 +636,10 @@ public sealed class FieldDefn<T> : FieldDefnBase
     public FieldDefn<T> WithValueOffset(int offset) => new FieldDefn<T>(Name, offset, ValueLength, IsNullable, FlagsOffset, _codec);
     public T ReadFrom(ReadOnlyMemory<byte> block)
     {
-        if (_codec is null) throw new InvalidOperationException($"No codec found for type '{typeof(T).FullName}'"); // todo remove _codec
         return _codec.ReadFrom(block, ValueOffset, ValueLength, FlagsOffset);
     }
     public void WriteTo(Memory<byte> block, T value)
     {
-        if (_codec is null) throw new InvalidOperationException($"No codec found for type '{typeof(T).FullName}'"); // todo remove _codec
         _codec.WriteTo(block, ValueOffset, ValueLength, FlagsOffset, value);
     }
 }

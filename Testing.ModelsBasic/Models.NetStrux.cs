@@ -212,17 +212,8 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field1
     {
-        get
-        {
-            ReadOnlySpan<byte> fieldSpan = _memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength).Span;
-            return Codec_String_NE.ReadFromSpan(fieldSpan) ?? string.Empty;
-        }
-        set
-        {
-            ThrowIfFrozen();
-            Span<byte> fieldSpan = _memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength).Span;
-            Codec_String_NE.WriteToSpan(fieldSpan, value);
-        }
+        get => Field001_Def.ReadFrom(_memory);
+        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- Field002 ----------------------------------------
@@ -232,17 +223,8 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field2
     {
-        get
-        {
-            ReadOnlySpan<byte> fieldSpan = _memory.Slice(Field002_Def.ValueOffset, Field002_Def.ValueLength).Span;
-            return Codec_String_NE.ReadFromSpan(fieldSpan) ?? string.Empty;
-        }
-        set
-        {
-            ThrowIfFrozen();
-            Span<byte> fieldSpan = _memory.Slice(Field002_Def.ValueOffset, Field002_Def.ValueLength).Span;
-            Codec_String_NE.WriteToSpan(fieldSpan, value);
-        }
+        get => Field002_Def.ReadFrom(_memory);
+        set => Field002_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- Field003 ----------------------------------------

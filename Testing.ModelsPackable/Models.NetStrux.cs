@@ -23,17 +23,8 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
 
     public IPackable2<String> StringContent
     {
-        get
-        {
-            return new Packable2String(_memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength));
-        }
-
-        set
-        {
-            ThrowIfFrozen();
-            if (!value.IsPacked) ThrowIsNotPackedException();
-            value.Memory.CopyTo(_memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength));
-        }
+        get => Field001_Def.ReadFrom(_memory);
+        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------
@@ -117,17 +108,8 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
 
     public IPackable2<Octets> BinaryContent
     {
-        get
-        {
-            return new Packable2Octets(_memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength));
-        }
-
-        set
-        {
-            ThrowIfFrozen();
-            if (!value.IsPacked) ThrowIsNotPackedException();
-            value.Memory.CopyTo(_memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength));
-        }
+        get => Field001_Def.ReadFrom(_memory);
+        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------
@@ -233,17 +215,8 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     public String? Field3
     {
-        get
-        {
-            ReadOnlySpan<byte> fieldSpan = _memory.Slice(Field003_Def.ValueOffset, Field003_Def.ValueLength).Span;
-            return Codec_String_NE.ReadFromSpan(fieldSpan);
-        }
-        set
-        {
-            ThrowIfFrozen();
-            Span<byte> fieldSpan = _memory.Slice(Field003_Def.ValueOffset, Field003_Def.ValueLength).Span;
-            Codec_String_NE.WriteToSpan(fieldSpan, value);
-        }
+        get => Field003_Def.ReadFrom(_memory);
+        set => Field003_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------
@@ -327,16 +300,8 @@ public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable
 
     public IPackable2<ISimple> Entity
     {
-        get
-        {
-            return new Packable2Entity<ISimple, Simple>(_memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength));
-        }
-        set
-        {
-            ThrowIfFrozen();
-            if (!value.IsPacked) ThrowIsNotPackedException();
-            value.Memory.CopyTo(_memory.Slice(Field001_Def.ValueOffset, Field001_Def.ValueLength));
-        }
+        get => Field001_Def.ReadFrom(_memory);
+        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------
