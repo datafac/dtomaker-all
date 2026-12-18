@@ -5,7 +5,7 @@ namespace DTOMaker.Runtime;
 
 public sealed class PackableEntity<TPublic, TConcrete> : PackableBase<TPublic>
     where TPublic : class, IEntityBase
-    where TConcrete : TPublic, IBinarySerializable<TConcrete> //, todo DTOMaker.Runtime.NetStrux.EntityBase
+    where TConcrete : TPublic, IBinarySerializable<TConcrete>
 {
     private readonly TConcrete? _concrete;
     protected override TPublic? OnGetValue() => _concrete;

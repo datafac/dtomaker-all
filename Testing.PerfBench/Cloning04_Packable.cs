@@ -91,15 +91,15 @@ public class Cloning04_Packable
     }
 
     [Benchmark]
-    public async ValueTask<long> NetStruxString()
+    public async ValueTask<long> MemBlox2String()
     {
         var packableString = await new PackableString(stringValue).Pack(_dataStore, CancellationToken.None);
-        var orig = new ModelsPackable.NetStrux.PackedString
+        var orig = new ModelsPackable.MemBlox2.PackedString
         {
             StringContent = packableString,
         };
         orig.Freeze();
-        var copy = orig.ShallowCopy() as ModelsPackable.NetStrux.PackedString;
+        var copy = orig.ShallowCopy() as ModelsPackable.MemBlox2.PackedString;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -109,15 +109,15 @@ public class Cloning04_Packable
     }
 
     [Benchmark]
-    public async ValueTask<long> NetStruxBinary()
+    public async ValueTask<long> MemBlox2Binary()
     {
         var packableBinary = await new PackableOctets(binaryValue).Pack(_dataStore, CancellationToken.None);
-        var orig = new ModelsPackable.NetStrux.PackedOctets
+        var orig = new ModelsPackable.MemBlox2.PackedOctets
         {
             BinaryContent = packableBinary,
         };
         orig.Freeze();
-        var copy = orig.ShallowCopy() as ModelsPackable.NetStrux.PackedOctets;
+        var copy = orig.ShallowCopy() as ModelsPackable.MemBlox2.PackedOctets;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -127,17 +127,17 @@ public class Cloning04_Packable
     }
 
     [Benchmark]
-    public async ValueTask<long> NetStruxEntity()
+    public async ValueTask<long> MemBlox2Entity()
     {
-        var entity = new ModelsPackable.NetStrux.Simple() { Field1 = 123456L, Field2 = null, Field3 = stringValue };
+        var entity = new ModelsPackable.MemBlox2.Simple() { Field1 = 123456L, Field2 = null, Field3 = stringValue };
         entity.Freeze();
-        var content = await new PackableEntity<ISimple, ModelsPackable.NetStrux.Simple>(entity).Pack(_dataStore, CancellationToken.None);
-        var orig = new ModelsPackable.NetStrux.PackedEntity
+        var content = await new PackableEntity<ISimple, ModelsPackable.MemBlox2.Simple>(entity).Pack(_dataStore, CancellationToken.None);
+        var orig = new ModelsPackable.MemBlox2.PackedEntity
         {
             Entity = content,
         };
         orig.Freeze();
-        var copy = orig.ShallowCopy() as ModelsPackable.NetStrux.PackedEntity;
+        var copy = orig.ShallowCopy() as ModelsPackable.MemBlox2.PackedEntity;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");

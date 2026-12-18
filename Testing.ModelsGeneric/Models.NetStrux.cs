@@ -1,11 +1,10 @@
 ﻿using DTOMaker.Models;
 using DTOMaker.Runtime;
-using DTOMaker.Runtime.NetStrux;
+using DTOMaker.MemBlox2.Runtime;
 using System;
 using System.IO;
-using static System.Net.Mime.MediaTypeNames;
 
-namespace Testing.ModelsGeneric.NetStrux;
+namespace Testing.ModelsGeneric.MemBlox2;
 
 public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<CoupleBase>, IBinarySerializable<CoupleBase>
 {

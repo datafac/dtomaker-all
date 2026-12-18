@@ -1,10 +1,10 @@
 ﻿using DTOMaker.Models;
 using DTOMaker.Runtime;
-using DTOMaker.Runtime.NetStrux;
+using DTOMaker.MemBlox2.Runtime;
 using System;
 using System.IO;
 
-namespace Testing.ModelsPolymorphic.NetStrux;
+namespace Testing.ModelsPolymorphic.MemBlox2;
 
 public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<NumberBase>, IBinarySerializable<NumberBase>
 {

@@ -1,10 +1,11 @@
 ﻿using DataFac.Memory;
 using DTOMaker.Models;
+using DTOMaker.Runtime;
 using System;
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 
-namespace DTOMaker.Runtime.NetStrux;
+namespace DTOMaker.MemBlox2.Runtime;
 
 public enum LayoutAlgo
 {

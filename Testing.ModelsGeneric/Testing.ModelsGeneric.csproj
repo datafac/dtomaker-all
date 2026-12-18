@@ -8,9 +8,9 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\DTOMaker.MemBlox2.Runtime\DTOMaker.MemBlox2.Runtime.csproj" />
 		<ProjectReference Include="..\DTOMaker.Models\DTOMaker.Models.csproj" />
 		<ProjectReference Include="..\Testing.Runtime.MemoryPack\Testing.Runtime.MemoryPack.csproj" />
-		<ProjectReference Include="..\Testing.Runtime.NetStrux\Testing.Runtime.NetStrux.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

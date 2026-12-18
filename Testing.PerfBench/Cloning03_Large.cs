@@ -67,15 +67,15 @@ public class Cloning03_Large
     }
 
     [Benchmark]
-    public async ValueTask<long> NetStrux()
+    public async ValueTask<long> MemBlox2()
     {
-        var orig = new Testing.ModelsBasic.NetStrux.Large();
+        var orig = new Testing.ModelsBasic.MemBlox2.Large();
         orig.Field1 = testValue1;
         orig.Field2 = testValue2;
         orig.Field3 = testValue3;
         orig.Field4 = testValue4;
         orig.Freeze();
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.NetStrux.Large;
+        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemBlox2.Large;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");

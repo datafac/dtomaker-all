@@ -107,20 +107,20 @@ public class Roundtrip07_PackableEmbedded
     }
 
     [Benchmark]
-    public async ValueTask<long> NetStruxString()
+    public async ValueTask<long> MemBlox2String()
     {
         var stringContent = await new PackableString(embeddedString).Pack(_dataStore, CancellationToken.None);
-        var orig = new ModelsPackable.NetStrux.PackedString
+        var orig = new ModelsPackable.MemBlox2.PackedString
         {
             StringContent = stringContent,
         };
         orig.Freeze();
         var buffer = orig.Serialize();
-        var copy = ModelsPackable.NetStrux.PackedString.DeserializeFrom(buffer.Span);
+        var copy = ModelsPackable.MemBlox2.PackedString.DeserializeFrom(buffer.Span);
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (copy is not ModelsPackable.NetStrux.PackedString) throw new Exception("Roundtrip entity is not correct type!");
+            if (copy is not ModelsPackable.MemBlox2.PackedString) throw new Exception("Roundtrip entity is not correct type!");
             // equality check does not require unpacking
             if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
             var stringContent2 = await copy.StringContent.Unpack(_dataStore, CancellationToken.None);
@@ -131,20 +131,20 @@ public class Roundtrip07_PackableEmbedded
     }
 
     [Benchmark]
-    public async ValueTask<long> NetStruxBinary()
+    public async ValueTask<long> MemBlox2Binary()
     {
         var binaryContent = await (new PackableOctets(embeddedBinary)).Pack(_dataStore, CancellationToken.None);
-        var orig = new ModelsPackable.NetStrux.PackedOctets
+        var orig = new ModelsPackable.MemBlox2.PackedOctets
         {
             BinaryContent = binaryContent,
         };
         orig.Freeze();
         var buffer = orig.Serialize();
-        var copy = ModelsPackable.NetStrux.PackedOctets.DeserializeFrom(buffer.Span);
+        var copy = ModelsPackable.MemBlox2.PackedOctets.DeserializeFrom(buffer.Span);
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (copy is not ModelsPackable.NetStrux.PackedOctets) throw new Exception("Roundtrip entity is not correct type!");
+            if (copy is not ModelsPackable.MemBlox2.PackedOctets) throw new Exception("Roundtrip entity is not correct type!");
             // equality check does not require unpacking
             if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
             var binaryContent2 = await copy.BinaryContent.Unpack(_dataStore, CancellationToken.None);

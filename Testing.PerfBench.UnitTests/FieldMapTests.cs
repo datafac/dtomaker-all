@@ -1,5 +1,5 @@
 using DataFac.Memory;
-using DTOMaker.Runtime.NetStrux;
+using DTOMaker.MemBlox2.Runtime;
 using Shouldly;
 using System;
 using System.Collections.Immutable;

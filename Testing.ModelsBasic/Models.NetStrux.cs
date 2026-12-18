@@ -1,11 +1,11 @@
 ﻿using DataFac.Memory;
 using DTOMaker.Models;
 using DTOMaker.Runtime;
-using DTOMaker.Runtime.NetStrux;
+using DTOMaker.MemBlox2.Runtime;
 using System;
 using System.Text;
 
-namespace Testing.ModelsBasic.NetStrux;
+namespace Testing.ModelsBasic.MemBlox2;
 
 public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IBinarySerializable<Nothing>
 {

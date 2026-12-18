@@ -47,13 +47,13 @@ public class Roundtrip03_PolyLeaf
     }
 
     [Benchmark]
-    public async ValueTask<long> NetStrux()
+    public async ValueTask<long> MemBlox2()
     {
-        var orig = new Testing.ModelsPolymorphic.NetStrux.FloatNumber();
+        var orig = new Testing.ModelsPolymorphic.MemBlox2.FloatNumber();
         orig.Value = Math.PI;
         orig.Freeze();
         var buffer = orig.Serialize();
-        var copy = Testing.ModelsPolymorphic.NetStrux.FloatNumber.DeserializeFrom(buffer.Span);
+        var copy = Testing.ModelsPolymorphic.MemBlox2.FloatNumber.DeserializeFrom(buffer.Span);
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");

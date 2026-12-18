@@ -24,9 +24,9 @@ namespace Testing.PerfBench.UnitTests
         }
 
         [Fact]
-        public void NetStrux()
+        public void MemBlox2()
         {
-            var orig = new Testing.ModelsBasic.NetStrux.Simple();
+            var orig = new Testing.ModelsBasic.MemBlox2.Simple();
             orig.Field1.ShouldBe(0L);
             orig.Field2.ShouldBeNull();
             orig.Field3.ShouldBeNull();

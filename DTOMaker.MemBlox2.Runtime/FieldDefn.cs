@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace DTOMaker.Runtime.NetStrux;
+namespace DTOMaker.MemBlox2.Runtime;
 
 public abstract class FieldDefnBase
 {

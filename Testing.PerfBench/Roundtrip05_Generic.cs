@@ -46,20 +46,20 @@ public class Roundtrip05_Generic
     }
 
     [Benchmark]
-    public async ValueTask<long> NetStrux()
+    public async ValueTask<long> MemBlox2()
     {
-        var orig = new ModelsGeneric.NetStrux.MyCoupleA
+        var orig = new ModelsGeneric.MemBlox2.MyCoupleA
         {
             Item1 = 123,
             Item2 = "abcdefghijklmnopqrstuvwxyz",
         };
         orig.Freeze();
         var buffer = orig.Serialize();
-        var copy = ModelsGeneric.NetStrux.MyCoupleA.DeserializeFrom(buffer.Span);
+        var copy = ModelsGeneric.MemBlox2.MyCoupleA.DeserializeFrom(buffer.Span);
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (copy is not ModelsGeneric.NetStrux.MyCoupleA) throw new Exception("Roundtrip entity is not correct type!");
+            if (copy is not ModelsGeneric.MemBlox2.MyCoupleA) throw new Exception("Roundtrip entity is not correct type!");
             if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
         }
         return buffer.Length;

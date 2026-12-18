@@ -50,19 +50,19 @@ public class Roundtrip04_PolyBase
     }
 
     [Benchmark]
-    public async ValueTask<long> NetStrux()
+    public async ValueTask<long> MemBlox2()
     {
-        var orig = new ModelsPolymorphic.NetStrux.FloatNumber
+        var orig = new ModelsPolymorphic.MemBlox2.FloatNumber
         {
             Value = Math.PI
         };
         orig.Freeze();
         var buffer = orig.Serialize();
-        var copy = Testing.ModelsPolymorphic.NetStrux.NumberBase.DeserializeFrom(buffer.Span);
+        var copy = Testing.ModelsPolymorphic.MemBlox2.NumberBase.DeserializeFrom(buffer.Span);
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (copy is not ModelsPolymorphic.NetStrux.FloatNumber) throw new Exception("Roundtrip entity is not correct type!");
+            if (copy is not ModelsPolymorphic.MemBlox2.FloatNumber) throw new Exception("Roundtrip entity is not correct type!");
             if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
         }
         return buffer.Length;

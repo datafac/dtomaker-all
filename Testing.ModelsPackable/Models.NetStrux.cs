@@ -1,12 +1,10 @@
 ﻿using DataFac.Memory;
 using DTOMaker.Models;
 using DTOMaker.Runtime;
-using DTOMaker.Runtime.NetStrux;
+using DTOMaker.MemBlox2.Runtime;
 using System;
-using static System.Net.Mime.MediaTypeNames;
 
-
-namespace Testing.ModelsPackable.NetStrux;
+namespace Testing.ModelsPackable.MemBlox2;
 
 public sealed partial class PackedString : EntityBase, IPackedString, IEquatable<PackedString>, IBinarySerializable<PackedString>
 {

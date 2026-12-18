@@ -1,8 +1,9 @@
 ﻿using DataFac.Memory;
 using DTOMaker.Models;
+using DTOMaker.Runtime;
 using System;
 
-namespace DTOMaker.Runtime.NetStrux;
+namespace DTOMaker.MemBlox2.Runtime;
 
 public abstract class SpanReaderWriterBase
 {

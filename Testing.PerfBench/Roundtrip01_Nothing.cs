@@ -56,11 +56,11 @@ public class Roundtrip01_Nothing
     }
 
     [Benchmark]
-    public async ValueTask<long> NetStrux()
+    public async ValueTask<long> MemBlox2()
     {
-        var orig = new ModelsBasic.NetStrux.Nothing();
+        var orig = new ModelsBasic.MemBlox2.Nothing();
         var buffer = orig.Serialize();
-        var copy = ModelsBasic.NetStrux.Nothing.DeserializeFrom(buffer.Span);
+        var copy = ModelsBasic.MemBlox2.Nothing.DeserializeFrom(buffer.Span);
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
