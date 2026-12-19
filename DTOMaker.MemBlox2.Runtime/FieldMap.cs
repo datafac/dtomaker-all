@@ -9,13 +9,23 @@ namespace DTOMaker.MemBlox2.Runtime;
 
 public enum LayoutAlgo
 {
-    Binary, // block size is power of 2, expand *2, alignment by size, first available from front
-    Block64, // block size is N * 64, expand +64, alignment by size, first exact fit from front
+    /// <summary>
+    /// Block size is always a power of 2.
+    /// Fields are aligned by size, assigned from front.
+    /// </summary>
+    Binary,
+
+    /// <summary>
+    /// Below 1K, block size is a muliple of 64 bytes, otherwise a multiple of 1024 bytes.
+    /// Fields are aligned by size, assigned from front.
+    /// </summary>
+    Block64qqq,
 }
+
 public class FieldMap
 {
     private static readonly FieldMap _emptyBinary = new FieldMap(LayoutAlgo.Binary, 1, [new Bits64(0)], [], []);
-    private static readonly FieldMap _emptyBlock64 = new FieldMap(LayoutAlgo.Block64, 64, [new Bits64(0)], [], []);
+    private static readonly FieldMap _emptyBlock64 = new FieldMap(LayoutAlgo.Block64qqq, 0, [new Bits64(0)], [], []);
     public static FieldMap BinaryLayout => _emptyBinary;
     public static FieldMap Block64Layout => _emptyBlock64;
 
@@ -74,12 +84,7 @@ public class FieldMap
         int newBlockSize = layout switch
         {
             LayoutAlgo.Binary => blockSize * 2,
-            LayoutAlgo.Block64 => blockSize switch
-            {
-                < 1024 => blockSize + 64,
-                < 4096 => blockSize + 256,
-                _ => blockSize + 1024,
-            },
+            LayoutAlgo.Block64qqq => blockSize < 1024 ? blockSize + 64 : blockSize + 1024,
             _ => throw new ArgumentOutOfRangeException(nameof(layout), layout, null)
         };
 
@@ -232,7 +237,10 @@ public class FieldMap
 
     public string? GetFirstError(string? registrationError)
     {
+        // model errors
         if (registrationError is not null) return registrationError;
+
+        // field map errors
         return Errors.Length > 0 ? Errors[0] : null;
     }
 
@@ -265,6 +273,12 @@ public class FieldMap
         {
             // grow map
             (newMapBits, newBlockSize) = Grow(newMapBits, newBlockSize, Layout);
+
+            if(newBlockSize > 8192)
+            {
+                foundOffset = 0;
+                return this.AddError($"Required block size ({newBlockSize} bytes) is greater than 8192 bytes.");
+            }
         }
 
         // reserve
