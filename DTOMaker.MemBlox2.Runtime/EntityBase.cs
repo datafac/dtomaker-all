@@ -2,7 +2,6 @@
 using DTOMaker.Models;
 using DTOMaker.Runtime;
 using System;
-using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -36,6 +35,34 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         where TIntf : class, IEntityBase
         where TImpl : TIntf, IBinarySerializable<TImpl>
     {
+        // check [Entity] attribute
+        bool hasEntityAttribute = false;
+        foreach (var customAttr in typeof(TIntf).GetCustomAttributesData())
+        {
+            if (customAttr.AttributeType.FullName == "DTOMaker.Models.EntityAttribute")
+            {
+                hasEntityAttribute = true;
+                try
+                {
+                    var customAttrArg0 = customAttr.ConstructorArguments[0];
+                    int customAttrEntityId = (int)customAttrArg0.Value;
+                    if (customAttrEntityId != entityId)
+                    {
+                        return $"Cannot register '{typeof(TImpl).FullName}' - internal entity id ({entityId}) does not match entity id ({customAttrEntityId}) on interface '{typeof(TIntf).FullName}'";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    return $"Cannot register '{typeof(TImpl).FullName}' - unexpected exception while processing EntityAttribute: '{ex.Message}'";
+                }
+            }
+        }
+        if (!hasEntityAttribute)
+        {
+            return $"Cannot register '{typeof(TImpl).FullName}' - [EntityAttribute] not found on interface '{typeof(TIntf).FullName}'";
+        }
+
+        // register serialization codec
         {
             SpanReaderWriter<IPackable<TIntf>> codec = SpanReaderWriter_PackableEntity<TIntf, TImpl>.Instance;
             var key = typeof(IPackable<TIntf>);
@@ -45,6 +72,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
             }
         }
 
+        // register interface
         var registration = new IntfImplTypePair(entityId, typeof(TIntf), typeof(TImpl));
         {
             var key = typeof(TIntf);
@@ -55,6 +83,8 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
                 return $"Cannot register '{typeof(TImpl).FullName}' for interface '{typeof(TIntf).FullName}' due to an existing registration: '{existing.ImplType.FullName}'";
             }
         }
+
+        // regsiter entity id
         {
             var key = entityId;
             bool registered = _implTypeByEntityId.TryAdd(key, registration);
