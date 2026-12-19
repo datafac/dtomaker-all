@@ -2,24 +2,24 @@
 
 namespace Testing.ModelsGeneric;
 
-[Entity(7)]
+[Entity(7, "b1ca60c0-3eb1-42d4-96d6-cdcb3461064e")]
 public interface ICoupleBase : IEntityBase
 {
 }
 
-[Entity(8)]
+[Entity(8, "ffa5e12d-ac78-4eab-bfb7-dfdf33f0aae4")]
 public interface ICouple<T1, T2> : ICoupleBase
 {
     [Member(1)] T1 Item1 { get; set; }
     [Member(2)] T2 Item2 { get; set; }
 }
 
-[Entity(9)]
+[Entity(9, "a88982ff-d139-4e7f-b49d-45c43be26789")]
 public interface IMyCoupleA : ICouple<int, string>
 {
 }
 
-[Entity(10)]
+[Entity(10, "25326b48-cfd3-4119-b55d-65127b3c444e")]
 public interface IMyCoupleB : IEntityBase
 {
     [Member(1)] ICouple<int, string> Pair { get; set; }

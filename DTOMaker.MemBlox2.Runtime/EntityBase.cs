@@ -29,37 +29,60 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         return _codecsByIntfType.TryGetValue(typeof(T), out var codec) ? codec : null;
     }
 
-    private readonly static ConcurrentDictionary<int, IntfImplTypePair> _implTypeByEntityId = new ConcurrentDictionary<int, IntfImplTypePair>();
+    private readonly static ConcurrentDictionary<Guid, IntfImplTypePair> _implTypeByExternalEId = new ConcurrentDictionary<Guid, IntfImplTypePair>();
+    private readonly static ConcurrentDictionary<int, IntfImplTypePair> _implTypeByInternalEId = new ConcurrentDictionary<int, IntfImplTypePair>();
     private readonly static ConcurrentDictionary<Type, IntfImplTypePair> _implTypeByIntfType = new ConcurrentDictionary<Type, IntfImplTypePair>();
     protected static string? RegisterEntity<TIntf, TImpl>(int entityId)
         where TIntf : class, IEntityBase
         where TImpl : TIntf, IBinarySerializable<TImpl>
     {
         // check [Entity] attribute
+        int internalEntityId = 0;
+        Guid externalEntityId = Guid.Empty;
         bool hasEntityAttribute = false;
         foreach (var customAttr in typeof(TIntf).GetCustomAttributesData())
         {
             if (customAttr.AttributeType.FullName == "DTOMaker.Models.EntityAttribute")
             {
                 hasEntityAttribute = true;
+                string step = "processing EntityAttribute";
                 try
                 {
-                    var customAttrArg0 = customAttr.ConstructorArguments[0];
-                    int customAttrEntityId = (int)customAttrArg0.Value;
-                    if (customAttrEntityId != entityId)
+                    // check entity id
                     {
-                        return $"Cannot register '{typeof(TImpl).FullName}' - internal entity id ({entityId}) does not match entity id ({customAttrEntityId}) on interface '{typeof(TIntf).FullName}'";
+                        step = "parsing internal entity id";
+                        var customAttrArg0 = customAttr.ConstructorArguments[0];
+                        if (customAttrArg0.Value is int customAttrEntityId)
+                        {
+                            internalEntityId = customAttrEntityId;
+                        }
+                        if (internalEntityId != entityId)
+                        {
+                            return $"Cannot register '{typeof(TImpl).FullName}' - internal entity id ({entityId}) does not match entity id ({internalEntityId}) on interface '{typeof(TIntf).FullName}'";
+                        }
+                    }
+
+                    // check EEId
+                    {
+                        step = "parsing external entity GUID";
+                        var customAttrArg1 = customAttr.ConstructorArguments[1];
+                        string? eeidText = customAttrArg1.Value as string;
+                        externalEntityId = Guid.TryParse(eeidText, out var eeid) ? eeid : Guid.Empty;
                     }
                 }
                 catch (Exception ex)
                 {
-                    return $"Cannot register '{typeof(TImpl).FullName}' - unexpected exception while processing EntityAttribute: '{ex.Message}'";
+                    return $"Cannot register '{typeof(TImpl).FullName}' - unexpected exception while {step}: '{ex.Message}'";
                 }
             }
         }
         if (!hasEntityAttribute)
         {
             return $"Cannot register '{typeof(TImpl).FullName}' - [EntityAttribute] not found on interface '{typeof(TIntf).FullName}'";
+        }
+        if (externalEntityId == Guid.Empty)
+        {
+            return $"Cannot register '{typeof(TImpl).FullName}' - external entity id not found on interface '{typeof(TIntf).FullName}'";
         }
 
         // register serialization codec
@@ -84,14 +107,25 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
             }
         }
 
-        // regsiter entity id
+        // regsiter internal entity id
         {
-            var key = entityId;
-            bool registered = _implTypeByEntityId.TryAdd(key, registration);
+            int key = entityId;
+            bool registered = _implTypeByInternalEId.TryAdd(key, registration);
             if (!registered)
             {
-                var existing = _implTypeByEntityId[key];
-                return $"Cannot register '{typeof(TImpl).FullName}' for entity id ({entityId}) due to an existing registration: '{existing.ImplType.FullName}'";
+                var existing = _implTypeByInternalEId[key];
+                return $"Cannot register '{typeof(TImpl).FullName}' for internal entity id ({key}) due to an existing registration: '{existing.ImplType.FullName}'";
+            }
+        }
+
+        // regsiter external entity id
+        {
+            Guid key = externalEntityId;
+            bool registered = _implTypeByExternalEId.TryAdd(key, registration);
+            if (!registered)
+            {
+                var existing = _implTypeByExternalEId[key];
+                return $"Cannot register '{typeof(TImpl).FullName}' for external entity id ({key:D}) due to an existing registration: '{existing.ImplType.FullName}'";
             }
         }
 

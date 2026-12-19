@@ -79,7 +79,28 @@ namespace DTOMaker.SrcGen.Core
             return nameSpace;
         }
 
-        protected static Diagnostic? TryGetAttributeRequiredArgumentValue<T>(AttributeData attrData, Location location, int index, Action<T> action)
+        protected static Diagnostic? TryGetAttributeArgumentValue<T>(AttributeData attrData, Location location, int index, bool isRequired, Action<T> action, Func<string, T>? converter = null)
+        {
+            object? input = attrData.ConstructorArguments[index].Value;
+            if (input is null && !isRequired) return null;
+            if (input is T value1)
+            {
+                action(value1);
+                return null;
+            }
+            if (converter is not null && input is string valueStr)
+            {
+                T value2 = converter(valueStr);
+                action(value2);
+                return null;
+            }
+
+            //string inputAsStr = input is null ? "(null)" : $"'{input}' <{input.GetType().Name}>";
+
+            return Diagnostic.Create(DiagnosticsEN.DME02, location);
+        }
+
+        protected static Diagnostic? TryGetAttributeRequiredArgumentValueqqq<T>(AttributeData attrData, Location location, int index, Action<T> action)
         {
             object? input = attrData.ConstructorArguments[index].Value;
             if (input is T value)
@@ -88,12 +109,12 @@ namespace DTOMaker.SrcGen.Core
                 return null;
             }
 
-            string inputAsStr = input is null ? "(null)" : $"'{input}' <{input.GetType().Name}>";
+            //string inputAsStr = input is null ? "(null)" : $"'{input}' <{input.GetType().Name}>";
 
             return Diagnostic.Create(DiagnosticsEN.DME02, location);
         }
 
-        protected static Diagnostic? TryGetAttributeOptionalArgumentValue<T>(AttributeData attrData, Location location, int index, Action<T> action)
+        protected static Diagnostic? TryGetAttributeOptionalArgumentValueqqq<T>(AttributeData attrData, Location location, int index, Action<T> action)
         {
             object? input = attrData.ConstructorArguments[index].Value;
             if (input is null) return null;
@@ -170,10 +191,10 @@ namespace DTOMaker.SrcGen.Core
                         // get sequence and optional custom/native type conversion info
                         diagnostic = attributeArguments.Length switch
                         {
-                            1 => TryGetAttributeRequiredArgumentValue<int>(attributeData, location, 0, (value) => { sequence = value; }),
-                            3 => TryGetAttributeRequiredArgumentValue<int>(attributeData, location, 0, (value) => { sequence = value; })
-                                 ?? TryGetAttributeOptionalArgumentValue<short>(attributeData, location, 1, (value) => { nativeType = (NativeType)value; })
-                                 ?? TryGetAttributeOptionalArgumentValue<INamedTypeSymbol>(attributeData, location, 2, (value) => { converterFullName = value.ToDisplayString(); }),
+                            1 => TryGetAttributeArgumentValue<int>(attributeData, location, 0, true, (x) => { sequence = x; }),
+                            3 => TryGetAttributeArgumentValue<int>(attributeData, location, 0, true, (x) => { sequence = x; })
+                                 ?? TryGetAttributeArgumentValue<short>(attributeData, location, 1, false, (x) => { nativeType = (NativeType)x; })
+                                 ?? TryGetAttributeArgumentValue<INamedTypeSymbol>(attributeData, location, 2, false, (x) => { converterFullName = x.ToDisplayString(); }),
                             _ => Diagnostic.Create(DiagnosticsEN.DME01, location),
                         };
                         break;
@@ -182,21 +203,21 @@ namespace DTOMaker.SrcGen.Core
                         diagnostic = attributeArguments.Length switch
                         {
                             0 => null,
-                            1 => TryGetAttributeRequiredArgumentValue<string>(attributeData, location, 0, (value) => { obsoleteMessage = value; }),
-                            2 => TryGetAttributeRequiredArgumentValue<string>(attributeData, location, 0, (value) => { obsoleteMessage = value; })
-                                ?? TryGetAttributeRequiredArgumentValue<bool>(attributeData, location, 1, (value) => { obsoleteIsError = value; }),
+                            1 => TryGetAttributeArgumentValue<string>(attributeData, location, 0, true, (x) => { obsoleteMessage = x; }),
+                            2 => TryGetAttributeArgumentValue<string>(attributeData, location, 0, true, (x) => { obsoleteMessage = x; })
+                                ?? TryGetAttributeArgumentValue<bool>(attributeData, location, 1, true, (x) => { obsoleteIsError = x; }),
                             _ => Diagnostic.Create(DiagnosticsEN.DME01, location),
                         };
                         break;
                     case NameAttribute: // used by JSON
                         diagnostic
                             = CheckAttributeArguments(attributeData, location, 1)
-                            ?? TryGetAttributeRequiredArgumentValue<string>(attributeData, location, 0, (value) => { fieldJsonName = value; });
+                            ?? TryGetAttributeArgumentValue<string>(attributeData, location, 0, true, (x) => { fieldJsonName = x; });
                         break;
                     case EndianAttribute: // used by MemBlocks
                         diagnostic
                             = CheckAttributeArguments(attributeData, location, 1)
-                            ?? TryGetAttributeRequiredArgumentValue<bool>(attributeData, location, 0, (value) => { isBigEndian = value; });
+                            ?? TryGetAttributeArgumentValue<bool>(attributeData, location, 0, true, (x) => { isBigEndian = x; });
                         break;
                     default:
                         // ignore other attributes
@@ -301,7 +322,8 @@ namespace DTOMaker.SrcGen.Core
 
             // Get the namespace the enum is declared in, if any
             //string generatedNamespace = GetNamespace(intfDeclarationSyntax);
-            int entityId = 0;
+            int internalEId = 0;
+            Guid externalEId = Guid.Empty;
             int keyOffset = 0;
             int blockOffset = 0;
             int blockLength = 0;
@@ -316,13 +338,14 @@ namespace DTOMaker.SrcGen.Core
                     case EntityAttribute:
                         // get entity id and layout algo
                         diagnostic =
-                            CheckAttributeArguments(attributeData, location, 1)
-                            ?? TryGetAttributeRequiredArgumentValue<int>(attributeData, location, 0, (value) => { entityId = value; });
+                            CheckAttributeArguments(attributeData, location, 2)
+                            ?? TryGetAttributeArgumentValue<int>(attributeData, location, 0, true, (x) => { internalEId = x; })
+                            ?? TryGetAttributeArgumentValue<Guid>(attributeData, location, 1, false, (x) => { externalEId = x; }, (s) => Guid.TryParse(s, out var eeid) ? eeid : Guid.Empty);
                         break;
                     case KeyOffsetAttribute: // used by MessagePack 
                         diagnostic =
                             CheckAttributeArguments(attributeData, location, 1)
-                            ?? TryGetAttributeRequiredArgumentValue<int>(attributeData, location, 0, (value) => { keyOffset = value; });
+                            ?? TryGetAttributeArgumentValue<int>(attributeData, location, 0, true, (x) => { keyOffset = x; });
                         break;
                     default:
                         // ignore other attributes
@@ -336,14 +359,15 @@ namespace DTOMaker.SrcGen.Core
                 }
             }
 
-            if (entityId <= 0)
+            if (internalEId <= 0)
             {
                 diagnostics.Add(Diagnostic.Create(DiagnosticsEN.DME03, location));
             }
+            // todo? check external EId?
 
             var baseIntf = intfSymbol.Interfaces.FirstOrDefault();
             TypeFullName? baseTFN = baseIntf is not null ? new TypeFullName(baseIntf, srcGenParams.ImplSpaceSuffix) : null;
-            var result = new ParsedEntity(location, new TypeFullName(intfSymbol, srcGenParams.ImplSpaceSuffix), entityId, baseTFN, diagnostics)
+            var result = new ParsedEntity(location, new TypeFullName(intfSymbol, srcGenParams.ImplSpaceSuffix), internalEId, baseTFN, diagnostics)
             {
                 KeyOffset = keyOffset,
                 BlockOffset = blockOffset,
