@@ -11,6 +11,7 @@ public sealed class PackableEntity<TPublic, TConcrete> : PackableBase<TPublic>
     protected override TPublic? OnGetValue() => _concrete;
 
     public PackableEntity(ReadOnlyMemory<byte> memory) : base(false, true, memory) => _concrete = default;
+    public PackableEntity(ReadOnlySpan<byte> memory) : base(false, true, memory) => _concrete = default;
     public PackableEntity(TConcrete? concrete) : base(true, false, ReadOnlyMemory<byte>.Empty) => _concrete = concrete;
     private PackableEntity(bool hasValue, bool isPacked, TConcrete? concrete, ReadOnlyMemory<byte> memory) : base(hasValue, isPacked, memory) => _concrete = concrete;
     protected override (bool isNull, bool embedded, ReadOnlyMemory<byte> compressed) OnCompressValue(Span<byte> target)

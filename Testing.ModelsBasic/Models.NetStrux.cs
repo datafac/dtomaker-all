@@ -14,8 +14,8 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
     private static readonly string? RegistrationError = RegisterEntity<INothing, Nothing>(EntityId);
 
     // ==================== fields begin ========================================
-    private BlockB001 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout.SetBlock<BlockB001>();
+    private BlockB000 _block = default;
+    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout.SetBlock<BlockB000>();
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -34,8 +34,7 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
     public Nothing(ReadOnlySpan<byte> buffer) : base(Nothing.EntityId, buffer)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
-        var blockSpan = BlockHelper.AsWritableSpan(ref _block);
-        buffer.Slice(BlockOffset, BlockLength).CopyTo(blockSpan);
+        _block.TryRead(buffer);
     }
 
     public Nothing(Nothing source) : base(source)
@@ -47,8 +46,9 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
-        var blockSpan = BlockHelper.AsReadOnlySpan(ref _block);
-        blockSpan.Slice(0, BlockLength).CopyTo(target.Slice(BlockOffset, BlockLength));
+        _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
+        //var blockSpan = BlockHelper.AsReadOnlySpan(ref _block);
+        //blockSpan.Slice(0, BlockLength).CopyTo(target.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -68,9 +68,7 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
         if (!base.Equals(other)) return false;
-        var blockSpan = BlockHelper.AsReadOnlySpan(ref _block);
-        var otherSpan = BlockHelper.AsReadOnlySpan(ref other._block);
-        if (!blockSpan.SequenceEqual(otherSpan)) return false;
+        if (!_block.Equals(other._block)) return false;
         return true;
     }
 
@@ -80,8 +78,7 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
         hasher.Add(typeof(Nothing));
-        var blockSpan = BlockHelper.AsReadOnlySpan(ref _block);
-        hasher.AddBytes(blockSpan);
+        hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
         return hasher.ToHashCode();
     }
 }
@@ -92,7 +89,8 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
     private static readonly string? RegistrationError = RegisterEntity<ISimple, Simple>(EntityId);
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
+    private BlockB064 _block = default;
+    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout.SetBlock<BlockB064>();
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
@@ -101,8 +99,8 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     public Int64 Field1
     {
-        get => Field001_Def.ReadFrom(_memory);
-        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
+        get => Field001_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
+        set => Field001_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
     }
 
     // -------------------- Field002 ----------------------------------------
@@ -112,8 +110,8 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     public Int64? Field2
     {
-        get => Field002_Def.ReadFrom(_memory);
-        set => Field002_Def.WriteTo(_memory, IfNotFrozen(value));
+        get => Field002_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
+        set => Field002_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
     }
 
     // -------------------- Field003 ----------------------------------------
@@ -123,8 +121,8 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     public String? Field3
     {
-        get => Field003_Def.ReadFrom(_memory);
-        set => Field003_Def.WriteTo(_memory, IfNotFrozen(value));
+        get => Field003_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
+        set => Field003_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------
@@ -133,7 +131,6 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-    private Memory<byte> _memory = new byte[BlockLength];
 
     // ==================== fields end ========================================
 
@@ -143,22 +140,22 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
     }
-    public Simple(ReadOnlySpan<byte> buffer) : base(Simple.EntityId, buffer)
+    public Simple(ReadOnlySpan<byte> source) : base(Simple.EntityId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
-        buffer.Slice(BlockOffset, BlockLength).CopyTo(_memory.Span);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
     public Simple(Simple source) : base(source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
-        source._memory.CopyTo(_memory);
+        _block = source._block;
     }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
-        _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
+        _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -178,7 +175,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
         if (!base.Equals(other)) return false;
-        if (!_memory.Span.SequenceEqual(other._memory.Span)) return false;
+        if (!_block.Equals(other._block)) return false;
         return true;
     }
 
@@ -188,7 +185,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
         hasher.Add(typeof(Simple));
-        hasher.AddBytes(_memory.Span);
+        hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
         return hasher.ToHashCode();
     }
 }

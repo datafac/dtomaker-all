@@ -9,6 +9,7 @@ public sealed class PackableOctets : PackableBase<Octets>
     protected override Octets? OnGetValue() => _value;
 
     public PackableOctets(ReadOnlyMemory<byte> memory) : base(false, true, memory) => _value = null;
+    public PackableOctets(ReadOnlySpan<byte> memory) : base(false, true, memory) => _value = null;
     public PackableOctets(Octets? value) : base(true, false, ReadOnlyMemory<byte>.Empty) => _value = value;
     private PackableOctets(bool hasValue, bool isPacked, Octets? value, ReadOnlyMemory<byte> memory) : base(hasValue, isPacked, memory) => _value = value;
     protected override IPackable<Octets> OnNewPacked(ReadOnlyMemory<byte> memory) => new PackableOctets(true, true, _value, memory);

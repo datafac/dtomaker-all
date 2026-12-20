@@ -80,4 +80,11 @@ public abstract class PackableBase<T> : IPackable<T> where T : class
         _isPacked = isPacked;
         _memory = memory;
     }
+    protected PackableBase(bool hasValue, bool isPacked, ReadOnlySpan<byte> source)
+    {
+        if (!source.IsEmpty && source.Length != PackedSize) ThrowInvalidMemorySizeException(nameof(source));
+        _hasValue = hasValue;
+        _isPacked = isPacked;
+        _memory = source.ToArray(); // todo alloc!
+    }
 }
