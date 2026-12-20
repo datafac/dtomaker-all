@@ -24,8 +24,8 @@ public enum LayoutAlgo
 
 public class FieldMap
 {
-    private static readonly FieldMap _emptyBinary = new FieldMap(LayoutAlgo.Binary, 1, [new Bits64(0)], [], []);
-    private static readonly FieldMap _emptyBlock64 = new FieldMap(LayoutAlgo.Block64qqq, 0, [new Bits64(0)], [], []);
+    private static readonly FieldMap _emptyBinary = new FieldMap(LayoutAlgo.Binary, 1, 8182, [new Bits64(0)], [], []);
+    private static readonly FieldMap _emptyBlock64 = new FieldMap(LayoutAlgo.Block64qqq, 0, 8192, [new Bits64(0)], [], []);
     public static FieldMap BinaryLayout => _emptyBinary;
     public static FieldMap Block64Layout => _emptyBlock64;
 
@@ -223,13 +223,15 @@ public class FieldMap
 
     public LayoutAlgo Layout { get; }
     public int BlockSize { get; }
+    public int MaxBlockSize { get; }
     public ImmutableArray<Bits64> MapBits { get; }
     public ImmutableArray<string> Errors { get; }
     public ImmutableArray<FieldDefnBase> Fields { get; }
-    private FieldMap(LayoutAlgo layout, int blockSize, ImmutableArray<Bits64> mapBits, ImmutableArray<string> errors, ImmutableArray<FieldDefnBase> fields)
+    private FieldMap(LayoutAlgo layout, int blockSize, int maxBlockSize, ImmutableArray<Bits64> mapBits, ImmutableArray<string> errors, ImmutableArray<FieldDefnBase> fields)
     {
         Layout = layout;
         BlockSize = blockSize;
+        MaxBlockSize = maxBlockSize;
         MapBits = mapBits;
         Errors = errors;
         Fields = fields;
@@ -248,12 +250,12 @@ public class FieldMap
 
     public FieldMap AddError(string error)
     {
-        return new FieldMap(Layout, BlockSize, MapBits, Errors.Add(error), Fields);
+        return new FieldMap(Layout, BlockSize, MaxBlockSize, MapBits, Errors.Add(error), Fields);
     }
 
     public FieldMap AddFieldDef(FieldDefnBase fieldDef)
     {
-        return new FieldMap(Layout, BlockSize, MapBits, Errors, Fields.Add(fieldDef));
+        return new FieldMap(Layout, BlockSize, MaxBlockSize, MapBits, Errors, Fields.Add(fieldDef));
     }
 
     public FieldMap AllocateFieldBytes(string name, int length, out int foundOffset)
@@ -274,10 +276,10 @@ public class FieldMap
             // grow map
             (newMapBits, newBlockSize) = Grow(newMapBits, newBlockSize, Layout);
 
-            if(newBlockSize > 8192)
+            if (newBlockSize > MaxBlockSize)
             {
                 foundOffset = 0;
-                return this.AddError($"Required block size ({newBlockSize} bytes) is greater than 8192 bytes.");
+                return this.AddError($"Required block size ({newBlockSize} bytes) is greater than {MaxBlockSize} bytes.");
             }
         }
 
@@ -285,7 +287,18 @@ public class FieldMap
         newMapBits = Take(newMapBits, offset, length);
         foundOffset = offset;
 
-        return new FieldMap(Layout, newBlockSize, newMapBits, Errors, Fields);
+        return new FieldMap(Layout, newBlockSize, MaxBlockSize, newMapBits, Errors, Fields);
+    }
+
+    public FieldMap SetBlock<TBlock>() where TBlock : struct, IMemBlock
+    {
+#if NET5_0_OR_GREATER
+        int maxBlockSize = TBlock.BlockTypeSize();
+#else
+        IMemBlock temp = new TBlock();
+        int maxBlockSize = temp.BlockSize;
+#endif
+        return new FieldMap(Layout, BlockSize, maxBlockSize, MapBits, Errors, Fields);
     }
 
     public FieldMap AddField<T>(string name, int? sizeInBytes = null)

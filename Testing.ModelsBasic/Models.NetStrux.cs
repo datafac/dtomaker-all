@@ -4,6 +4,7 @@ using DTOMaker.Runtime;
 using DTOMaker.MemBlox2.Runtime;
 using System;
 using System.Text;
+using DataFac.UnsafeHelpers;
 
 namespace Testing.ModelsBasic.MemBlox2;
 
@@ -13,7 +14,8 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
     private static readonly string? RegistrationError = RegisterEntity<INothing, Nothing>(EntityId);
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
+    private BlockB001 _block = default;
+    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout.SetBlock<BlockB001>();
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -21,8 +23,6 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-    private Memory<byte> _memory = new byte[BlockLength];
-
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new Nothing(this);
@@ -34,19 +34,21 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
     public Nothing(ReadOnlySpan<byte> buffer) : base(Nothing.EntityId, buffer)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
-        buffer.Slice(BlockOffset, BlockLength).CopyTo(_memory.Span);
+        var blockSpan = BlockHelper.AsWritableSpan(ref _block);
+        buffer.Slice(BlockOffset, BlockLength).CopyTo(blockSpan);
     }
 
     public Nothing(Nothing source) : base(source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
-        source._memory.CopyTo(_memory);
+        _block = source._block;
     }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
-        _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
+        var blockSpan = BlockHelper.AsReadOnlySpan(ref _block);
+        blockSpan.Slice(0, BlockLength).CopyTo(target.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -66,7 +68,9 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
         if (!base.Equals(other)) return false;
-        if (!_memory.Span.SequenceEqual(other._memory.Span)) return false;
+        var blockSpan = BlockHelper.AsReadOnlySpan(ref _block);
+        var otherSpan = BlockHelper.AsReadOnlySpan(ref other._block);
+        if (!blockSpan.SequenceEqual(otherSpan)) return false;
         return true;
     }
 
@@ -76,7 +80,8 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
         hasher.Add(typeof(Nothing));
-        hasher.AddBytes(_memory.Span);
+        var blockSpan = BlockHelper.AsReadOnlySpan(ref _block);
+        hasher.AddBytes(blockSpan);
         return hasher.ToHashCode();
     }
 }
