@@ -196,7 +196,8 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
     private static readonly string? RegistrationError = RegisterEntity<ILarge, Large>(EntityId);
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
+    private BlockK001 _block = default;
+    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout.SetBlock<BlockK001>();
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = 256; // todo generated
@@ -205,8 +206,8 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field1
     {
-        get => Field001_Def.ReadFrom(_memory);
-        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
+        get => Field001_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
+        set => Field001_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
     }
 
     // -------------------- Field002 ----------------------------------------
@@ -216,8 +217,8 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field2
     {
-        get => Field002_Def.ReadFrom(_memory);
-        set => Field002_Def.WriteTo(_memory, IfNotFrozen(value));
+        get => Field002_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
+        set => Field002_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
     }
 
     // -------------------- Field003 ----------------------------------------
@@ -227,17 +228,8 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field3
     {
-        get
-        {
-            ReadOnlySpan<byte> fieldSpan = _memory.Slice(Field003_Def.ValueOffset, Field003_Def.ValueLength).Span;
-            return Codec_String_NE.ReadFromSpan(fieldSpan) ?? string.Empty;
-        }
-        set
-        {
-            ThrowIfFrozen();
-            Span<byte> fieldSpan = _memory.Slice(Field003_Def.ValueOffset, Field003_Def.ValueLength).Span;
-            Codec_String_NE.WriteToSpan(fieldSpan, value);
-        }
+        get => Field003_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
+        set => Field003_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
     }
 
     // -------------------- Field004 ----------------------------------------
@@ -247,17 +239,8 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     public String Field4
     {
-        get
-        {
-            ReadOnlySpan<byte> fieldSpan = _memory.Slice(Field004_Def.ValueOffset, Field004_Def.ValueLength).Span;
-            return Codec_String_NE.ReadFromSpan(fieldSpan) ?? string.Empty;
-        }
-        set
-        {
-            ThrowIfFrozen();
-            Span<byte> fieldSpan = _memory.Slice(Field004_Def.ValueOffset, Field004_Def.ValueLength).Span;
-            Codec_String_NE.WriteToSpan(fieldSpan, value);
-        }
+        get => Field004_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
+        set => Field004_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------
@@ -266,8 +249,6 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-    private Memory<byte> _memory = new byte[BlockLength];
-
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new Large(this);
@@ -276,22 +257,22 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
     }
-    public Large(ReadOnlySpan<byte> buffer) : base(Large.EntityId, buffer)
+    public Large(ReadOnlySpan<byte> source) : base(Large.EntityId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
-        buffer.Slice(BlockOffset, BlockLength).CopyTo(_memory.Span);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
     public Large(Large source) : base(source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
-        source._memory.CopyTo(_memory);
+        _block = source._block;
     }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
-        _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
+        _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -311,7 +292,7 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
         if (!base.Equals(other)) return false;
-        if (!_memory.Span.SequenceEqual(other._memory.Span)) return false;
+        if (!_block.Equals(other._block)) return false;
         return true;
     }
 
@@ -321,7 +302,7 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
         hasher.Add(typeof(Large));
-        hasher.AddBytes(_memory.Span);
+        hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
         return hasher.ToHashCode();
     }
 }
