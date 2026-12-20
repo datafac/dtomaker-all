@@ -166,7 +166,6 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
     protected abstract IEntityBase OnShallowCopy();
     public IEntityBase ShallowCopy() => OnShallowCopy();
 
-    //private Memory<byte> _memory = new byte[BlockLength];
     private readonly int _entityId;
     public static readonly int BlockOffset = 0;
     public static readonly int BlockLength = 4;

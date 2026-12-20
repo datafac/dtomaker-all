@@ -48,9 +48,9 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
     {
         return MemoryPackSerializer.Serialize<Couple<T1, T2>>(this);
     }
-    public static Couple<T1, T2> DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static Couple<T1, T2> DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return MemoryPackSerializer.Deserialize<Couple<T1, T2>>(buffer) ?? throw new InvalidDataException();
+        return MemoryPackSerializer.Deserialize<Couple<T1, T2>>(source) ?? throw new InvalidDataException();
     }
 }
 
@@ -85,9 +85,9 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
     {
         return MemoryPackSerializer.Serialize<MyCoupleA>(this);
     }
-    public static MyCoupleA DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static MyCoupleA DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return MemoryPackSerializer.Deserialize<MyCoupleA>(buffer) ?? throw new InvalidDataException();
+        return MemoryPackSerializer.Deserialize<MyCoupleA>(source) ?? throw new InvalidDataException();
     }
 }
 

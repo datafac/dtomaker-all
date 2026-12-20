@@ -48,9 +48,9 @@ public partial class PackedString : EntityBase, IPackedString, IEquatable<Packed
     {
         return MemoryPackSerializer.Serialize<PackedString>(this);
     }
-    public static PackedString DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static PackedString DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return MemoryPackSerializer.Deserialize<PackedString>(buffer) ?? throw new InvalidDataException();
+        return MemoryPackSerializer.Deserialize<PackedString>(source) ?? throw new InvalidDataException();
     }
 }
 
@@ -90,9 +90,9 @@ public partial class PackedOctets : EntityBase, IPackedOctets, IEquatable<Packed
     {
         return MemoryPackSerializer.Serialize<PackedOctets>(this);
     }
-    public static PackedOctets DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static PackedOctets DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return MemoryPackSerializer.Deserialize<PackedOctets>(buffer) ?? throw new InvalidDataException();
+        return MemoryPackSerializer.Deserialize<PackedOctets>(source) ?? throw new InvalidDataException();
     }
 }
 
@@ -130,9 +130,9 @@ public partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IBinarySe
     {
         return MemoryPackSerializer.Serialize<Simple>(this);
     }
-    public static Simple DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static Simple DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return MemoryPackSerializer.Deserialize<Simple>(buffer) ?? throw new InvalidDataException();
+        return MemoryPackSerializer.Deserialize<Simple>(source) ?? throw new InvalidDataException();
     }
 }
 
@@ -172,9 +172,9 @@ public partial class PackedEntity : EntityBase, IPackedEntity, IEquatable<Packed
     {
         return MemoryPackSerializer.Serialize<PackedEntity>(this);
     }
-    public static PackedEntity DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static PackedEntity DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return MemoryPackSerializer.Deserialize<PackedEntity>(buffer) ?? throw new InvalidDataException();
+        return MemoryPackSerializer.Deserialize<PackedEntity>(source) ?? throw new InvalidDataException();
     }
 }
 

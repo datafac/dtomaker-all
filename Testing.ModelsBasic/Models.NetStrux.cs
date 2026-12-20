@@ -15,7 +15,7 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout.SetBlock<BlockB000>();
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>();
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -31,10 +31,10 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
     }
-    public Nothing(ReadOnlySpan<byte> buffer) : base(Nothing.EntityId, buffer)
+    public Nothing(ReadOnlySpan<byte> source) : base(Nothing.EntityId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
-        _block.TryRead(buffer);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
     public Nothing(Nothing source) : base(source)
@@ -47,8 +47,6 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
     {
         base.OnSerialize(target);
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
-        //var blockSpan = BlockHelper.AsReadOnlySpan(ref _block);
-        //blockSpan.Slice(0, BlockLength).CopyTo(target.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -58,9 +56,9 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
         return buffer;
     }
 
-    public static Nothing DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static Nothing DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return new Nothing(buffer);
+        return new Nothing(source);
     }
 
     public bool Equals(Nothing? other)
@@ -90,7 +88,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout.SetBlock<BlockB064>();
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>();
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
@@ -165,9 +163,9 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
         return buffer;
     }
 
-    public static Simple DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static Simple DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return new Simple(buffer);
+        return new Simple(source);
     }
 
     public bool Equals(Simple? other)
@@ -197,7 +195,7 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     // ==================== fields begin ========================================
     private BlockK001 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout.SetBlock<BlockK001>();
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockK001>();
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = 256; // todo generated
@@ -282,9 +280,9 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
         return buffer;
     }
 
-    public static Large DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static Large DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return new Large(buffer);
+        return new Large(source);
     }
 
     public bool Equals(Large? other)

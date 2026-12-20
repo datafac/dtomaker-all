@@ -41,20 +41,6 @@ namespace Testing.PerfBench.UnitTests
             FieldMap.IsPowerOf2(result).ShouldBeTrue();
         }
 
-        [Fact]
-        public void CreateBinaryStrategy()
-        {
-            var map = FieldMap.BinaryLayout;
-            map.BlockSize.ShouldBe(1);
-        }
-
-        [Fact]
-        public void CreateBlock64Strategy()
-        {
-            var map = FieldMap.Block64Layout;
-            map.BlockSize.ShouldBe(0);
-        }
-
         [Theory]
         [InlineData(1, 1, 1, 1)]
         [InlineData(1, 8, 8, 1)]
@@ -65,10 +51,10 @@ namespace Testing.PerfBench.UnitTests
         [InlineData(64, 16, 1024, 16)]
         public void BinaryLayout_AddFields(int fieldSize, int count, int blockSize, int mapBitsLength)
         {
-            var map = FieldMap.BinaryLayout;
+            var map = FieldMap.Empty.InitBlock(blockSize);
             for (int i = 0; i < count; i++)
             {
-                map = map.AllocateFieldBytes("test", fieldSize, out var _);
+                map = map.AllocateFieldBytes($"test_{i}", fieldSize, out var _);
                 string? firstError = map.Errors.FirstOrDefault();
                 firstError.ShouldBeNull();
             }
@@ -86,7 +72,7 @@ namespace Testing.PerfBench.UnitTests
         [InlineData(64, 16, 1024, 16)]
         public void Block64Layout_AddFields(int fieldSize, int count, int blockSize, int mapBitsLength)
         {
-            var map = FieldMap.Block64Layout;
+            var map = FieldMap.Empty.InitBlock(blockSize);
             for (int i = 0; i < count; i++)
             {
                 map = map.AllocateFieldBytes("test", fieldSize, out var _);
@@ -124,7 +110,7 @@ namespace Testing.PerfBench.UnitTests
         [InlineData(1024, 8, 8192, 128)]
         public void Block64Layout_CheckGrowth(int fieldSize, int count, int blockSize, int mapBitsLength)
         {
-            var map = FieldMap.Block64Layout;
+            var map = FieldMap.Empty.InitBlock(blockSize);
             for (int i = 0; i < count; i++)
             {
                 map = map.AllocateFieldBytes("test", fieldSize, out var _);
@@ -139,13 +125,13 @@ namespace Testing.PerfBench.UnitTests
         [InlineData(1024, 9, 8192, 128)]
         public void Block64Layout_CheckMaxBlockSize(int fieldSize, int count, int blockSize, int mapBitsLength)
         {
-            var map = FieldMap.Block64Layout;
+            var map = FieldMap.Empty.InitBlock(blockSize);
             for (int i = 0; i < count; i++)
             {
-                map = map.AllocateFieldBytes("test", fieldSize, out var _);
+                map = map.AllocateFieldBytes($"test_{i}", fieldSize, out var _);
             }
             string? firstError = map.Errors.FirstOrDefault();
-            firstError.ShouldBe("Required block size (9216 bytes) is greater than 8192 bytes.");
+            firstError.ShouldBe("Cannot add field 'test_8' (1024 bytes). Insufficient space in current block (8192 bytes)");
             map.BlockSize.ShouldBe(blockSize);
             map.MapBits.Length.ShouldBe(mapBitsLength);
         }

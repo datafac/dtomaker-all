@@ -39,9 +39,9 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
     {
         return MemoryPackSerializer.Serialize<NumberBase>(this);
     }
-    public static NumberBase DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static NumberBase DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return MemoryPackSerializer.Deserialize<NumberBase>(buffer) ?? throw new InvalidDataException();
+        return MemoryPackSerializer.Deserialize<NumberBase>(source) ?? throw new InvalidDataException();
     }
 }
 
@@ -85,9 +85,9 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
     {
         return MemoryPackSerializer.Serialize<FloatNumber>(this);
     }
-    public static FloatNumber DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static FloatNumber DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return MemoryPackSerializer.Deserialize<FloatNumber>(buffer) ?? throw new InvalidDataException();
+        return MemoryPackSerializer.Deserialize<FloatNumber>(source) ?? throw new InvalidDataException();
     }
 }
 
@@ -131,8 +131,8 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
     {
         return MemoryPackSerializer.Serialize<WholeNumber>(this);
     }
-    public static WholeNumber DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static WholeNumber DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return MemoryPackSerializer.Deserialize<WholeNumber>(buffer) ?? throw new InvalidDataException();
+        return MemoryPackSerializer.Deserialize<WholeNumber>(source) ?? throw new InvalidDataException();
     }
 }

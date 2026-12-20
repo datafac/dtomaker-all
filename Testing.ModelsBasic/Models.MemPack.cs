@@ -32,9 +32,9 @@ public partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IBinar
     {
         return MemoryPackSerializer.Serialize<Nothing>(this);
     }
-    public static Nothing DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static Nothing DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return MemoryPackSerializer.Deserialize<Nothing>(buffer) ?? throw new InvalidDataException();
+        return MemoryPackSerializer.Deserialize<Nothing>(source) ?? throw new InvalidDataException();
     }
 }
 
@@ -72,9 +72,9 @@ public partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IBinarySe
     {
         return MemoryPackSerializer.Serialize<Simple>(this);
     }
-    public static Simple DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static Simple DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return MemoryPackSerializer.Deserialize<Simple>(buffer) ?? throw new InvalidDataException();
+        return MemoryPackSerializer.Deserialize<Simple>(source) ?? throw new InvalidDataException();
     }
 }
 
@@ -115,9 +115,9 @@ public partial class Large : EntityBase, ILarge, IEquatable<Large>, IBinarySeria
     {
         return MemoryPackSerializer.Serialize<Large>(this);
     }
-    public static Large DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static Large DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return MemoryPackSerializer.Deserialize<Large>(buffer) ?? throw new InvalidDataException();
+        return MemoryPackSerializer.Deserialize<Large>(source) ?? throw new InvalidDataException();
     }
 }
 

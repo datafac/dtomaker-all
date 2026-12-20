@@ -1,8 +1,11 @@
-﻿using DTOMaker.Models;
-using DTOMaker.Runtime;
+﻿using DataFac.Memory;
+using DataFac.UnsafeHelpers;
 using DTOMaker.MemBlox2.Runtime;
+using DTOMaker.Models;
+using DTOMaker.Runtime;
 using System;
 using System.IO;
+using System.Threading;
 
 namespace Testing.ModelsGeneric.MemBlox2;
 
@@ -12,7 +15,8 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
     private static readonly string? RegistrationError = RegisterEntity<ICoupleBase, CoupleBase>(EntityId);
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
+    private BlockB000 _block = default;
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>();
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -20,7 +24,7 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-    private Memory<byte> _memory = new byte[BlockLength];
+    //remove private Memory<byte> _memory = new byte[BlockLength]
 
     // ==================== fields end ========================================
 
@@ -28,30 +32,30 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(CoupleBase), FirstMapError);
     }
-    protected CoupleBase(int entityId, ReadOnlySpan<byte> buffer) : base(entityId, buffer)
+    protected CoupleBase(int entityId, ReadOnlySpan<byte> source) : base(entityId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(CoupleBase), FirstMapError);
-        buffer.Slice(BlockOffset, BlockLength).CopyTo(_memory.Span);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
     protected CoupleBase(CoupleBase source) : base(source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(CoupleBase), FirstMapError);
-        source._memory.CopyTo(_memory);
+        _block = source._block;
     }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
-        _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
+        _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
     }
 
-    public static CoupleBase DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static CoupleBase DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        var entityId = GetHeader(buffer).EntityId;
+        var entityId = GetHeader(source).EntityId;
         return entityId switch
         {
-            MyCoupleA.EntityId => new MyCoupleA(buffer),
+            MyCoupleA.EntityId => new MyCoupleA(source),
             _ => throw new InvalidDataException($"Unexpected entity id: {entityId}")
         };
     }
@@ -61,7 +65,7 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
         if (!base.Equals(other)) return false;
-        if (!_memory.Span.SequenceEqual(other._memory.Span)) return false;
+        if (!_block.Equals(other._block)) return false;
         return true;
     }
 
@@ -71,7 +75,7 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
         hasher.Add(typeof(CoupleBase));
-        hasher.AddBytes(_memory.Span);
+        hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
         return hasher.ToHashCode();
     }
 }
@@ -82,7 +86,8 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
     private static readonly string? RegistrationError = RegisterEntity<ICouple<T1, T2>, Couple<T1, T2>>(EntityId);
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
+    private BlockB064 _block = default;
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>();
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
@@ -91,8 +96,8 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
 
     public T1 Item1
     {
-        get => Field001_Def.ReadFrom(_memory);
-        set => Field001_Def.WriteTo(_memory, IfNotFrozen(value));
+        get => Field001_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
+        set => Field001_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
     }
 
     // -------------------- Field002 ----------------------------------------
@@ -102,8 +107,8 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
 
     public T2 Item2
     {
-        get => Field002_Def.ReadFrom(_memory);
-        set => Field002_Def.WriteTo(_memory, IfNotFrozen(value));
+        get => Field002_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
+        set => Field002_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
     }
 
     // -------------------- fields end ----------------------------------------
@@ -112,7 +117,7 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = CoupleBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-    private Memory<byte> _memory = new byte[BlockLength];
+    //remove private Memory<byte> _memory = new byte[BlockLength]
 
     // ==================== fields end ========================================
 
@@ -120,25 +125,25 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Couple<T1, T2>), FirstMapError);
     }
-    protected Couple(int entityId, ReadOnlySpan<byte> buffer) : base(entityId, buffer)
+    protected Couple(int entityId, ReadOnlySpan<byte> source) : base(entityId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Couple<T1, T2>), FirstMapError);
-        buffer.Slice(BlockOffset, BlockLength).CopyTo(_memory.Span);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
     protected Couple(Couple<T1, T2> source) : base(source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Couple<T1, T2>), FirstMapError);
-        source._memory.CopyTo(_memory);
+        _block = source._block;
     }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
-        _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
+        _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
     }
 
-    public static Couple<T1, T2> DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static Couple<T1, T2> DeserializeFrom(ReadOnlySpan<byte> source)
     {
         throw new InvalidOperationException($"Cannot deserialize abstract generic type");
     }
@@ -148,7 +153,7 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
         if (!base.Equals(other)) return false;
-        if (!_memory.Span.SequenceEqual(other._memory.Span)) return false;
+        if (!_block.Equals(other._block)) return false;
         return true;
     }
 
@@ -158,7 +163,7 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
         hasher.Add(typeof(Couple<T1, T2>));
-        hasher.AddBytes(_memory.Span);
+        hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
         return hasher.ToHashCode();
     }
 }
@@ -169,7 +174,8 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
     private static readonly string? RegistrationError = RegisterEntity<IMyCoupleA, MyCoupleA>(EntityId);
 
     // ==================== fields begin ========================================
-    private static readonly FieldMap Field000_Map = FieldMap.Block64Layout;
+    private BlockB000 _block = default;
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>();
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -177,7 +183,7 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = Couple<int, string>.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-    private Memory<byte> _memory = new byte[BlockLength];
+    //remove private Memory<byte> _memory = new byte[BlockLength]
 
     // ==================== fields end ========================================
 
@@ -187,22 +193,22 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
     }
-    public MyCoupleA(ReadOnlySpan<byte> buffer) : base(MyCoupleA.EntityId, buffer)
+    public MyCoupleA(ReadOnlySpan<byte> source) : base(MyCoupleA.EntityId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
-        buffer.Slice(BlockOffset, BlockLength).CopyTo(_memory.Span);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
     public MyCoupleA(MyCoupleA source) : base(source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
-        source._memory.CopyTo(_memory);
+        _block = source._block;
     }
 
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
-        _memory.Span.CopyTo(target.Slice(BlockOffset, BlockLength));
+        _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
     }
 
     protected override ReadOnlyMemory<byte> OnOuterSerialize()
@@ -212,10 +218,10 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
         return buffer;
     }
 
-    public static MyCoupleA DeserializeFrom(ReadOnlySpan<byte> buffer)
+    public static MyCoupleA DeserializeFrom(ReadOnlySpan<byte> source)
     {
         // todo check entityid
-        return new MyCoupleA(buffer);
+        return new MyCoupleA(source);
     }
 
     public bool Equals(MyCoupleA? other)
@@ -223,7 +229,7 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
         if (!base.Equals(other)) return false;
-        if (!_memory.Span.SequenceEqual(other._memory.Span)) return false;
+        if (!_block.Equals(other._block)) return false;
         return true;
     }
 
@@ -233,7 +239,7 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
         hasher.Add(typeof(MyCoupleA));
-        hasher.AddBytes(_memory.Span);
+        hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
         return hasher.ToHashCode();
     }
 }
