@@ -11,13 +11,13 @@ namespace DTOMaker.Models
         public readonly int EntityId;
 
         /// <summary>
-        /// The optional globally unique identifier for the entity associated with the interface.
+        /// A globally unique identifier for the entity associated with the interface.
         /// This is required by MemBlox2 entities... todo
         /// </summary>
         public readonly Guid EEId;
 
         /// <summary>
-        /// todo
+        /// This is required by MemBlox2 entitiies, used to correctly size the internal state of the entity.
         /// </summary>
         public readonly int BlockSize;
 
