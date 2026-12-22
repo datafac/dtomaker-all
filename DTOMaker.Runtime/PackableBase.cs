@@ -66,7 +66,7 @@ public abstract class PackableBase<T> : IPackable<T> where T : class
         get => OnGetValue();
     }
 
-    protected readonly ReadOnlyMemory<byte> _memory;
+    protected readonly ReadOnlyMemory<byte> _memory; // todo convert to readonly struct
     public ReadOnlyMemory<byte> Memory
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

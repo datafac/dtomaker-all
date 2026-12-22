@@ -7,7 +7,6 @@ public sealed class PackableString : PackableBase<string>
     private readonly string? _value;
     protected override string? OnGetValue() => _value;
 
-    public PackableString(ReadOnlyMemory<byte> memory) : base(false, true, memory) => _value = null;
     public PackableString(ReadOnlySpan<byte> span) : base(false, true, span) => _value = null;
     public PackableString(string? value) : base(true, false, ReadOnlyMemory<byte>.Empty) => _value = value;
     private PackableString(bool hasValue, bool isPacked, string? value, ReadOnlyMemory<byte> memory) : base(hasValue, isPacked, memory) => _value = value;

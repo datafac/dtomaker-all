@@ -28,8 +28,7 @@ public interface IBinarySerializable<T> : IBinarySerializable
     static abstract T DeserializeFrom(ReadOnlySpan<byte> source);
 #else
     // todo implement a fallback for older .NET versions that do not support static abstract
-    // members, by using an instance method or a factory pattern. This will allow for
-    // deserialization without relying on static abstract members.
+    // members, by using an instance method or a factory pattern.
 #endif
 }
 

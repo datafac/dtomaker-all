@@ -52,7 +52,7 @@ public class PackableStringTests
         step1.IsPacked.ShouldBeTrue();
 
         // simulate deserialization
-        var step2 = new PackableString(step1.Memory);
+        var step2 = new PackableString(step1.Memory.Span);
         step2.HasValue.ShouldBeFalse();
         step2.IsPacked.ShouldBeTrue();
 

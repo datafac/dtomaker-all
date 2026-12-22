@@ -38,7 +38,7 @@ public class Roundtrip07_PackableEmbedded
         var stringContent = await (new PackableString(embeddedString)).Pack(_dataStore, CancellationToken.None);
         if (_checkValues)
         {
-            var stringContent2 = await new PackableString(stringContent.Memory).Unpack(_dataStore, CancellationToken.None);
+            var stringContent2 = await new PackableString(stringContent.Memory.Span).Unpack(_dataStore, CancellationToken.None);
             var stringValue2 = stringContent2.Value;
             if (stringValue2 != embeddedString) throw new Exception("Roundtrip entity string content != original");
         }
@@ -51,7 +51,7 @@ public class Roundtrip07_PackableEmbedded
         var binaryContent = await (new PackableOctets(embeddedBinary)).Pack(_dataStore, CancellationToken.None);
         if (_checkValues)
         {
-            var binaryContent2 = await new PackableOctets(binaryContent.Memory).Unpack(_dataStore, CancellationToken.None);
+            var binaryContent2 = await new PackableOctets(binaryContent.Memory.Span).Unpack(_dataStore, CancellationToken.None);
             var binaryValue2 = binaryContent2.Value;
             if (binaryValue2 != embeddedBinary) throw new Exception("Roundtrip entity binary content != original");
         }

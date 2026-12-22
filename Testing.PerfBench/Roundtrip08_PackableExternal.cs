@@ -38,7 +38,7 @@ public class Roundtrip08_PackableExternal
         var stringContent = await (new PackableString(externalString)).Pack(_dataStore, CancellationToken.None);
         if (_checkValues)
         {
-            var stringContent2 = await new PackableString(stringContent.Memory).Unpack(_dataStore, CancellationToken.None);
+            var stringContent2 = await new PackableString(stringContent.Memory.Span).Unpack(_dataStore, CancellationToken.None);
             var stringValue2 = stringContent2.Value;
             if (stringValue2 != externalString) throw new Exception("Roundtrip entity string content != original");
         }
@@ -51,7 +51,7 @@ public class Roundtrip08_PackableExternal
         var binaryContent = await (new PackableOctets(externalBinary)).Pack(_dataStore, CancellationToken.None);
         if (_checkValues)
         {
-            var binaryContent2 = await new PackableOctets(binaryContent.Memory).Unpack(_dataStore, CancellationToken.None);
+            var binaryContent2 = await new PackableOctets(binaryContent.Memory.Span).Unpack(_dataStore, CancellationToken.None);
             var binaryValue2 = binaryContent2.Value;
             if (binaryValue2 != externalBinary) throw new Exception("Roundtrip entity binary content != original");
         }
