@@ -10,16 +10,18 @@ namespace DTOMaker.MemBlox2.Runtime;
 
 public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<EntityBase>
 {
-    protected readonly struct IntfImplTypePair
+    protected readonly struct EntityRegistration
     {
         public readonly int EntityId;
         public readonly Type IntfType;
         public readonly Type ImplType;
-        public IntfImplTypePair(int entityId, Type intfType, Type implType)
+        public readonly int BlockSize;
+        public EntityRegistration(int entityId, Type intfType, Type implType, int blockSize)
         {
             EntityId = entityId;
             IntfType = intfType;
             ImplType = implType;
+            BlockSize = blockSize;
         }
     }
 
@@ -29,9 +31,24 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         return _codecsByIntfType.TryGetValue(typeof(T), out var codec) ? codec : null;
     }
 
-    private readonly static ConcurrentDictionary<Guid, IntfImplTypePair> _implTypeByExternalEId = new ConcurrentDictionary<Guid, IntfImplTypePair>();
-    private readonly static ConcurrentDictionary<int, IntfImplTypePair> _implTypeByInternalEId = new ConcurrentDictionary<int, IntfImplTypePair>();
-    private readonly static ConcurrentDictionary<Type, IntfImplTypePair> _implTypeByIntfType = new ConcurrentDictionary<Type, IntfImplTypePair>();
+    private readonly static ConcurrentDictionary<Guid, EntityRegistration> _implTypeByExternalEId = new ConcurrentDictionary<Guid, EntityRegistration>();
+    private readonly static ConcurrentDictionary<int, EntityRegistration> _implTypeByInternalEId = new ConcurrentDictionary<int, EntityRegistration>();
+    private readonly static ConcurrentDictionary<Type, EntityRegistration> _implTypeByIntfType = new ConcurrentDictionary<Type, EntityRegistration>();
+    protected static int GetRegisteredBlockSize<TIntf>()
+        where TIntf : class, IEntityBase
+    {
+        var key = typeof(TIntf);
+        bool registered = _implTypeByIntfType.TryGetValue(key, out var registration);
+        if (registered)
+        {
+            return registration.BlockSize;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+
     protected static string? RegisterEntity<TIntf, TImpl>(int entityId)
         where TIntf : class, IEntityBase
         where TImpl : TIntf, IBinarySerializable<TImpl>
@@ -39,6 +56,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         // check [Entity] attribute
         int internalEntityId = 0;
         Guid externalEntityId = Guid.Empty;
+        int blockSize = 0;
         bool hasEntityAttribute = false;
         foreach (var customAttr in typeof(TIntf).GetCustomAttributesData())
         {
@@ -51,8 +69,8 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
                     // check entity id
                     {
                         step = "parsing internal entity id";
-                        var customAttrArg0 = customAttr.ConstructorArguments[0];
-                        if (customAttrArg0.Value is int customAttrEntityId)
+                        var ctorArg0 = customAttr.ConstructorArguments[0];
+                        if (ctorArg0.Value is int customAttrEntityId)
                         {
                             internalEntityId = customAttrEntityId;
                         }
@@ -65,9 +83,23 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
                     // check EEId
                     {
                         step = "parsing external entity GUID";
-                        var customAttrArg1 = customAttr.ConstructorArguments[1];
-                        string? eeidText = customAttrArg1.Value as string;
+                        var ctorArg1 = customAttr.ConstructorArguments[1];
+                        string? eeidText = ctorArg1.Value as string;
                         externalEntityId = Guid.TryParse(eeidText, out var eeid) ? eeid : Guid.Empty;
+                    }
+
+                    // check block size
+                    {
+                        step = "checking entity block size";
+                        var ctorArg2 = customAttr.ConstructorArguments[2];
+                        if (ctorArg2.Value is int customBlockSize)
+                        {
+                            blockSize = customBlockSize;
+                        }
+                        if (!FieldMap.IsValidBlockSize(blockSize))
+                        {
+                            return $"Cannot register '{typeof(TImpl).FullName}' - invalid block size: {blockSize}";
+                        }
                     }
                 }
                 catch (Exception ex)
@@ -96,7 +128,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         }
 
         // register interface
-        var registration = new IntfImplTypePair(entityId, typeof(TIntf), typeof(TImpl));
+        var registration = new EntityRegistration(entityId, typeof(TIntf), typeof(TImpl), blockSize);
         {
             var key = typeof(TIntf);
             bool registered = _implTypeByIntfType.TryAdd(key, registration);

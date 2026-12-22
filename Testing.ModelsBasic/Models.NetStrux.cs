@@ -3,7 +3,6 @@ using DTOMaker.Models;
 using DTOMaker.Runtime;
 using DTOMaker.MemBlox2.Runtime;
 using System;
-using System.Text;
 using DataFac.UnsafeHelpers;
 
 namespace Testing.ModelsBasic.MemBlox2;
@@ -15,7 +14,7 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>();
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(GetRegisteredBlockSize<INothing>());
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -88,7 +87,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>();
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(GetRegisteredBlockSize<ISimple>());
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
@@ -195,7 +194,7 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     // ==================== fields begin ========================================
     private BlockK001 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockK001>();
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockK001>(GetRegisteredBlockSize<ILarge>());
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = 256; // todo generated

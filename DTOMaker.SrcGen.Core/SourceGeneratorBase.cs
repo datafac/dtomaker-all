@@ -100,35 +100,6 @@ namespace DTOMaker.SrcGen.Core
             return Diagnostic.Create(DiagnosticsEN.DME02, location);
         }
 
-        protected static Diagnostic? TryGetAttributeRequiredArgumentValueqqq<T>(AttributeData attrData, Location location, int index, Action<T> action)
-        {
-            object? input = attrData.ConstructorArguments[index].Value;
-            if (input is T value)
-            {
-                action(value);
-                return null;
-            }
-
-            //string inputAsStr = input is null ? "(null)" : $"'{input}' <{input.GetType().Name}>";
-
-            return Diagnostic.Create(DiagnosticsEN.DME02, location);
-        }
-
-        protected static Diagnostic? TryGetAttributeOptionalArgumentValueqqq<T>(AttributeData attrData, Location location, int index, Action<T> action)
-        {
-            object? input = attrData.ConstructorArguments[index].Value;
-            if (input is null) return null;
-            if (input is T value)
-            {
-                action(value);
-                return null;
-            }
-
-            string inputAsStr = input is null ? "(null)" : $"'{input}' <{input.GetType().Name}>";
-
-            return Diagnostic.Create(DiagnosticsEN.DME02, location);
-        }
-
         private static Diagnostic? CheckAttributeArguments(AttributeData attrData, Location location, int expectedCount)
         {
             var attrArgs = attrData.ConstructorArguments;
@@ -321,11 +292,9 @@ namespace DTOMaker.SrcGen.Core
             }
 
             // Get the namespace the enum is declared in, if any
-            //string generatedNamespace = GetNamespace(intfDeclarationSyntax);
             int internalEId = 0;
             Guid externalEId = Guid.Empty;
             int keyOffset = 0;
-            int blockOffset = 0;
             int blockLength = 0;
 
             // Loop through all of the attributes on the interface
@@ -338,9 +307,11 @@ namespace DTOMaker.SrcGen.Core
                     case EntityAttribute:
                         // get entity id and layout algo
                         diagnostic =
-                            CheckAttributeArguments(attributeData, location, 2)
+                            CheckAttributeArguments(attributeData, location, 3)
                             ?? TryGetAttributeArgumentValue<int>(attributeData, location, 0, true, (x) => { internalEId = x; })
-                            ?? TryGetAttributeArgumentValue<Guid>(attributeData, location, 1, false, (x) => { externalEId = x; }, (s) => Guid.TryParse(s, out var eeid) ? eeid : Guid.Empty);
+                            ?? TryGetAttributeArgumentValue<Guid>(attributeData, location, 1, false, (x) => { externalEId = x; }, (s) => Guid.TryParse(s, out var eeid) ? eeid : Guid.Empty)
+                            ?? TryGetAttributeArgumentValue<int>(attributeData, location, 2, false, (x) => { blockLength = x; })
+                            ;
                         break;
                     case KeyOffsetAttribute: // used by MessagePack 
                         diagnostic =
@@ -370,7 +341,7 @@ namespace DTOMaker.SrcGen.Core
             var result = new ParsedEntity(location, new TypeFullName(intfSymbol, srcGenParams.ImplSpaceSuffix), internalEId, baseTFN, diagnostics)
             {
                 KeyOffset = keyOffset,
-                BlockOffset = blockOffset,
+                //BlockOffsetqqq = 0,
                 BlockLength = blockLength,
             };
 
@@ -501,7 +472,7 @@ namespace DTOMaker.SrcGen.Core
                     ? new EquatableArray<Diagnostic>(entity.Diagnostics.Concat(newDiagnostics))
                     : entity.Diagnostics,
                 KeyOffset = entity.KeyOffset,
-                BlockOffset = entity.BlockOffset,
+                BlockOffset = 0,
                 BlockLength = entity.BlockLength,
             };
 

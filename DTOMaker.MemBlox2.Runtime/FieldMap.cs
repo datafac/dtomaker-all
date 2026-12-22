@@ -53,6 +53,15 @@ public class FieldMap
         return x == value;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsValidBlockSize(int blockSize)
+    {
+        if (blockSize < 0) return false;
+        if (blockSize == 0) return true;
+        if (blockSize > 8192) return false;
+        return IsPowerOf2(blockSize);
+    }
+
     private static bool GetBit(ImmutableArray<Bits64> mapBits, int offset)
     {
         int group = offset >> 6;
@@ -117,7 +126,7 @@ public class FieldMap
     /// <summary>
     /// Valid fixed field sizes are: 8, 16, 32, 64, 128 and 256
     /// </summary>
-    /// <param name="stringSize"></param>
+    /// <param name="fixedSize"></param>
     /// <returns></returns>
     private static bool IsValidFixedSize(int fixedSize)
     {
@@ -297,29 +306,34 @@ public class FieldMap
         return new FieldMap(BlockSize, newMapBits, Errors, Fields);
     }
 
-    public FieldMap InitBlock(int blockSize)
+    public FieldMap InitBlock(int actualBlockSize, int modelBlockSize)
     {
-        if (blockSize < 0)
+        if (actualBlockSize < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(blockSize), blockSize, $"'{nameof(blockSize)}' cannot be negative");
+            return this.AddError($"Block size ({actualBlockSize}) cannot be negative.");
+        }
+
+        if (actualBlockSize != modelBlockSize)
+        {
+            return this.AddError($"Block size ({actualBlockSize}) != model block size ({modelBlockSize}).");
         }
 
         // create mapbits array to match block size
-        int mapBitsLength = ((blockSize - 1) / 64) + 1;
+        int mapBitsLength = ((actualBlockSize - 1) / 64) + 1;
         ImmutableArray<Bits64> mapBits = ImmutableArray.Create<Bits64>(new Bits64[mapBitsLength]);
 
-        return new FieldMap(blockSize, mapBits, Errors, Fields);
+        return new FieldMap(actualBlockSize, mapBits, Errors, Fields);
     }
 
-    public FieldMap InitBlock<TBlock>() where TBlock : struct, IMemBlock
+    public FieldMap InitBlock<TBlock>(int modelBlockSize) where TBlock : struct, IMemBlock
     {
 #if NET5_0_OR_GREATER
-        int blockSize = TBlock.BlockTypeSize();
+        int actualBlockSize = TBlock.BlockTypeSize();
 #else
         IMemBlock temp = new TBlock();
-        int blockSize = temp.BlockSize;
+        int actualBlockSize = temp.BlockSize;
 #endif
-        return this.InitBlock(blockSize);
+        return this.InitBlock(actualBlockSize, modelBlockSize);
     }
 
     public FieldMap AddField<T>(string name, int? sizeInBytes = null)

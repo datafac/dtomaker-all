@@ -16,7 +16,7 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>();
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(GetRegisteredBlockSize<ICoupleBase>());
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -87,7 +87,7 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>();
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(GetRegisteredBlockSize<ICouple<T1, T2>>());
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
@@ -175,7 +175,7 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>();
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(GetRegisteredBlockSize<IMyCoupleA>());
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;

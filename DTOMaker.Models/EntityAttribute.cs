@@ -16,10 +16,16 @@ namespace DTOMaker.Models
         /// </summary>
         public readonly Guid EEId;
 
-        public EntityAttribute(int entityId, string? eeidText = null)
+        /// <summary>
+        /// todo
+        /// </summary>
+        public readonly int BlockSize;
+
+        public EntityAttribute(int entityId, string? eeidText = null, int blockSize = 0)
         {
             EntityId = entityId;
             EEId = Guid.TryParse(eeidText, out var eeid) ? eeid : Guid.Empty;
+            BlockSize = blockSize < 0 ? 0 : blockSize;
         }
     }
 }

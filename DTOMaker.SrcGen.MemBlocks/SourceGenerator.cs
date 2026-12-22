@@ -14,10 +14,10 @@ namespace DTOMaker.SrcGen.MemBlocks
     public sealed class SourceGenerator : SourceGeneratorBase
     {
         private static readonly DiagnosticDescriptor DME05 = new DiagnosticDescriptor(nameof(DME05),
-            "Invalid entity length", "The entity length must be a whole power of 2 between 0 and 8192", DiagnosticCategory.Design, DiagnosticSeverity.Error, true);
+            "Invalid entity length", "The entity length must be a whole power of 2 between 0 and 8192 (bytes)", DiagnosticCategory.Design, DiagnosticSeverity.Error, true);
 
         private static readonly DiagnosticDescriptor DME06 = new DiagnosticDescriptor(nameof(DME06),
-            "Invalid member length", "The member length must be a whole power of 2 between 1 and 1024", DiagnosticCategory.Design, DiagnosticSeverity.Error, true);
+            "Invalid member length", "The member length must be a whole power of 2 between 1 and 1024 (bytes)", DiagnosticCategory.Design, DiagnosticSeverity.Error, true);
 
         private static readonly DiagnosticDescriptor DME07 = new DiagnosticDescriptor(nameof(DME07),
             "Invalid member offset", "The member offset must be zero or greater", DiagnosticCategory.Design, DiagnosticSeverity.Error, true);

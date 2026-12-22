@@ -16,7 +16,7 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>();
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(GetRegisteredBlockSize<INumberBase>());
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -85,7 +85,7 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 
     // ==================== fields begin ========================================
     private BlockB008 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB008>();
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB008>(GetRegisteredBlockSize<IFloatNumber>());
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
@@ -170,7 +170,7 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
 
     // ==================== fields begin ========================================
     private BlockB008 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB008>();
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB008>(GetRegisteredBlockSize<IWholeNumber>());
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated

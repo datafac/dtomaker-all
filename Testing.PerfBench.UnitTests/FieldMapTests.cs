@@ -51,7 +51,7 @@ namespace Testing.PerfBench.UnitTests
         [InlineData(64, 16, 1024, 16)]
         public void BinaryLayout_AddFields(int fieldSize, int count, int blockSize, int mapBitsLength)
         {
-            var map = FieldMap.Empty.InitBlock(blockSize);
+            var map = FieldMap.Empty.InitBlock(blockSize, blockSize);
             for (int i = 0; i < count; i++)
             {
                 map = map.AllocateFieldBytes($"test_{i}", fieldSize, out var _);
@@ -72,7 +72,7 @@ namespace Testing.PerfBench.UnitTests
         [InlineData(64, 16, 1024, 16)]
         public void Block64Layout_AddFields(int fieldSize, int count, int blockSize, int mapBitsLength)
         {
-            var map = FieldMap.Empty.InitBlock(blockSize);
+            var map = FieldMap.Empty.InitBlock(blockSize, blockSize);
             for (int i = 0; i < count; i++)
             {
                 map = map.AllocateFieldBytes("test", fieldSize, out var _);
@@ -110,7 +110,7 @@ namespace Testing.PerfBench.UnitTests
         [InlineData(1024, 8, 8192, 128)]
         public void Block64Layout_CheckGrowth(int fieldSize, int count, int blockSize, int mapBitsLength)
         {
-            var map = FieldMap.Empty.InitBlock(blockSize);
+            var map = FieldMap.Empty.InitBlock(blockSize, blockSize);
             for (int i = 0; i < count; i++)
             {
                 map = map.AllocateFieldBytes("test", fieldSize, out var _);
@@ -125,7 +125,7 @@ namespace Testing.PerfBench.UnitTests
         [InlineData(1024, 9, 8192, 128)]
         public void Block64Layout_CheckMaxBlockSize(int fieldSize, int count, int blockSize, int mapBitsLength)
         {
-            var map = FieldMap.Empty.InitBlock(blockSize);
+            var map = FieldMap.Empty.InitBlock(blockSize, blockSize);
             for (int i = 0; i < count; i++)
             {
                 map = map.AllocateFieldBytes($"test_{i}", fieldSize, out var _);
