@@ -24,7 +24,6 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-    //remove private Memory<byte> _memory = new byte[BlockLength]
 
     // ==================== fields end ========================================
 
@@ -104,7 +103,6 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = NumberBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-    //remove private Memory<byte> _memory = new byte[BlockLength]
 
     // ==================== fields end ========================================
 
@@ -189,7 +187,6 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = NumberBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-    //remove private Memory<byte> _memory = new byte[BlockLength]
 
     // ==================== fields end ========================================
 

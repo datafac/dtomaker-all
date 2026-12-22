@@ -12,8 +12,8 @@ public abstract class SpanReaderWriterBase
 public abstract class SpanReaderWriter<T> : SpanReaderWriterBase
 {
     // todo remove these 2 legacy methods
-    public T ReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset) => OnReadFromSpan(block.Span, valueOffset, valueLength, flagsOffset);
-    public void WriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, T value) => OnWriteToSpan(block.Span, valueOffset, valueLength, flagsOffset, value);
+    //public T ReadFrom(ReadOnlyMemory<byte> block, int valueOffset, int valueLength, int flagsOffset) => OnReadFromSpan(block.Span, valueOffset, valueLength, flagsOffset);
+    //public void WriteTo(Memory<byte> block, int valueOffset, int valueLength, int flagsOffset, T value) => OnWriteToSpan(block.Span, valueOffset, valueLength, flagsOffset, value);
 
     // span-based methods
     protected abstract T OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset);

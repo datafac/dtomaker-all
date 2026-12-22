@@ -32,18 +32,18 @@ public sealed class FieldDefn<T> : FieldDefnBase
     {
     }
     public FieldDefn<T> WithValueOffset(int offset) => new FieldDefn<T>(Name, offset, ValueLength, IsNullable, FlagsOffset, _codec);
-    public T ReadFrom(ReadOnlyMemory<byte> source)
-    {
-        return _codec.ReadFrom(source, ValueOffset, ValueLength, FlagsOffset);
-    }
+    //public T ReadFrom(ReadOnlyMemory<byte> source)
+    //{
+    //    return _codec.ReadFrom(source, ValueOffset, ValueLength, FlagsOffset);
+    //}
     public T ReadFromSpan(ReadOnlySpan<byte> source)
     {
         return _codec.ReadFromSpan(source, ValueOffset, ValueLength, FlagsOffset);
     }
-    public void WriteTo(Memory<byte> target, T value)
-    {
-        _codec.WriteTo(target, ValueOffset, ValueLength, FlagsOffset, value);
-    }
+    //public void WriteTo(Memory<byte> target, T value)
+    //{
+    //    _codec.WriteTo(target, ValueOffset, ValueLength, FlagsOffset, value);
+    //}
     public void WriteToSpan(Span<byte> target, T value)
     {
         _codec.WriteToSpan(target, ValueOffset, ValueLength, FlagsOffset, value);

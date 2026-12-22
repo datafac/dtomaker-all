@@ -24,7 +24,6 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-    //remove private Memory<byte> _memory = new byte[BlockLength]
 
     // ==================== fields end ========================================
 
@@ -117,7 +116,6 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = CoupleBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-    //remove private Memory<byte> _memory = new byte[BlockLength]
 
     // ==================== fields end ========================================
 
@@ -183,7 +181,6 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = Couple<int, string>.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-    //remove private Memory<byte> _memory = new byte[BlockLength]
 
     // ==================== fields end ========================================
 
