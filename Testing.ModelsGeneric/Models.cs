@@ -1,5 +1,9 @@
-﻿using DTOMaker.Models;
+﻿using DataFac.Storage;
+using DTOMaker.Models;
 using DTOMaker.Runtime;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Testing.ModelsGeneric;
 
@@ -26,26 +30,66 @@ public interface IMyCoupleB : IEntityBase
     [Member(1)] IPackable<ICouple<int, string>> Pair { get; set; }
 }
 
-//[Entity(12, "e370f741-d124-49d7-9cb4-4c1aee6eb9f7", 0)]
-//public interface IBinaryTreeBase : IEntityBase
-//{
-//}
+[Entity(15, "e370f741-d124-49d7-9cb4-4c1aee6eb9f7", 0)]
+public interface IBinaryTreeBase : IEntityBase
+{
+}
 
-//[Entity(13, "0f03950d-8e99-449f-a85e-5fc48d47e9e0", 256)]
-//public interface IBinaryTree256<TKey, TValue> : IBinaryTreeBase
-//{
-//    int Count { get; set; }
-//    byte Depth { get; set; }
-//    TKey Key { get; set; }
-//    TValue Value { get; set; }
-//    IPackable<IBinaryTree256<TKey, TValue>> Left { get; set; }
-//    IPackable<IBinaryTree256<TKey, TValue>> Right { get; set; }
-//}
+[Entity(16, "0f03950d-8e99-449f-a85e-5fc48d47e9e0", 256)]
+public interface IBinaryTree256<TKey, TValue> : IBinaryTreeBase
+{
+    int Count { get; set; }
+    byte Depth { get; set; }
+    TKey Key { get; set; }
+    TValue Value { get; set; }
+    IPackable<IBinaryTree256<TKey, TValue>> Left { get; set; }
+    IPackable<IBinaryTree256<TKey, TValue>> Right { get; set; }
+}
 
-//[Entity(14, "4a73287a-a3d8-4d3e-9cb3-ecb33ff2e1f2", 0)]
-//public interface IMyBinaryTreeBase : IBinaryTree256<string, IPackable<IVariant>>
-//{
-//}
+[Entity(17, "4a73287a-a3d8-4d3e-9cb3-ecb33ff2e1f2", 0)]
+public interface IMyBinaryTree : IBinaryTree256<int, string>
+{
+}
+
+public static class BinaryTreeExtensions
+{
+    public static async ValueTask<(bool found, TValue? value)> Get<TKey, TValue>(this IBinaryTree256<TKey, TValue>? tree, TKey key, IBlobStore blobStore, CancellationToken cancellation)
+        where TKey : notnull, IComparable<TKey>
+    {
+        if (tree is null) return (false, default);
+        int comparison = tree.Key.CompareTo(key);
+        if (comparison == 0) return (true, tree.Value);
+        if ((comparison > 0))
+        {
+            // go left
+            var lTree = tree.Left;
+            if (!lTree.HasValue && lTree.IsPacked)
+            {
+                lTree = await lTree.Unpack(blobStore, cancellation);
+            }
+            if (lTree.HasValue)
+            {
+                return await lTree.Value.Get(key, blobStore, cancellation);
+            }
+        }
+        else
+        {
+            // go right
+            var rTree = tree.Right;
+            if (!rTree.HasValue && rTree.IsPacked)
+            {
+                rTree = await rTree.Unpack(blobStore, cancellation);
+            }
+            if (rTree.HasValue)
+            {
+                return await rTree.Value.Get(key, blobStore, cancellation);
+            }
+        }
+        return (false, default);
+    }
+}
+
+
 
 //[Entity(12)]
 //public interface IVector8<T> : IEntityBase

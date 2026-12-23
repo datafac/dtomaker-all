@@ -51,7 +51,7 @@ public interface IPackableOld : IEntityBase
 public interface IPackable<TPublic> where TPublic : class
 {
     bool IsPacked { get; }
-    bool HasValue { get; }
+    bool HasValue { get; } // todo rename IsUnpacked
     TPublic? Value { get; }
     ReadOnlyMemory<byte> Memory { get; }
 
