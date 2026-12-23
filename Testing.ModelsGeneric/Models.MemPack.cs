@@ -91,3 +91,49 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
     }
 }
 
+[MemoryPackable]
+public sealed partial class MyCoupleB : Couple<int, string>, IMyCoupleB, IEquatable<MyCoupleB>, IBinarySerializable<MyCoupleB>
+{
+    public const int EntityId = 11;
+
+    [MemoryPackInclude] private ReadOnlyMemory<byte> _packed_Entity { get; set; } = ReadOnlyMemory<byte>.Empty;
+
+    [MemoryPackIgnore]
+    public IPackable<ICouple<int, string>> Pair
+    {
+        get => new PackableEntity<ICouple<int, string>, MyCoupleA>(_packed_Entity.Span);
+        set => _packed_Entity = IfNotFrozen(value.Memory);
+    }
+
+    [MemoryPackConstructor]
+    public MyCoupleB() { }
+    public MyCoupleB(MyCoupleB source) : base(source) { Pair = source.Pair; }
+    protected override IEntityBase OnShallowCopy() => new MyCoupleB(this);
+
+    public bool Equals(MyCoupleB? other)
+    {
+        if (ReferenceEquals(this, other)) return true;
+        if (other is null) return false;
+        if (!base.Equals(other)) return false;
+        return true;
+    }
+
+    public override bool Equals(object? obj) => obj is MyCoupleB other && Equals(other);
+    public override int GetHashCode()
+    {
+        HashCode hasher = new();
+        hasher.Add(base.GetHashCode());
+        hasher.Add(typeof(MyCoupleB));
+        return hasher.ToHashCode();
+    }
+
+    protected override ReadOnlyMemory<byte> OnSerialize()
+    {
+        return MemoryPackSerializer.Serialize<MyCoupleB>(this);
+    }
+    public static MyCoupleB DeserializeFrom(ReadOnlySpan<byte> source)
+    {
+        return MemoryPackSerializer.Deserialize<MyCoupleB>(source) ?? throw new InvalidDataException();
+    }
+}
+

@@ -23,8 +23,29 @@ public interface IMyCoupleA : ICouple<int, string>
 [Entity(10, "25326b48-cfd3-4119-b55d-65127b3c444e", 64)]
 public interface IMyCoupleB : IEntityBase
 {
-    [Member(1)] IPackable<IMyCoupleA> Pair { get; set; }
+    [Member(1)] IPackable<ICouple<int, string>> Pair { get; set; }
 }
+
+//[Entity(12, "e370f741-d124-49d7-9cb4-4c1aee6eb9f7", 0)]
+//public interface IBinaryTreeBase : IEntityBase
+//{
+//}
+
+//[Entity(13, "0f03950d-8e99-449f-a85e-5fc48d47e9e0", 256)]
+//public interface IBinaryTree256<TKey, TValue> : IBinaryTreeBase
+//{
+//    int Count { get; set; }
+//    byte Depth { get; set; }
+//    TKey Key { get; set; }
+//    TValue Value { get; set; }
+//    IPackable<IBinaryTree256<TKey, TValue>> Left { get; set; }
+//    IPackable<IBinaryTree256<TKey, TValue>> Right { get; set; }
+//}
+
+//[Entity(14, "4a73287a-a3d8-4d3e-9cb3-ecb33ff2e1f2", 0)]
+//public interface IMyBinaryTreeBase : IBinaryTree256<string, IPackable<IVariant>>
+//{
+//}
 
 //[Entity(12)]
 //public interface IVector8<T> : IEntityBase

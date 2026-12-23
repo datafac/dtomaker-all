@@ -29,8 +29,10 @@ namespace Testing.PerfBench.UnitTests
         [Fact] public async ValueTask Roundtrip_PolyBase_MemBlox2() => _ = await new Roundtrip04_PolyBase(true).MemBlox2();
         [Fact] public async ValueTask Roundtrip_PolyBase_JsonSystemText() => _ = await new Roundtrip04_PolyBase(true).JsonSystemText();
 
-        [Fact] public async ValueTask Roundtrip_Generic_MemoryPack() => _ = await new Roundtrip05_Generic(true).MemoryPack();
-        [Fact] public async ValueTask Roundtrip_Generic_MemBlox2() => _ = await new Roundtrip05_Generic(true).MemBlox2();
+        [Fact] public async ValueTask Roundtrip_Generic_MemoryPackA() => _ = await new Roundtrip05_Generic(true).MemoryPackA();
+        [Fact] public async ValueTask Roundtrip_Generic_MemoryPackB() => _ = await new Roundtrip05_Generic(true).MemoryPackB();
+        [Fact] public async ValueTask Roundtrip_Generic_MemBlox2A() => _ = await new Roundtrip05_Generic(true).MemBlox2A();
+        [Fact] public async ValueTask Roundtrip_Generic_MemBlox2B() => _ = await new Roundtrip05_Generic(true).MemBlox2B();
 
         [Fact] public async ValueTask Roundtrip_Large_MemoryPack() => _ = await new Roundtrip06_Large(true).MemoryPack();
         [Fact] public async ValueTask Roundtrip_Large_MsgPack2() => _ = await new Roundtrip06_Large(true).MsgPack2();

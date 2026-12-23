@@ -240,3 +240,89 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
         return hasher.ToHashCode();
     }
 }
+
+public sealed partial class MyCoupleB : EntityBase, IMyCoupleB, IEquatable<MyCoupleB>, IBinarySerializable<MyCoupleB>
+{
+    public new const int EntityId = 10;
+    private static readonly string? RegistrationError = RegisterEntity<IMyCoupleB, MyCoupleB>(EntityId);
+
+    // ==================== fields begin ========================================
+    private BlockB064 _block = default;
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(GetRegisteredBlockSize<IMyCoupleB>());
+
+    // -------------------- Field001 ----------------------------------------
+    private static readonly int? Field001_Size = null; // todo generated
+    private static readonly FieldMap Field001_Map = Field000_Map.AddField<IPackable<ICouple<int, string>>>("Item1", Field001_Size);
+    private static readonly FieldDefn<IPackable<ICouple<int, string>>> Field001_Def = (FieldDefn<IPackable<ICouple<int, string>>>)Field001_Map.GetLastField();
+
+    public IPackable<ICouple<int, string>> Pair
+    {
+        get => Field001_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
+        set => Field001_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
+    }
+
+    // -------------------- fields end ----------------------------------------
+    private static readonly FieldMap Field999_Map = Field001_Map;
+    private static readonly string? FirstMapError = Field999_Map.GetFirstError(RegistrationError);
+    public new static readonly int BlockLength = Field999_Map.BlockSize;
+    public new static readonly int BlockOffset = EntityBase.TotalLength;
+    public new static readonly int TotalLength = BlockOffset + BlockLength;
+
+    // ==================== fields end ========================================
+
+    protected override IEntityBase OnShallowCopy() => new MyCoupleB(this);
+
+    public MyCoupleB() : base(MyCoupleB.EntityId)
+    {
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleB), FirstMapError);
+    }
+    public MyCoupleB(ReadOnlySpan<byte> source) : base(MyCoupleB.EntityId, source)
+    {
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleB), FirstMapError);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
+
+    public MyCoupleB(MyCoupleB source) : base(source)
+    {
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleB), FirstMapError);
+        _block = source._block;
+    }
+
+    protected override void OnSerialize(Span<byte> target)
+    {
+        base.OnSerialize(target);
+        _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
+    }
+
+    protected override ReadOnlyMemory<byte> OnOuterSerialize()
+    {
+        Memory<byte> buffer = new byte[TotalLength];
+        OnSerialize(buffer.Span);
+        return buffer;
+    }
+
+    public static MyCoupleB DeserializeFrom(ReadOnlySpan<byte> source)
+    {
+        // todo check entityid
+        return new MyCoupleB(source);
+    }
+
+    public bool Equals(MyCoupleB? other)
+    {
+        if (ReferenceEquals(this, other)) return true;
+        if (other is null) return false;
+        if (!base.Equals(other)) return false;
+        if (!_block.Equals(other._block)) return false;
+        return true;
+    }
+
+    public override bool Equals(object? obj) => obj is MyCoupleB other && Equals(other);
+    public override int GetHashCode()
+    {
+        HashCode hasher = new();
+        hasher.Add(base.GetHashCode());
+        hasher.Add(typeof(MyCoupleB));
+        hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
+        return hasher.ToHashCode();
+    }
+}
