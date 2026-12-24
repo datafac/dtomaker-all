@@ -62,7 +62,7 @@ and can be safely shared across threads without locking.
 
 ### Built-in converters
 - Common types such as: DateTime, TimeSpan, BitArray and many others
-- System.Numerics: Complex, Vector2, vector3, etc.
+- System.Numerics: Complex, Vector2, Vector3, etc.
 - NodaTime
 - UOM
 
@@ -79,7 +79,6 @@ and can be safely shared across threads without locking.
   runtime libraries. You can choose which ones to use by referencing the appropriate source 
   generator and runtime library in your project.
   - JSON (System.Text.Json)
-  - MessagePack 4.x
   - MemBlox2
 
 ## Example
@@ -147,25 +146,23 @@ You can [contribute via GitHub Sponsors](https://github.com/sponsors/Psiman62).
   improve performance when working with large object graphs where only a small portion of 
   the data changes between serializations. All DTOs implement incremental serialization via 
   the IPackable interface.
-- support for generic types: you can now define generic models i.e. models with generic 
+- limited support for generic types: you can now define generic models i.e. entities with generic 
   member types. This can be useful for implementing generic patterns in your models, such as specialized
-  collections, that can be handled generically. There are limitations however.
+  collections, that can be handled generically.
 - MemBlox2: a new serialization format that is incredibly fast.
-- MessagePack 4.x
 ### What's not in V3
 - support for Json.NET (NewtonSoft)
-- MemBlocks (V1).
+- MemBlocks (V1)
+- MsgPack2
 
 ## Coming later
 - more collection types
 - reference type converters
 - generators for records and plain classes
-- MessagePack 3.x generator
 - Orleans generators
 - Protobuf.Net generators
 - model.json generation
 - command-line alternative
-- logical value equality
 
 # License
 This project is licensed under the Apache-2.0 License - see the [LICENSE](LICENSE) file for details.
