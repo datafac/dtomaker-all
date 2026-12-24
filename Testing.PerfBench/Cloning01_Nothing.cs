@@ -40,20 +40,6 @@ public class Cloning01_Nothing
     }
 
     [Benchmark]
-    public async ValueTask<long> MsgPack2()
-    {
-        var orig = new Testing.ModelsBasic.MsgPack2.Nothing();
-        orig.Freeze();
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MsgPack2.Nothing;
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return 1;
-    }
-
-    [Benchmark]
     public async ValueTask<long> MemBlox2()
     {
         var orig = new Testing.ModelsBasic.MemBlox2.Nothing();

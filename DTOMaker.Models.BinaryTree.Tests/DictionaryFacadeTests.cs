@@ -18,11 +18,6 @@ public class DictionaryFacadeTests
                 {
                     return new Dictionary<string, IVarBase>();
                 }
-            case ImplKind.MsgPack2:
-                {
-                    var node = new TestOrg.TestApp.Models.MsgPack2.VarSet();
-                    return new DictionaryFacade<string, IVarBase, TestOrg.TestApp.Models.MsgPack2.VarSetNode>(() => node.Root, n => node.Root = n);
-                }
             case ImplKind.JsonSystemText:
                 {
                     var node = new TestOrg.TestApp.Models.JsonSystemText.VarSet();
@@ -39,8 +34,6 @@ public class DictionaryFacadeTests
         {
             case ImplKind.Reference:
                 return new TestOrg.TestApp.Models.MemBlocks.VarString() { Value = "someString" };
-            case ImplKind.MsgPack2:
-                return new TestOrg.TestApp.Models.MsgPack2.VarString() { Value = "someString" };
             case ImplKind.JsonSystemText:
                 return new TestOrg.TestApp.Models.JsonSystemText.VarString() { Value = "someString" };
             default:
@@ -51,7 +44,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.MsgPack2)]
     public void Writable00_Create(ImplKind kind)
     {
         // act
@@ -67,7 +59,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.MsgPack2)]
     public void Writable01_Add(ImplKind kind)
     {
         // arrange
@@ -89,7 +80,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.MsgPack2)]
     public void Writable02_AddAgain(ImplKind kind)
     {
         // arrange
@@ -113,7 +103,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.MsgPack2)]
     public void Writable03_Remove(ImplKind kind)
     {
         // arrange
@@ -136,7 +125,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.MsgPack2)]
     public void Writable04_RemoveAgain(ImplKind kind)
     {
         // arrange
@@ -160,7 +148,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.MsgPack2)]
     public void Writable05_AddMany(ImplKind kind)
     {
         // arrange
@@ -183,7 +170,6 @@ public class DictionaryFacadeTests
     [Theory]
     [InlineData(ImplKind.Reference)]
     [InlineData(ImplKind.JsonSystemText)]
-    [InlineData(ImplKind.MsgPack2)]
     public void Writable06_Clear(ImplKind kind)
     {
         // arrange

@@ -60,21 +60,6 @@ namespace TestOrg.TestApp.Models.JsonSystemText
         }
     }
 }
-namespace TestOrg.TestApp.Models.MsgPack2
-{
-    public partial class VarSetNode : IBinaryTree<string, IVarBase, VarSetNode>
-    {
-        IVarBase IBinaryTree<string, IVarBase, VarSetNode>.Value
-        {
-            get => Value;
-            set => Value = value is VarBase concrete
-                    ? VarBase.CreateFrom(concrete)
-                    : value is IVarBase contract
-                        ? VarBase.CreateFrom(contract)
-                        : throw new ArgumentException($"Unexpected argument: '{value}' [{value.GetType().Name}]", nameof(value));
-        }
-    }
-}
 namespace TestOrg.TestApp.Models.MemBlocks
 {
     public partial class VarSetNode : IBinaryTree<string, IVarBase, VarSetNode>

@@ -22,7 +22,6 @@ namespace DTOMaker.Models.BinaryTree.Tests
         [InlineData("cab", 3)]
         [InlineData("dbacfeg", 3)]
         [InlineData("abcdefg", 3)]
-        //[InlineData(ImplKind.MsgPack2, "abcdefg", 3)]
         //[InlineData(ImplKind.MemBlocks, "abcdefg", 3)]
         public void AddValues(string order, byte maxDepth)
         {
@@ -82,7 +81,6 @@ namespace DTOMaker.Models.BinaryTree.Tests
         [InlineData("dbfaceg", "acegbf", 1)]
         [InlineData("dbfaceg", "acegbfd", 0)]
         // other serializers
-        //[InlineData(ImplKind.MsgPack2, "dbfaceg", "acegbfd", 0)]
         //[InlineData(ImplKind.MemBlocks, "dbfaceg", "acegbfd", 0)]
         public void RemoveValues(string addOrder, string removeOrder, byte maxDepth)
         {

@@ -2,7 +2,6 @@
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Order;
 using DataFac.Storage.Testing;
-using DTOMaker.Runtime.MsgPack2;
 using MemoryPack;
 using System;
 using System.Threading;
@@ -63,25 +62,6 @@ public class Roundtrip04_PolyBase
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
             if (copy is not ModelsPolymorphic.MemBlox2.FloatNumber) throw new Exception("Roundtrip entity is not correct type!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return buffer.Length;
-    }
-
-    [Benchmark]
-    public async ValueTask<long> MsgPack2()
-    {
-        var orig = new ModelsPolymorphic.MsgPack2.FloatNumber
-        {
-            Value = Math.PI
-        };
-        orig.Freeze();
-        var buffer = orig.SerializeToMessagePack<ModelsPolymorphic.MsgPack2.NumberBase>();
-        var copy = buffer.DeserializeFromMessagePack<ModelsPolymorphic.MsgPack2.NumberBase>();
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (copy is not ModelsPolymorphic.MsgPack2.FloatNumber) throw new Exception("Roundtrip entity is not correct type!");
             if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
         }
         return buffer.Length;

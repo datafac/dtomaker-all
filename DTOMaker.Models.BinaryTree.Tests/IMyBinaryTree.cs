@@ -91,10 +91,6 @@ namespace TestOrg.TestApp.Models.JsonSystemText
 
     //}
 }
-namespace TestOrg.TestApp.Models.MsgPack2
-{
-    public partial class MyBinaryTree : IBinaryTree<string, long, MyBinaryTree> { }
-}
 namespace TestOrg.TestApp.Models.MemBlocks
 {
     public partial class MyBinaryTree : IBinaryTree<string, long, MyBinaryTree> { }

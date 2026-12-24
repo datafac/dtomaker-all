@@ -2,7 +2,6 @@
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Order;
 using DataFac.Storage.Testing;
-using DTOMaker.Runtime.MsgPack2;
 using MemoryPack;
 using System;
 using System.Threading;
@@ -43,25 +42,6 @@ public class Roundtrip06_Large
         orig.Freeze();
         var buffer = MemoryPackSerializer.Serialize<Testing.ModelsBasic.MemPack.Large>(orig);
         var copy = MemoryPackSerializer.Deserialize<Testing.ModelsBasic.MemPack.Large>(buffer);
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return buffer.Length;
-    }
-
-    [Benchmark]
-    public async ValueTask<long> MsgPack2()
-    {
-        var orig = new Testing.ModelsBasic.MsgPack2.Large();
-        orig.Field1 = testValue1;
-        orig.Field2 = testValue2;
-        orig.Field3 = testValue3;
-        orig.Field4 = testValue4;
-        orig.Freeze();
-        var buffer = orig.SerializeToMessagePack<Testing.ModelsBasic.MsgPack2.Large>();
-        var copy = buffer.DeserializeFromMessagePack<Testing.ModelsBasic.MsgPack2.Large>();
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
