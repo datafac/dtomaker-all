@@ -20,7 +20,7 @@ namespace MyOrg.Model2.JsonSystemText
     public partial class MyDTO : DTOMaker.Runtime.JsonSystemText.EntityBase, MyOrg.Model2.IMyDTO, IEquatable<MyDTO>
     {
 
-        protected override int OnGetEntityId() => 3;
+        protected override Guid OnGetExtEntId() => 3;
 
         private static MyDTO CreateEmpty()
         {
@@ -49,12 +49,12 @@ namespace MyOrg.Model2.JsonSystemText
             };
         }
 
-        public new static MyDTO CreateNewFromId(int entityId)
+        public new static MyDTO CreateNewFromId(Guid extEntId)
         {
-            if (entityId == 3) return new MyDTO();
-            return entityId switch
+            if (extEntId == 3) return new MyDTO();
+            return extEntId switch
             {
-                _ => throw new InvalidOperationException($"EntityId '{entityId}' is not valid.")
+                _ => throw new InvalidOperationException($"ExtEntId '{extEntId}' is not valid.")
             };
         }
 

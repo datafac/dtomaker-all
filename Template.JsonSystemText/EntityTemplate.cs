@@ -33,7 +33,7 @@ namespace T_MemberTypeImplSpace_
 {
     public class T_MemberTypeImplName_ : EntityBase, T_MemberTypeIntfSpace_.T_MemberTypeIntfName_, IEquatable<T_MemberTypeImplName_>
     {
-        protected override int OnGetEntityId() => 3;
+        protected override Guid OnGetExtEntId() => new Guid("61f1fd7e-b747-4825-8af5-c7ef40df1767");
 
         private static T_MemberTypeImplName_ CreateEmpty()
         {
@@ -87,10 +87,16 @@ namespace T_MemberTypeImplSpace_
 namespace T_BaseImplNameSpace_
 {
     [JsonPolymorphic]
-    [JsonDerivedType(typeof(T_ImplNameSpace_.T_EntityImplName_), 1)]
+    [JsonDerivedType(typeof(T_ImplNameSpace_.T_EntityImplName_), T_ImplNameSpace_.T_EntityImplName_.ExtEntIdAsStr)]
     public class T_BaseImplName_ : EntityBase, T_BaseIntfNameSpace_.T_BaseIntfName_, IEquatable<T_BaseImplName_>
     {
-        protected override int OnGetEntityId() => 2;
+        //##if (false) {
+        private const string T_ExtEntIdConst_ = "0d1d5d4a-acbf-4a57-af24-c6c3366c9197";
+        //##}
+
+        private const string ExtEntIdAsStr = T_ExtEntIdConst_;
+        private static readonly Guid _extEntId = new Guid(T_ExtEntIdConst_);
+        protected override Guid OnGetExtEntId() => _extEntId;
 
         private static T_BaseImplName_ CreateEmpty()
         {
@@ -124,23 +130,27 @@ namespace T_BaseImplNameSpace_
 //##}
 namespace T_ImplNameSpace_
 {
+    //##if (false) {
+    //##}
     //##if (entity.DerivedEntities.Count > 0) {
     [JsonPolymorphic]
     //##foreach (var derived in entity.DerivedEntities) {
     //##using var _ = NewScope(derived);
-    [JsonDerivedType(typeof(T_ImplNameSpace_.T_EntityImplName_), T_EntityId_)]
+    [JsonDerivedType(typeof(T_ImplNameSpace_.T_EntityImplName_), T_EntityImplName_.ExtEntIdAsStr)]
     //##}
     //##}
     public partial class T_EntityImplName_ : T_BaseImplNameSpace_.T_BaseImplName_, T_IntfNameSpace_.T_EntityIntfName_, IEquatable<T_EntityImplName_>
     {
         //##if (false) {
+        private const string T_ExtEntIdConst_ = "014ca5d0-c657-4cd7-ad3b-2c31393f7c14";
         private const string T_MemberObsoleteMessage_ = null;
         private const bool T_MemberObsoleteIsError_ = false;
         private const int T_MemberDefaultValue_ = 0;
-        private const int T_EntityId_ = 999;
         //##}
 
-        protected override int OnGetEntityId() => T_EntityId_;
+        public const string ExtEntIdAsStr = T_ExtEntIdConst_;
+        private static readonly Guid _extEntId = new Guid(T_ExtEntIdConst_);
+        protected override Guid OnGetExtEntId() => _extEntId;
 
         private static T_EntityImplName_ CreateEmpty()
         {
@@ -177,16 +187,16 @@ namespace T_ImplNameSpace_
             };
         }
 
-        public new static T_EntityImplName_ CreateNewFromId(int entityId)
+        public new static T_EntityImplName_ CreateNewFromId(Guid extEntId)
         {
-            if (entityId == T_EntityId_) return new T_EntityImplName_();
-            return entityId switch
+            if (extEntId == _extEntId) return new T_EntityImplName_();
+            return extEntId.ToString("D") switch
             {
-                //##foreach(var derived in entity.DerivedEntities.OrderBy(e => e.EntityId)) {
+                //##foreach(var derived in entity.DerivedEntities.OrderBy(e => e.ExtEntId)) {
                 //##using var _ = NewScope(derived);
-                T_EntityId_ => new T_ImplNameSpace_.T_EntityImplName_(),
+                "T_ExtEntId_" => new T_ImplNameSpace_.T_EntityImplName_(),
                 //##}
-                _ => throw new InvalidOperationException($"EntityId '{entityId}' is not valid.")
+                _ => throw new InvalidOperationException($"ExtEntId '{extEntId:D}' is not valid.")
             };
         }
 

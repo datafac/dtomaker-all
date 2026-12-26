@@ -24,7 +24,7 @@ namespace MyOrg.Models.JsonSystemText
         // - MyPoco1
         // - Poco_2_String_Octets
 
-        protected override int OnGetEntityId() => 112199;
+        protected override Guid OnGetExtEntId() => 112199;
 
         private static Base_1_Octets CreateEmpty()
         {

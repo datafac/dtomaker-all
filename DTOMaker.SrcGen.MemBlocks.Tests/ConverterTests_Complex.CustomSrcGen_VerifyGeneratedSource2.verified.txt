@@ -98,15 +98,15 @@ namespace MyOrg.Models.MemBlocks
         public new static MyDTO DeserializeFrom(ReadOnlyMemory<byte> buffer)
         {
             var metadata = new EntityMetadata(buffer);
-            if (metadata.EntityId == 1) return new MyOrg.Models.MemBlocks.MyDTO(buffer);
-            return metadata.EntityId switch
+            if (metadata.ExtEntId == 1) return new MyOrg.Models.MemBlocks.MyDTO(buffer);
+            return metadata.ExtEntId switch
             {
-                _ => throw new InvalidDataException($"Header contains unexpected entity id: {metadata.EntityId}")
+                _ => throw new InvalidDataException($"Header contains unexpected entity id: {metadata.ExtEntId}")
             };
         }
 
         /// <inheritdoc/>
-        protected override int OnGetEntityId() => 1;
+        protected override Guid OnGetExtEntId() => 1;
         /// <inheritdoc/>
         protected override IEntityBase OnShallowCopy() => new MyDTO(this);
 

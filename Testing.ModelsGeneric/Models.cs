@@ -7,35 +7,35 @@ using System.Threading.Tasks;
 
 namespace Testing.ModelsGeneric;
 
-[Entity(7, "b1ca60c0-3eb1-42d4-96d6-cdcb3461064e", 0)]
+[Entity("b1ca60c0-3eb1-42d4-96d6-cdcb3461064e", 0)]
 public interface ICoupleBase : IEntityBase
 {
 }
 
-[Entity(8, "ffa5e12d-ac78-4eab-bfb7-dfdf33f0aae4", 64)]
+[Entity("ffa5e12d-ac78-4eab-bfb7-dfdf33f0aae4", 64)]
 public interface ICouple<T1, T2> : ICoupleBase
 {
     [Member(1)] T1 Item1 { get; set; }
     [Member(2)] T2 Item2 { get; set; }
 }
 
-[Entity(9, "a88982ff-d139-4e7f-b49d-45c43be26789", 0)]
+[Entity("a88982ff-d139-4e7f-b49d-45c43be26789", 0)]
 public interface IMyCoupleA : ICouple<int, string>
 {
 }
 
-[Entity(10, "25326b48-cfd3-4119-b55d-65127b3c444e", 64)]
+[Entity("25326b48-cfd3-4119-b55d-65127b3c444e", 64)]
 public interface IMyCoupleB : IEntityBase
 {
     [Member(1)] IPackable<ICouple<int, string>> Pair { get; set; }
 }
 
-[Entity(15, "e370f741-d124-49d7-9cb4-4c1aee6eb9f7", 0)]
+[Entity("e370f741-d124-49d7-9cb4-4c1aee6eb9f7", 0)]
 public interface IBinaryTreeBase : IEntityBase
 {
 }
 
-[Entity(16, "0f03950d-8e99-449f-a85e-5fc48d47e9e0", 256)]
+[Entity("0f03950d-8e99-449f-a85e-5fc48d47e9e0", 256)]
 public interface IBinaryTree256<TKey, TValue> : IBinaryTreeBase
 {
     int Count { get; set; }
@@ -46,7 +46,7 @@ public interface IBinaryTree256<TKey, TValue> : IBinaryTreeBase
     IPackable<IBinaryTree256<TKey, TValue>> Right { get; set; }
 }
 
-[Entity(17, "4a73287a-a3d8-4d3e-9cb3-ecb33ff2e1f2", 0)]
+[Entity("4a73287a-a3d8-4d3e-9cb3-ecb33ff2e1f2", 0)]
 public interface IMyBinaryTree : IBinaryTree256<int, string>
 {
 }
@@ -89,13 +89,13 @@ public static class BinaryTreeExtensions
     }
 }
 
-[Entity(18, "3046ec70-84a7-4eb9-91e2-a9d5d69bb1f8", 8)]
+[Entity("3046ec70-84a7-4eb9-91e2-a9d5d69bb1f8", 8)]
 public interface IVectorNode<T> : IEntityBase
 {
     [Member(1)] int Count { get; set; }
 }
 
-[Entity(19, "ed5c1b5b-08ad-40da-8f20-0e98d2300b82", 512)]
+[Entity("ed5c1b5b-08ad-40da-8f20-0e98d2300b82", 512)]
 public interface IVectorTree7<T> : IVectorNode<T>
 {
     [Member(1)] int Tree0Count { get; set; }
@@ -114,7 +114,7 @@ public interface IVectorTree7<T> : IVectorNode<T>
     [Member(14)] IPackable<IVectorNode<T>> Tree6 { get; set; }
 }
 
-[Entity(20, "e71bb4f3-a09a-4167-b66d-5101263d6898", 256)]
+[Entity("e71bb4f3-a09a-4167-b66d-5101263d6898", 256)]
 public interface IVector16x16<T> : IVectorNode<T>
 {
     [Member(1)] T Item0 { get; set; }
@@ -135,7 +135,7 @@ public interface IVector16x16<T> : IVectorNode<T>
     [Member(16)] T ItemF { get; set; }
 }
 
-[Entity(21, "2d499109-6e6e-4ad5-8b61-f8373dfcefb2", 1024)]
+[Entity("2d499109-6e6e-4ad5-8b61-f8373dfcefb2", 1024)]
 public interface IVector16x64<T> : IVectorNode<T>
 {
     [Member(1)] T Item0 { get; set; }

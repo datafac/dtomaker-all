@@ -10,7 +10,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.JsonSystemText.IntTests;
 
-[Entity(54)]
+[Entity("d2833b59-a71f-44a3-816e-fd8c2dd9aef1")]
 public interface ISimpleDTO_Plane : IEntityBase { [Member(1, NativeType.QuadOfInt32, typeof(PlaneConverter))] Plane Value { get; } }
 
 public class RoundtripBasicTypeTests_Custom_Plane

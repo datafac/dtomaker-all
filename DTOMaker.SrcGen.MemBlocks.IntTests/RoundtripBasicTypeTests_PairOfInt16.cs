@@ -9,7 +9,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.MemBlocks.IntTests;
 
-[Entity(16)]
+[Entity("e1cfe60d-61c3-4d7b-9888-d9086a66b6e8")]
 public interface ISimpleDTO_PairOfInt16 : IEntityBase
 {
     [Member(1)] PairOfInt16 Field1 { get; set; }

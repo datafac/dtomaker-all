@@ -3,7 +3,7 @@ using DTOMaker.Models.BinaryTree;
 
 namespace TestOrg.TestApp.Models
 {
-    [Entity(1)]
+    [Entity("36616c56-d2c4-4fcf-a905-8b3bb9bc3c31")]
     public interface IMyBinaryTree : IEntityBase
     {
         [Member(1)] int Count { get; set; }

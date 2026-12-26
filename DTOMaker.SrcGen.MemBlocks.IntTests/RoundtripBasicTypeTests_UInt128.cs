@@ -9,7 +9,7 @@ using Xunit;
 namespace DTOMaker.SrcGen.MemBlocks.IntTests;
 
 #if NET7_0_OR_GREATER
-[Entity(22)]
+[Entity("da3a6779-a040-4680-8e93-c7fac5a0a15b")]
 public interface ISimpleDTO_UInt128 : IEntityBase
 {
     [Member(1)] UInt128 Field1 { get; set; }

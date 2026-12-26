@@ -9,7 +9,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.MemBlocks.IntTests;
 
-[Entity(18)]
+[Entity("953d92c6-b5f2-4430-b53b-ef2756604a6c")]
 public interface ISimpleDTO_PairOfInt64 : IEntityBase
 {
     [Member(1)] PairOfInt64 Field1 { get; set; }

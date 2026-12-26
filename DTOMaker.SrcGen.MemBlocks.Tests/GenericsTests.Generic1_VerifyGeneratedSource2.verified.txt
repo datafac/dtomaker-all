@@ -18,7 +18,7 @@ namespace MyOrg.Models.MemBlocks
     public partial class MyDTO3 : DTOMaker.Runtime.MemBlocks.EntityBase, MyOrg.Models.IMyDTO3, IEquatable<MyDTO3>
     {
 
-        protected override int OnGetEntityId() => 3;
+        protected override Guid OnGetExtEntId() => 3;
 
         private static MyDTO3 CreateEmpty()
         {
@@ -47,12 +47,12 @@ namespace MyOrg.Models.MemBlocks
             };
         }
 
-        public new static MyDTO3 CreateNewFromId(int entityId)
+        public new static MyDTO3 CreateNewFromId(Guid extEntId)
         {
-            if (entityId == 3) return new MyDTO3();
-            return entityId switch
+            if (extEntId == 3) return new MyDTO3();
+            return extEntId switch
             {
-                _ => throw new InvalidOperationException($"EntityId '{entityId}' is not valid.")
+                _ => throw new InvalidOperationException($"ExtEntId '{extEntId}' is not valid.")
             };
         }
 

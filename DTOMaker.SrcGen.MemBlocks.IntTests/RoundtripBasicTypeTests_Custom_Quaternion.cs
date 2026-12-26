@@ -8,7 +8,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.MemBlocks.IntTests;
 
-[Entity(55)]
+[Entity("6b779f26-d0dd-4d25-841a-f0f23b2e4c37")]
 public interface ISimpleDTO_Quaternion : IEntityBase
 {
     [Member(1, NativeType.QuadOfInt32, typeof(DTOMaker.Converters.Numerics.QuaternionConverter))] Quaternion Field1 { get; }

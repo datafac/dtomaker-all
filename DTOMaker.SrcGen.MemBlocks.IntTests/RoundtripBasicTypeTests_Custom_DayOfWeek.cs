@@ -8,7 +8,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.MemBlocks.IntTests;
 
-[Entity(41)]
+[Entity("29bfc321-78ab-440e-9de7-4d1ceff4c46e")]
 public interface ISimpleDTO_DayOfWeek : IEntityBase
 {
     [Member(1, NativeType.Byte, typeof(DTOMaker.Models.DayOfWeekConverter))] DayOfWeek Field1 { get; }

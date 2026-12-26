@@ -1,11 +1,12 @@
 ﻿using Microsoft.CodeAnalysis;
+using System;
 
 namespace DTOMaker.SrcGen.Core;
 
 public record class Phase2Entity
 {
     public TypeFullName TFN { get; init; } = new();
-    public int EntityId { get; init; }
+    public Guid ExtEntId { get; init; }
     public int ClassHeight { get; init; }
     public EquatableArray<OutputMember> Members { get; init; } = EquatableArray<OutputMember>.Empty;
     public Phase1Entity? BaseEntity { get; init; }
@@ -15,7 +16,7 @@ public record class Phase2Entity
     public int BlockOffset { get; init; }
     public int BlockLength { get; init; }
 
-    public override string ToString() => $"{TFN} [{EntityId}] ({Members.Count} members)";
+    public override string ToString() => $"{TFN} [{ExtEntId:D}] ({Members.Count} members)";
 
 }
 
@@ -27,7 +28,7 @@ public record class OutputDomain
 public record class OutputEntity
 {
     public TypeFullName TFN { get; init; } = new();
-    public int EntityId { get; init; }
+    public Guid ExtEntId { get; init; }
     public int ClassHeight { get; init; }
     public EquatableArray<OutputMember> Members { get; init; } = EquatableArray<OutputMember>.Empty;
     public Phase2Entity? BaseEntity { get; init; }
@@ -55,6 +56,6 @@ public record class OutputEntity
     /// </summary>
     public long BlockStructureCode { get; init; }
 
-    public override string ToString() => $"{TFN} [{EntityId}] ({Members.Count} members)";
+    public override string ToString() => $"{TFN} [{ExtEntId:D}] ({Members.Count} members)";
 
 }

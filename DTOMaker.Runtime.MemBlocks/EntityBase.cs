@@ -24,8 +24,8 @@ public abstract class EntityBase : IEntityBase, IPackableOld, IEquatable<EntityB
     protected readonly ReadOnlyMemory<byte> _readonlyGlobalBlock;
     protected readonly Memory<byte> _writableGlobalBlock;
 
-    protected abstract int OnGetEntityId();
-    public int GetEntityId() => OnGetEntityId();
+    protected abstract Guid OnGetExtEntId();
+    public Guid GetExtEntId() => OnGetExtEntId();
 
     /// <summary>
     /// Constructor for an empty, unfrozen entity.

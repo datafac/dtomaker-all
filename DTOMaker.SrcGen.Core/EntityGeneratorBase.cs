@@ -178,13 +178,16 @@ namespace DTOMaker.SrcGen.Core
             string implSpaceSuffix = entity.TFN.Impl.Space.Split('.').LastOrDefault() ?? "Generated";
             string baseImplNameSpace = entity.BaseEntity?.TFN.Impl.Space ?? $"{SpecialName.RuntimeBaseImplSpace}.{implSpaceSuffix}";
             string baseImplName = entity.BaseEntity?.TFN.Impl.Name ?? SpecialName.RuntimeBaseImplName;
+            string extEntId = entity.ExtEntId.ToString("D");
+            string extEntIdConst = '"' + extEntId + '"';
             var tokens = new Dictionary<string, object?>()
             {
                 ["IntfNameSpace"] = entity.TFN.Intf.Space,
                 ["EntityIntfName"] = entity.TFN.Intf.Name,
                 ["ImplNameSpace"] = entity.TFN.Impl.Space,
                 ["EntityImplName"] = entity.TFN.Impl.Name,
-                ["EntityId"] = entity.EntityId,
+                ["ExtEntId"] = extEntId,
+                ["ExtEntIdConst"] = extEntIdConst,
                 ["ClassHeight"] = entity.ClassHeight,
                 ["BaseIntfNameSpace"] = entity.BaseEntity?.TFN.Intf.Space ?? SpecialName.RuntimeBaseIntfSpace,
                 ["BaseIntfName"] = entity.BaseEntity?.TFN.Intf.Name ?? SpecialName.RuntimeBaseIntfName,
@@ -217,13 +220,16 @@ namespace DTOMaker.SrcGen.Core
             string implSpaceSuffix = entity.TFN.Impl.Space.Split('.').LastOrDefault() ?? "Generated";
             string baseImplNameSpace = entity.BaseEntity?.TFN.Impl.Space ?? $"{SpecialName.RuntimeBaseImplSpace}.{implSpaceSuffix}";
             string baseImplName = entity.BaseEntity?.TFN.Impl.Name ?? SpecialName.RuntimeBaseImplName;
+            string extEntId = entity.ExtEntId.ToString("D");
+            string extEntIdConst = '"' + extEntId + '"';
             var tokens = new Dictionary<string, object?>()
             {
                 ["IntfNameSpace"] = entity.TFN.Intf.Space,
                 ["EntityIntfName"] = entity.TFN.Intf.Name,
                 ["ImplNameSpace"] = entity.TFN.Impl.Space,
                 ["EntityImplName"] = entity.TFN.Impl.Name,
-                ["EntityId"] = entity.EntityId,
+                ["ExtEntId"] = extEntId,
+                ["ExtEntIdConst"] = extEntIdConst,
                 ["ClassHeight"] = entity.ClassHeight,
                 ["BaseIntfNameSpace"] = entity.BaseEntity?.TFN.Intf.Space ?? SpecialName.RuntimeBaseIntfSpace,
                 ["BaseIntfName"] = entity.BaseEntity?.TFN.Intf.Name ?? SpecialName.RuntimeBaseIntfName,

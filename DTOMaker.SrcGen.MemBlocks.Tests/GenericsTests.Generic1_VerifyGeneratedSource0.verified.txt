@@ -20,8 +20,8 @@ namespace DTOMaker.Runtime.MemBlocks
     [JsonDerivedType(typeof(MyOrg.Models.MemBlocks.Pair), 1)]
     public class EntityBase : IEntityBase, IEquatable<EntityBase>
     {
-        protected virtual int OnGetEntityId() => 0;
-        public int GetEntityId() => OnGetEntityId();
+        protected virtual Guid OnGetExtEntId() => 0;
+        public int GetExtEntId() => OnGetExtEntId();
 
         private static EntityBase CreateEmpty()
         {
@@ -54,14 +54,14 @@ namespace DTOMaker.Runtime.MemBlocks
             };
         }
 
-        public new static EntityBase CreateNewFromId(int entityId)
+        public new static EntityBase CreateNewFromId(Guid extEntId)
         {
-            if (entityId == 0) return new EntityBase();
-            return entityId switch
+            if (extEntId == 0) return new EntityBase();
+            return extEntId switch
             {
                 1 => new MyOrg.Models.MemBlocks.Pair(),
                 3 => new MyOrg.Models.MemBlocks.MyDTO3(),
-                _ => throw new InvalidOperationException($"EntityId '{entityId}' is not valid.")
+                _ => throw new InvalidOperationException($"ExtEntId '{extEntId}' is not valid.")
             };
         }
 

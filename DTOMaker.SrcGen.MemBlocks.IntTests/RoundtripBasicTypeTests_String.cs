@@ -8,7 +8,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.MemBlocks.IntTests;
 
-[Entity(11)]
+[Entity("24c021e8-675e-4dc6-8f7f-ce2340676d59")]
 public interface ISimpleDTO_String : IEntityBase
 {
     [Member(1)] String Field1 { get; set; }

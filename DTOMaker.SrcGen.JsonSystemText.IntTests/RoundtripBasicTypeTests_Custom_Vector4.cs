@@ -10,7 +10,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.JsonSystemText.IntTests;
 
-[Entity(53)]
+[Entity("22e4f877-be5c-4c63-b17a-0032eda01a58")]
 public interface ISimpleDTO_Vector4 : IEntityBase { [Member(1, NativeType.QuadOfInt32, typeof(Vector4Converter))] Vector4 Value { get; } }
 
 public class RoundtripBasicTypeTests_Custom_Vector4

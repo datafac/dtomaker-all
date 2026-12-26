@@ -8,7 +8,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.MemBlocks.IntTests;
 
-[Entity(54)]
+[Entity("0b911923-c7c0-4c2d-b57e-49c0a22186d8")]
 public interface ISimpleDTO_Plane : IEntityBase
 {
     [Member(1, NativeType.QuadOfInt32, typeof(DTOMaker.Converters.Numerics.PlaneConverter))] Plane Field1 { get; }

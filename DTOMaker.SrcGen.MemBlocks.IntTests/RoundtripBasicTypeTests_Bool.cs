@@ -7,7 +7,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.MemBlocks.IntTests;
 
-[Entity(9)]
+[Entity("10db9401-d56f-4d45-8fc8-8ca060ab2281")]
 public interface ISimpleDTO_Bool : IEntityBase
 {
     [Member(1)] bool Field1 { get; set; }

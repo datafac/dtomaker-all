@@ -9,10 +9,10 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.JsonSystemText.IntTests
 {
-    [Entity(30)] public interface INode : IEntityBase { [Member(1)] String K { get; set; } }
-    [Entity(31)] public interface IStringNode : INode { [Member(1)] String V { get; set; } }
-    [Entity(32)] public interface INumberNode : INode { [Member(1)] Int64 V { get; set; } }
-    [Entity(33)] public interface ITree : IEntityBase
+    [Entity("10a92eb2-223c-4b36-a0f3-57d6c5b3f28e")] public interface INode : IEntityBase { [Member(1)] String K { get; set; } }
+    [Entity("1d85c1d4-68cf-4143-8ce8-52503699d78a")] public interface IStringNode : INode { [Member(1)] String V { get; set; } }
+    [Entity("cea33ab9-cf62-40cf-bbfb-ef163c761ab8")] public interface INumberNode : INode { [Member(1)] Int64 V { get; set; } }
+    [Entity("9e53f769-6b56-4a30-aa5f-e8449ab9eab7")] public interface ITree : IEntityBase
     {
         [Member(1)] ITree? L { get; set; }
         [Member(2)] ITree? R { get; set; }

@@ -7,7 +7,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.JsonSystemText.IntTests;
 
-[Entity(56)]
+[Entity("354397e1-f645-42c6-a299-285f2b5b0369")]
 public interface ISimpleDTO_Version : IEntityBase { [Member(1, NativeType.String, typeof(VersionConverter))] Version Value { get; set; } }
 
 public class RoundtripBasicTypeTests_Custom_Version

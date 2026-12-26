@@ -9,8 +9,9 @@ namespace Testing.ModelsBasic.MemBlox2;
 
 public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IBinarySerializable<Nothing>
 {
-    public const int EntityId = 1;
-    private static readonly string? RegistrationError = RegisterEntity<INothing, Nothing>(EntityId);
+    public const string ExtEntIdConst = "8595122f-6509-4801-bd23-0c1e1c90b321"; // todo generated
+    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<INothing, Nothing>(ExtEntId);
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
@@ -26,11 +27,11 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 
     protected override IEntityBase OnShallowCopy() => new Nothing(this);
 
-    public Nothing() : base(Nothing.EntityId)
+    public Nothing() : base(Nothing.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
     }
-    public Nothing(ReadOnlySpan<byte> source) : base(Nothing.EntityId, source)
+    public Nothing(ReadOnlySpan<byte> source) : base(Nothing.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
@@ -82,8 +83,9 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 
 public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IBinarySerializable<Simple>
 {
-    public const int EntityId = 2;
-    private static readonly string? RegistrationError = RegisterEntity<ISimple, Simple>(EntityId);
+    public const string ExtEntIdConst = "c1fd462c-1a99-41e1-92a0-23f9a4db2d66"; // todo generated
+    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<ISimple, Simple>(ExtEntId);
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -133,11 +135,11 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     protected override IEntityBase OnShallowCopy() => new Simple(this);
 
-    public Simple() : base(Simple.EntityId)
+    public Simple() : base(Simple.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
     }
-    public Simple(ReadOnlySpan<byte> source) : base(Simple.EntityId, source)
+    public Simple(ReadOnlySpan<byte> source) : base(Simple.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
@@ -189,8 +191,9 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
 public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBinarySerializable<Large>
 {
-    public const int EntityId = 3;
-    private static readonly string? RegistrationError = RegisterEntity<ILarge, Large>(EntityId);
+    public const string ExtEntIdConst = "7a6cc17f-c3a4-4d3a-aff8-1cbff07a483f"; // todo generated
+    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<ILarge, Large>(ExtEntId);
 
     // ==================== fields begin ========================================
     private BlockK001 _block = default;
@@ -250,11 +253,11 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     protected override IEntityBase OnShallowCopy() => new Large(this);
 
-    public Large() : base(Large.EntityId)
+    public Large() : base(Large.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
     }
-    public Large(ReadOnlySpan<byte> source) : base(Large.EntityId, source)
+    public Large(ReadOnlySpan<byte> source) : base(Large.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));

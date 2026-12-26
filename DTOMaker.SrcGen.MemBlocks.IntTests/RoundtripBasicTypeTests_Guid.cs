@@ -8,7 +8,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.MemBlocks.IntTests;
 
-[Entity(20)]
+[Entity("5c03135f-a179-4552-a7d5-7fd3842b736e")]
 public interface ISimpleDTO_Guid : IEntityBase
 {
     [Member(1)] Guid Field1 { get; set; }

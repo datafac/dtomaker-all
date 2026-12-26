@@ -9,7 +9,7 @@ namespace DTOMaker.Runtime.MemBlocks;
 /// </summary>
 public readonly struct EntityMetadata : IEquatable<EntityMetadata>
 {
-    public const int HeaderSize = 16;
+    public const int HeaderSize = 32;
     public const int SignatureV21 = 0x01025f7c; // 1,2,_,|
 
     /// <summary>
@@ -20,7 +20,7 @@ public readonly struct EntityMetadata : IEquatable<EntityMetadata>
     /// <summary>
     /// Entity identifier
     /// </summary>
-    public readonly int EntityId;
+    public readonly Guid ExtEntId;
 
     /// <summary>
     /// Class height and block size codes
@@ -51,18 +51,18 @@ public readonly struct EntityMetadata : IEquatable<EntityMetadata>
         = new ReadOnlyMemory<int>([0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024 * 1, 1024 * 2, 1024 * 4, 1024 * 8, 1024 * 16]);
     private static int GetBlockSize(int blockSizeCode) => _blockSizes.Span[blockSizeCode];
 
-    public static int GetEntityId(ReadOnlyMemory<byte> buffer)
+    public static Guid GetExtEntId(ReadOnlyMemory<byte> buffer)
     {
         ReadOnlyMemory<byte> header = buffer.Slice(0, HeaderSize);
-        BlockB016 block = default;
+        BlockB032 block = default;
         if (!block.TryRead(header.Span)) throw new InvalidDataException($"Source buffer too small, expected at least {HeaderSize} bytes but received {buffer.Length} bytes.");
-        return block.A.B.Int32ValueLE;
+        return block.B.GuidValueLE;
     }
 
-    public EntityMetadata(int entityId, long structureBits) : this()
+    public EntityMetadata(Guid extEntId, long structureBits) : this()
     {
         SignatureBits = SignatureV21;
-        EntityId = entityId;
+        ExtEntId = extEntId;
         StructureBits = structureBits;
         long bits = StructureBits;
         int classHeight = (int)(bits & 0x0F);
@@ -82,12 +82,12 @@ public readonly struct EntityMetadata : IEquatable<EntityMetadata>
     public EntityMetadata(ReadOnlyMemory<byte> buffer) : this()
     {
         ReadOnlyMemory<byte> header = buffer.Slice(0, HeaderSize);
-        BlockB016 block = default;
+        BlockB032 block = default;
         if (!block.TryRead(header.Span)) throw new InvalidDataException($"Source buffer too small, expected at least {HeaderSize} bytes but received {buffer.Length} bytes.");
         //int signature = block.A.A.Int32ValueLE; todo? check signature?
         SignatureBits = SignatureV21;
-        EntityId = block.A.B.Int32ValueLE;
-        StructureBits = block.B.Int64ValueLE;
+        ExtEntId = block.B.GuidValueLE;
+        StructureBits = block.A.B.Int64ValueLE;
         // todo? integrity check of header? CRC32?
         long bits = StructureBits;
         int classHeight = (int)(bits & 0x0F);
@@ -106,22 +106,22 @@ public readonly struct EntityMetadata : IEquatable<EntityMetadata>
 
     public void WriteTo(Span<byte> target)
     {
-        BlockB016 block = default;
-        block.A.A.Int32ValueLE = SignatureV21;
-        block.A.B.Int32ValueLE = EntityId;
-        block.B.Int64ValueLE = StructureBits;
+        BlockB032 block = default;
+        block.A.A.A.Int32ValueLE = SignatureV21;
+        block.B.GuidValueLE = ExtEntId;
+        block.A.B.Int64ValueLE = StructureBits;
         block.WriteTo(target);
     }
 
-    public override string ToString() => $"0x{SignatureBits:X8},{EntityId},0x{StructureBits:X8}";
+    public override string ToString() => $"0x{SignatureBits:X8},0x{StructureBits:X8},{ExtEntId:D}";
 
     public bool Equals(EntityMetadata other)
         => other.SignatureBits == SignatureV21
-        && other.EntityId == EntityId
+        && other.ExtEntId == ExtEntId
         && other.StructureBits == StructureBits;
 
     public override bool Equals(object? obj) => obj is EntityMetadata other && Equals(other);
-    public override int GetHashCode() => HashCode.Combine(SignatureBits, EntityId, StructureBits);
+    public override int GetHashCode() => HashCode.Combine(SignatureBits, StructureBits, ExtEntId);
     public static bool operator ==(EntityMetadata left, EntityMetadata right) => left.Equals(right);
     public static bool operator !=(EntityMetadata left, EntityMetadata right) => !left.Equals(right);
 }

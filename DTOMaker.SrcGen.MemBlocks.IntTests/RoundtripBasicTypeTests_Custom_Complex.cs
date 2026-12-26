@@ -9,7 +9,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.MemBlocks.IntTests;
 
-[Entity(50)]
+[Entity("3ad74351-8bae-42e9-8412-39d678c2cd8c")]
 public interface ISimpleDTO_Complex : IEntityBase
 {
     [Member(1, NativeType.PairOfInt64, typeof(ComplexConverter))] Complex Field1 { get; }

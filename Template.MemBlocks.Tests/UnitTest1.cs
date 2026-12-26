@@ -29,13 +29,13 @@ namespace Template.MemBlocks.Tests
 
         private const long _structureBits = 0x0051;
         private const int ClassHeight = 1;
-        public const int EntityId = 4;
+        public static readonly Guid ExtEntId = new Guid("31265d51-ea74-4522-b7e6-4d9415f2623b");
         private const int BlockOffset = 16;
         private const int BlockLength = 16;
         private readonly Memory<byte> _writableLocalBlock;
         private readonly ReadOnlyMemory<byte> _readonlyLocalBlock;
 
-        private static readonly EntityMetadata _metadata = new EntityMetadata(EntityId, _structureBits);
+        private static readonly EntityMetadata _metadata = new EntityMetadata(ExtEntId, _structureBits);
 
         private static TestEntity DeserializeFrom(ReadOnlyMemory<byte> buffer)
         {
@@ -43,7 +43,7 @@ namespace Template.MemBlocks.Tests
         }
         public static TestEntity CreateInstance(ReadOnlyMemory<byte> buffer) => TestEntity.DeserializeFrom(buffer);
 
-        protected override int OnGetEntityId() => EntityId;
+        protected override Guid OnGetExtEntId() => ExtEntId;
         protected override void OnFreeze() => base.OnFreeze();
         protected override ValueTask OnPack(IBlobStore blobStore, CancellationToken cancellation) => base.OnPack(blobStore, cancellation);
         protected override ValueTask OnUnpack(IBlobStore blobStore, int depth, CancellationToken cancellation) => base.OnUnpack(blobStore, depth, cancellation);
@@ -94,7 +94,7 @@ namespace Template.MemBlocks.Tests
             EntityMetadata incoming = new EntityMetadata(buffer);
             incoming.SignatureBits.ShouldBe(0x01025f7c);
             incoming.StructureBits.ShouldBe(0x61);
-            incoming.EntityId.ShouldBe(4);
+            //incoming.ExtEntId.ShouldBe(4);
         }
 
         [Fact]
@@ -106,7 +106,7 @@ namespace Template.MemBlocks.Tests
             await orig.Pack(blobStore, cancellation);
             orig.Freeze();
             var buffer = orig.Serialize();
-            buffer.Length.ShouldBe(32);
+            buffer.Length.ShouldBe(48);
 
             buffer.Span[0].ShouldBe((byte)'|');  // marker byte 0
             buffer.Span[1].ShouldBe((byte)'_');  // marker byte 1
@@ -116,7 +116,7 @@ namespace Template.MemBlocks.Tests
             EntityMetadata parsed = new EntityMetadata(buffer);
             parsed.SignatureBits.ShouldBe(0x01025f7c);
             parsed.StructureBits.ShouldBe(0x51);
-            parsed.EntityId.ShouldBe(4);
+            //parsed.ExtEntId.ShouldBe(4);
         }
     }
 

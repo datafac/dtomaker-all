@@ -10,7 +10,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.JsonSystemText.IntTests;
 
-[Entity(55)]
+[Entity("e6471a77-b919-4937-b8f6-68b1aef20384")]
 public interface ISimpleDTO_Quaternion : IEntityBase { [Member(1, NativeType.QuadOfInt32, typeof(QuaternionConverter))] Quaternion Value { get; } }
 
 public class RoundtripBasicTypeTests_Custom_Quaternion

@@ -9,7 +9,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.JsonSystemText.IntTests;
 
-[Entity(45)]
+[Entity("34b200bf-5709-4110-ab74-20c88331986c")]
 public interface ISimpleDTO_TimeSpan : IEntityBase { [Member(1, NativeType.Int64, typeof(DTOMaker.Models.TimeSpanConverter))] TimeSpan Value { get; } }
 
 public class RoundtripBasicTypeTests_Custom_TimeSpan

@@ -11,7 +11,7 @@ namespace DTOMaker.SrcGen.JsonSystemText.IntTests;
 // unused entity ids:
 // [Entity(23)]
 
-[Entity(9)]
+[Entity("ee528b6b-f153-4ffb-a48b-3cafeadf5111")]
 public interface ISimpleDTO_Bool : IEntityBase
 {
     [Member(1)] bool Field1 { get; set; }

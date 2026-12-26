@@ -22,7 +22,7 @@ namespace MyOrg.Models.JsonSystemText
         // Derived entities: 1
         // - MyTree
 
-        protected override int OnGetEntityId() => 10369618;
+        protected override Guid OnGetExtEntId() => 10369618;
 
         private static Tree_2_String_Octets CreateEmpty()
         {

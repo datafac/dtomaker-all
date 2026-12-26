@@ -9,7 +9,7 @@ using Xunit;
 namespace DTOMaker.SrcGen.MemBlocks.IntTests;
 
 #if NET7_0_OR_GREATER
-[Entity(15)]
+[Entity("b08f9fd7-7703-4164-8b30-06f1a8696ed3")]
 public interface ISimpleDTO_Half : IEntityBase
 {
     [Member(1)] Half Field1 { get; set; }

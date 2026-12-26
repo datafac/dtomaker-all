@@ -40,7 +40,7 @@ public class PolymorphicVarSetTests_MemBlocks
         var metadata = new EntityMetadata(buffer);
         metadata.SignatureBits.ShouldBe(0x01025f7c);
         metadata.StructureBits.ShouldBe(0x702);
-        metadata.EntityId.ShouldBe(6);
+        metadata.ExtEntId.ToString("D").ShouldBe("todo");
 
         var copy = VarBase.DeserializeFrom(buffer);
         copy.ShouldNotBeNull();
@@ -85,7 +85,7 @@ public class PolymorphicVarSetTests_MemBlocks
         var metadata = new EntityMetadata(buffer);
         metadata.SignatureBits.ShouldBe(0x01025f7c);
         metadata.StructureBits.ShouldBe(0x0A1);
-        metadata.EntityId.ShouldBe(3);
+        metadata.ExtEntId.ToString("D").ShouldBe("todo");
 
         var copy = VarSetNode.DeserializeFrom(buffer);
         copy.ShouldNotBeNull();

@@ -22,7 +22,7 @@ namespace MyOrg.Models.MemBlocks
         // Derived entities: 1
         // - MyDTO
 
-        protected override int OnGetEntityId() => 10046;
+        protected override Guid OnGetExtEntId() => 10046;
 
         private static Monoid_1_UInt128 CreateEmpty()
         {

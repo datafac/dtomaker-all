@@ -9,7 +9,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.JsonSystemText.IntTests;
 
-[Entity(10)]
+[Entity("81cf9791-7358-43a5-8711-d94f4c7376b3")]
 public interface ISimpleDTO_Char : IEntityBase
 {
     [Member(1)] Char Field1 { get; set; }

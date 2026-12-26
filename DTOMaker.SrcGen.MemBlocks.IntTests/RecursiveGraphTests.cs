@@ -12,25 +12,25 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.MemBlocks.IntTests
 {
-    [Entity(30)]
+    [Entity("bf419fd4-b22d-4a85-805a-86b845857876")]
     public interface INode : IEntityBase
     {
         [Member(1)] String K { get; set; }
     }
 
-    [Entity(31)]
+    [Entity("8f5c7313-8bc4-47f7-b1e5-c552ccdd0105")]
     public interface IStringNode : INode
     {
         [Member(1)] String V { get; set; }
     }
 
-    [Entity(32)]
+    [Entity("6c719e9c-78a0-4b55-b5a4-a50e29e0e448")]
     public interface INumberNode : INode
     {
         [Member(1)] Int64 V { get; set; }
     }
 
-    [Entity(33)]
+    [Entity("adf07874-9b7a-41e8-a8a1-7745fe2a713f")]
     public interface ITree : IEntityBase
     {
         [Member(1)] ITree? L { get; set; }

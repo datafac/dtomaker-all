@@ -8,7 +8,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.MemBlocks.IntTests;
 
-[Entity(52)]
+[Entity("90b31526-f75d-4cf4-8121-37d4fa0140b9")]
 public interface ISimpleDTO_Vector3 : IEntityBase
 {
     [Member(1, NativeType.QuadOfInt32, typeof(DTOMaker.Converters.Numerics.Vector3Converter))] Vector3 Field1 { get; }

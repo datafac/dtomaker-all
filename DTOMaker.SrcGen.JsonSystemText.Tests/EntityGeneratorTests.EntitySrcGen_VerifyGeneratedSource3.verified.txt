@@ -20,7 +20,7 @@ namespace MyOrg.Models.JsonSystemText
     public partial class Derived : MyOrg.Models.JsonSystemText.MyDTO, MyOrg.Models.IDerived, IEquatable<Derived>
     {
 
-        protected override int OnGetEntityId() => 2;
+        protected override Guid OnGetExtEntId() => 2;
 
         private static Derived CreateEmpty()
         {
@@ -49,12 +49,12 @@ namespace MyOrg.Models.JsonSystemText
             };
         }
 
-        public new static Derived CreateNewFromId(int entityId)
+        public new static Derived CreateNewFromId(Guid extEntId)
         {
-            if (entityId == 2) return new Derived();
-            return entityId switch
+            if (extEntId == 2) return new Derived();
+            return extEntId switch
             {
-                _ => throw new InvalidOperationException($"EntityId '{entityId}' is not valid.")
+                _ => throw new InvalidOperationException($"ExtEntId '{extEntId}' is not valid.")
             };
         }
 

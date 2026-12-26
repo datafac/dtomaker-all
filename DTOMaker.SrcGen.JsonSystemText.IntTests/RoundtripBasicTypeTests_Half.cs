@@ -10,7 +10,7 @@ using Xunit;
 namespace DTOMaker.SrcGen.JsonSystemText.IntTests;
 
 #if NET7_0_OR_GREATER
-[Entity(15)]
+[Entity("d357dc72-82b9-456b-879d-56da5aa1db69")]
 public interface ISimpleDTO_Half : IEntityBase
 {
     [Member(1)] Half Field1 { get; set; }

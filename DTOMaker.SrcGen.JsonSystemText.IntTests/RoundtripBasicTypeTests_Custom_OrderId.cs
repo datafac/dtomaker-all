@@ -37,7 +37,7 @@ public sealed class OrderIdConverter : IStructConverter<OrderId, long>
     public static long? ToNative(OrderId? custom) => custom.HasValue ? custom.Value.Value : null;
 }
 
-[Entity(43)]
+[Entity("9d68c7ea-6b7f-40a5-b199-ca61ea926550")]
 public interface IOrderLine : IEntityBase
 {
     [Member(1, NativeType.Int64, typeof(OrderIdConverter))] OrderId Id { get; set; }

@@ -9,7 +9,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.MemBlocks.IntTests;
 
-[Entity(5)]
+[Entity("be8a7ae0-6643-4d16-95f2-9da841a7ee0b")]
 public interface ISimpleDTO_UInt32 : IEntityBase
 {
     [Member(1)] UInt32 Field1 { get; set; }

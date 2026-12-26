@@ -292,7 +292,6 @@ namespace DTOMaker.SrcGen.Core
             }
 
             // Get the namespace the enum is declared in, if any
-            int internalEId = 0;
             Guid externalEId = Guid.Empty;
             int keyOffset = 0;
             int blockLength = 0;
@@ -307,10 +306,9 @@ namespace DTOMaker.SrcGen.Core
                     case EntityAttribute:
                         // get entity id and layout algo
                         diagnostic =
-                            CheckAttributeArguments(attributeData, location, 3)
-                            ?? TryGetAttributeArgumentValue<int>(attributeData, location, 0, true, (x) => { internalEId = x; })
-                            ?? TryGetAttributeArgumentValue<Guid>(attributeData, location, 1, false, (x) => { externalEId = x; }, (s) => Guid.TryParse(s, out var eeid) ? eeid : Guid.Empty)
-                            ?? TryGetAttributeArgumentValue<int>(attributeData, location, 2, false, (x) => { blockLength = x; })
+                            CheckAttributeArguments(attributeData, location, 2)
+                            ?? TryGetAttributeArgumentValue<Guid>(attributeData, location, 0, false, (x) => { externalEId = x; }, (s) => Guid.TryParse(s, out var eeid) ? eeid : Guid.Empty)
+                            ?? TryGetAttributeArgumentValue<int>(attributeData, location, 1, false, (x) => { blockLength = x; })
                             ;
                         break;
                     case KeyOffsetAttribute: // used by MessagePack 
@@ -330,15 +328,14 @@ namespace DTOMaker.SrcGen.Core
                 }
             }
 
-            if (internalEId <= 0)
+            if (externalEId == Guid.Empty)
             {
                 diagnostics.Add(Diagnostic.Create(DiagnosticsEN.DME03, location));
             }
-            // todo? check external EId?
 
             var baseIntf = intfSymbol.Interfaces.FirstOrDefault();
             TypeFullName? baseTFN = baseIntf is not null ? new TypeFullName(baseIntf, srcGenParams.ImplSpaceSuffix) : null;
-            var result = new ParsedEntity(location, new TypeFullName(intfSymbol, srcGenParams.ImplSpaceSuffix), internalEId, baseTFN, diagnostics)
+            var result = new ParsedEntity(location, new TypeFullName(intfSymbol, srcGenParams.ImplSpaceSuffix), externalEId, baseTFN, diagnostics)
             {
                 KeyOffset = keyOffset,
                 //BlockOffsetqqq = 0,
@@ -464,7 +461,7 @@ namespace DTOMaker.SrcGen.Core
             {
                 Location = entity.Location,
                 TFN = entity.TFN,
-                EntityId = entity.EntityId,
+                ExtEntId = entity.ExtEntId,
                 ClassHeight = classHeight,
                 Members = new EquatableArray<OutputMember>(outputMembers.OrderBy(m => m.Sequence)),
                 BaseTFN = entity.BaseTFN,
@@ -488,20 +485,16 @@ namespace DTOMaker.SrcGen.Core
             List<Phase1Entity> derivedEntities = GetDerivedEntities1(entity.TFN, allEnts);
 
             // check entity id uniqueness
-            var duplicateEntities = allEnts.Where(e => e.EntityId == entity.EntityId).ToArray();
+            var duplicateEntities = allEnts.Where(e => e.ExtEntId == entity.ExtEntId).ToArray();
             if (duplicateEntities.Length > 1)
             {
                 var clashingEntity = duplicateEntities.Where(e => e.TFN != entity.TFN).First();
-                //var otherProperties = ImmutableDictionary<string, string?>.Empty.Add("OtherEntity", clashingEntity.TFN.FullName);
-                //var usedIds = allEnts.Select(e => e.EntityId).ToImmutableHashSet();
-                //var allIds = Enumerable.Range(1, allEnts.Max(e => e.EntityId) + 3).ToImmutableHashSet();
-                //var freeIds = allIds.Except(usedIds).OrderBy(id => id).ToArray();
                 newDiagnostics.Add(Diagnostic.Create(DiagnosticsEN.DME12, entity.Location, clashingEntity.TFN.FullName));
             }
             return new Phase2Entity()
             {
                 TFN = entity.TFN,
-                EntityId = entity.EntityId,
+                ExtEntId = entity.ExtEntId,
                 ClassHeight = entity.ClassHeight,
                 Members = entity.Members,
                 BaseEntity = baseEntity,
@@ -524,7 +517,7 @@ namespace DTOMaker.SrcGen.Core
             var result = new OutputEntity()
             {
                 TFN = entity.TFN,
-                EntityId = entity.EntityId,
+                ExtEntId = entity.ExtEntId,
                 ClassHeight = entity.ClassHeight,
                 Members = entity.Members,
                 BaseEntity = baseEntity,
@@ -593,24 +586,6 @@ namespace DTOMaker.SrcGen.Core
                     return ResolveMembers(entity, members, allents, srcGenParams);
                 });
 
-            // generate closed generic entities
-            //IncrementalValuesProvider<Phase2Entity> phase2Entities = phase1Entities.Combine(phase1Entities.Where(e => e.TFN.IsGeneric && !e.TFN.IsClosed).Collect())
-            //    .Select((pair, _) =>
-            //    {
-            //        var entity = pair.Left;
-            //        var openGenericEntities = pair.Right;
-            //        return new Phase2Entity()
-            //        {
-            //            TFN = entity.TFN,
-            //            EntityId = entity.EntityId,
-            //            ClassHeight = entity.ClassHeight,
-            //            Members = entity.Members,
-            //            BaseEntity = baseEntity,
-            //            DerivedEntities = new EquatableArray<Phase1Entity>(derivedEntities.OrderBy(e => e.Intf.FullName))
-            //            Diagnostics = entity.Diagnostics,    
-            //        };
-            //    });
-
             // resolve base entity and derived entities
             IncrementalValuesProvider<Phase2Entity> phase2Entities = phase1Entities.Combine(phase1Entities.Collect())
                 .Select((pair, _) =>
@@ -633,7 +608,7 @@ namespace DTOMaker.SrcGen.Core
             // generate summary
             context.RegisterSourceOutput(outputEntities.Collect(), (spc, entities) =>
             {
-                var sortedEntities = entities.OrderBy(e => e.EntityId).ToImmutableArray();
+                var sortedEntities = entities.OrderBy(e => e.TFN.FullName).ToImmutableArray();
                 // generate global helpers
                 {
                     string nameSpace = sortedEntities.FirstOrDefault()?.TFN.Intf.Space ?? "GeneratedNamespace";
@@ -684,7 +659,7 @@ namespace DTOMaker.SrcGen.Core
             //    {
             //        NameSpace = mi.NameSpace,
             //        IntfName = mi.IntfName,
-            //        EntityId = mi.EntityId,
+            //        ExtEntId = mi.ExtEntId,
             //        Members = new EquatableArray<ModelMember>(mi.Values.Select(v => new ModelMember { PropName = v }).ToArray())
             //    });
             //context.RegisterSourceOutput(modelEntities.Collect(), (spc, entities) =>

@@ -7,7 +7,7 @@ using Testing.Models.MemPack;
 
 namespace Testing.ModelsGeneric.MemPack;
 
-[MemoryPackUnion(MyCoupleA.EntityId, typeof(MyCoupleA))]
+[MemoryPackUnion(MyCoupleA.ExtEntId, typeof(MyCoupleA))]
 public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEquatable<Couple<T1, T2>>, IBinarySerializable<Couple<T1, T2>>
     where T1 : IEquatable<T1>
     where T2 : IEquatable<T2>
@@ -57,7 +57,7 @@ public abstract partial class Couple<T1, T2> : EntityBase, ICouple<T1, T2>, IEqu
 [MemoryPackable]
 public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquatable<MyCoupleA>, IBinarySerializable<MyCoupleA>
 {
-    public const int EntityId = 11;
+    public const int ExtEntId = 11;
 
     [MemoryPackConstructor]
     public MyCoupleA() { }
@@ -94,7 +94,7 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
 [MemoryPackable]
 public sealed partial class MyCoupleB : Couple<int, string>, IMyCoupleB, IEquatable<MyCoupleB>, IBinarySerializable<MyCoupleB>
 {
-    public const int EntityId = 11;
+    public const int ExtEntId = 11;
 
     [MemoryPackInclude] private ReadOnlyMemory<byte> _packed_Entity { get; set; } = ReadOnlyMemory<byte>.Empty;
 

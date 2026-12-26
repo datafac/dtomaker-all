@@ -22,7 +22,7 @@ namespace MyOrg.Models.MemBlocks
         // Derived entities: 1
         // - Poco_2_String_Int64
 
-        protected override int OnGetEntityId() => 112111;
+        protected override Guid OnGetExtEntId() => 112111;
 
         private static Base_1_Int64 CreateEmpty()
         {

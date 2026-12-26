@@ -22,7 +22,7 @@ namespace MyOrg.Models.JsonSystemText
         // Derived entities: 1
         // - MyDTO
 
-        protected override int OnGetEntityId() => 10036;
+        protected override Guid OnGetExtEntId() => 10036;
 
         private static Monoid_1_UInt16 CreateEmpty()
         {

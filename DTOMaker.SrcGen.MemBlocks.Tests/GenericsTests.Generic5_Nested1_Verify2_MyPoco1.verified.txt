@@ -19,7 +19,7 @@ namespace MyOrg.Models.MemBlocks
     {
         // Derived entities: 0
 
-        protected override int OnGetEntityId() => 1;
+        protected override Guid OnGetExtEntId() => 1;
 
         private static MyPoco1 CreateEmpty()
         {

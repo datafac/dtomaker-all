@@ -9,8 +9,9 @@ namespace Testing.ModelsPackable.MemBlox2;
 
 public sealed partial class PackedString : EntityBase, IPackedString, IEquatable<PackedString>, IBinarySerializable<PackedString>
 {
-    public const int EntityId = 11;
-    private static readonly string? RegistrationError = RegisterEntity<IPackedString, PackedString>(EntityId);
+    public const string ExtEntIdConst = "8b67ea6d-679c-4f4f-836a-747beb7e77d1"; // todo generated
+    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<IPackedString, PackedString>(ExtEntId);
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -38,11 +39,11 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
 
     protected override IEntityBase OnShallowCopy() => new PackedString(this);
 
-    public PackedString() : base(PackedString.EntityId)
+    public PackedString() : base(PackedString.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedString), FirstMapError);
     }
-    public PackedString(ReadOnlySpan<byte> source) : base(PackedString.EntityId, source)
+    public PackedString(ReadOnlySpan<byte> source) : base(PackedString.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedString), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
@@ -94,8 +95,9 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
 
 public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable<PackedOctets>, IBinarySerializable<PackedOctets>
 {
-    public const int EntityId = 12;
-    private static readonly string? RegistrationError = RegisterEntity<IPackedOctets, PackedOctets>(EntityId);
+    public const string ExtEntIdConst = "da7d9ed3-a3c8-461b-90c8-dbc9dacd57b6"; // todo generated
+    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<IPackedOctets, PackedOctets>(ExtEntId);
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -123,11 +125,11 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
 
     protected override IEntityBase OnShallowCopy() => new PackedOctets(this);
 
-    public PackedOctets() : base(PackedOctets.EntityId)
+    public PackedOctets() : base(PackedOctets.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedOctets), FirstMapError);
     }
-    public PackedOctets(ReadOnlySpan<byte> source) : base(PackedOctets.EntityId, source)
+    public PackedOctets(ReadOnlySpan<byte> source) : base(PackedOctets.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedOctets), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
@@ -179,8 +181,9 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
 
 public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IBinarySerializable<Simple>
 {
-    public const int EntityId = 14;
-    private static readonly string? RegistrationError = RegisterEntity<ISimple, Simple>(EntityId);
+    public const string ExtEntIdConst = "a72e301d-10f3-4560-b2fc-413a8c1059fb"; // todo generated
+    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<ISimple, Simple>(ExtEntId);
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -230,11 +233,11 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     protected override IEntityBase OnShallowCopy() => new Simple(this);
 
-    public Simple() : base(Simple.EntityId)
+    public Simple() : base(Simple.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
     }
-    public Simple(ReadOnlySpan<byte> source) : base(Simple.EntityId, source)
+    public Simple(ReadOnlySpan<byte> source) : base(Simple.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
@@ -286,8 +289,9 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
 public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable<PackedEntity>, IBinarySerializable<PackedEntity>
 {
-    public const int EntityId = 13;
-    private static readonly string? RegistrationError = RegisterEntity<IPackedEntity, PackedEntity>(EntityId);
+    public const string ExtEntIdConst = "ffac88d9-3a07-42a5-bc7e-96e3c7de5eeb"; // todo generated
+    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<IPackedEntity, PackedEntity>(ExtEntId);
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -315,11 +319,11 @@ public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable
 
     protected override IEntityBase OnShallowCopy() => new PackedEntity(this);
 
-    public PackedEntity() : base(PackedEntity.EntityId)
+    public PackedEntity() : base(PackedEntity.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedEntity), FirstMapError);
     }
-    public PackedEntity(ReadOnlySpan<byte> source) : base(PackedEntity.EntityId, source)
+    public PackedEntity(ReadOnlySpan<byte> source) : base(PackedEntity.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedEntity), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));

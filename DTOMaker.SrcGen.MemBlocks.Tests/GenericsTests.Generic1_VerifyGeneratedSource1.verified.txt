@@ -18,7 +18,7 @@ namespace MyOrg.Models.MemBlocks
     public partial class MyDTO2 : System.Object, MyOrg.Models.IMyDTO2, IEquatable<MyDTO2>
     {
 
-        protected override int OnGetEntityId() => 2;
+        protected override Guid OnGetExtEntId() => 2;
 
         private static MyDTO2 CreateEmpty()
         {
@@ -47,12 +47,12 @@ namespace MyOrg.Models.MemBlocks
             };
         }
 
-        public new static MyDTO2 CreateNewFromId(int entityId)
+        public new static MyDTO2 CreateNewFromId(Guid extEntId)
         {
-            if (entityId == 2) return new MyDTO2();
-            return entityId switch
+            if (extEntId == 2) return new MyDTO2();
+            return extEntId switch
             {
-                _ => throw new InvalidOperationException($"EntityId '{entityId}' is not valid.")
+                _ => throw new InvalidOperationException($"ExtEntId '{extEntId}' is not valid.")
             };
         }
 

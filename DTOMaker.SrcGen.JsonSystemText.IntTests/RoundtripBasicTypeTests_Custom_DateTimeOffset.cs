@@ -9,7 +9,7 @@ using Xunit;
 
 namespace DTOMaker.SrcGen.JsonSystemText.IntTests;
 
-[Entity(46)]
+[Entity("01a5f02c-48d2-41ae-a1e0-9c67fc2f8b58")]
 public interface ISimpleDTO_DateTimeOffset : IEntityBase { [Member(1, NativeType.PairOfInt64, typeof(DTOMaker.Models.DateTimeOffsetConverter))] DateTimeOffset Value { get; } }
 
 public class RoundtripBasicTypeTests_Custom_DateTimeOffset

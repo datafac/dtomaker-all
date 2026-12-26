@@ -19,7 +19,7 @@ namespace MyOrg.Models.JsonSystemText
     {
         // Derived entities: 0
 
-        protected override int OnGetEntityId() => 2;
+        protected override Guid OnGetExtEntId() => 2;
 
         private static MyDTO2 CreateEmpty()
         {
