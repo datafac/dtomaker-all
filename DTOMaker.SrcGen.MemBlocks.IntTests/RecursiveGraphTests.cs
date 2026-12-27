@@ -77,6 +77,10 @@ public static class VerifyHelpers
 
 public class RecursiveGraphTests
 {
+#if !NET5_0_OR_GREATER
+    private static readonly bool _verifyInitialized = VerifyInitializer.EnsureInitialized();
+#endif
+
     public async Task<Tree> Roundtrip_GraphAsync(Tree orig)
     {
         using var blobStore = new DataFac.Storage.Testing.TestBlobStore();
@@ -93,7 +97,9 @@ public class RecursiveGraphTests
     [Fact]
     public async Task Roundtrip_Tree()
     {
-        VerifyInitializer.EnsureInitialized();
+#if !NET5_0_OR_GREATER
+        _verifyInitialized.ShouldBeTrue();
+#endif
 
         var tree = new Tree
         {

@@ -21,13 +21,14 @@ internal static class VerifyInitializer
     /// On .NET versions less than 5.0 this method ensures that the VerifySettings.FixNewlinesOnRead() 
     /// method is called only once.
     /// </summary>
-    public static void EnsureInitialized()
+    public static bool EnsureInitialized()
     {
         if (!_initialized)
         {
             _initialized = true;
             VerifierSettings.FixNewlinesOnRead();
         }
+        return _initialized;
     }
 #endif
 }
