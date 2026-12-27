@@ -47,7 +47,9 @@ namespace MyOrg.Models.MemBlocks
         private readonly Memory<byte> _writableLocalBlock;
         private readonly ReadOnlyMemory<byte> _readonlyLocalBlock;
 
-        private static readonly EntityMetadata _metadata = new EntityMetadata(1, BlockStructureCode);
+        public const string ExtEntIdAsStr = "e67af99a-09aa-4919-badb-905457e7db46";
+        private static readonly Guid _extEntId = new Guid("e67af99a-09aa-4919-badb-905457e7db46");
+        private static readonly EntityMetadata _metadata = new EntityMetadata(_extEntId, BlockStructureCode);
 
         private static readonly int BlockOffset = _metadata.LocalBlockOffset;
         private static readonly int BlockLength = _metadata.LocalBlockLength;
@@ -100,16 +102,16 @@ namespace MyOrg.Models.MemBlocks
         public new static MyDTO DeserializeFrom(ReadOnlyMemory<byte> buffer)
         {
             var metadata = new EntityMetadata(buffer);
-            if (metadata.ExtEntId == 1) return new MyOrg.Models.MemBlocks.MyDTO(buffer);
-            return metadata.ExtEntId switch
+            if (metadata.ExtEntId == _extEntId) return new MyOrg.Models.MemBlocks.MyDTO(buffer);
+            return metadata.ExtEntId.ToString("D") switch
             {
-                2 => new MyOrg.Models.MemBlocks.Derived(buffer),
-                _ => throw new InvalidDataException($"Header contains unexpected entity id: {metadata.ExtEntId}")
+                "bee5eb3b-5f3f-416e-a8b9-6f90b11bad93" => new MyOrg.Models.MemBlocks.Derived(buffer),
+                _ => throw new InvalidDataException($"Header contains unexpected entity id: {metadata.ExtEntId:D}")
             };
         }
 
         /// <inheritdoc/>
-        protected override Guid OnGetExtEntId() => 1;
+        protected override Guid OnGetExtEntId() => _extEntId;
         /// <inheritdoc/>
         protected override IEntityBase OnShallowCopy() => new MyDTO(this);
 

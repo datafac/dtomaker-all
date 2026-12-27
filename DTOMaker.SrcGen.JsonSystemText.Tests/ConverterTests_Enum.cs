@@ -14,7 +14,7 @@ public class ConverterTests_Enum
         using DTOMaker.Models;
         namespace MyOrg.Models
         {
-            [Entity(1)]
+            [Entity("50d05171-2dd8-46fb-9057-2ac6193806e7")]
             public interface IMyDTO : IEntityBase
             {
                 [Member(1, NativeType.Byte, typeof(DayOfWeekConverter))] DayOfWeek Field1 { get; set; }

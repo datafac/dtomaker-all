@@ -13,7 +13,7 @@ public class DeprecationTests
         using DTOMaker.Models;
         namespace MyOrg.Models
         {
-            [Entity(1)]
+            [Entity("46af5730-3251-4311-b040-2e27b890ddbf")]
             public interface IMyDTO : IEntityBase
             {
                 [Obsolete]                  [Member(1)] double Field1 { get; set; }

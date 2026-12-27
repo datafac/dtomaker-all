@@ -13,7 +13,7 @@ namespace DTOMaker.SrcGen.MemBlocks.Tests
             using DTOMaker.Models;
             namespace MyOrg.Models
             {
-                [Entity(1)]
+                [Entity("94028ecc-1df2-435c-9a10-151a3841ef79")]
                 public interface IMyDTO : IEntityBase
                 {
                     [Member(1)] IMyDTO? Field1 { get; set; }

@@ -31,12 +31,12 @@ public interface IPackedEntity : IEntityBase
     [Member(1)] IPackable<ISimple> Entity { get; set; }
 }
 
-//[Entity(3)]
+//[Entity("a2169272-0244-4bff-8ccb-a58299ae812a")]
 //public interface IBinaryTreeBase : IEntityBase
 //{
 //}
 
-//[Entity(4)]
+//[Entity("936460b1-5117-4a07-8f51-c7249227281b")]
 //public interface IBinaryTree<TKey, TValue> : IEntityBase where TKey : IComparable<TKey>
 //{
 //    [Member(1)] int Count { get; set; }
@@ -47,7 +47,7 @@ public interface IPackedEntity : IEntityBase
 //    [Member(6)] Packable<IBinaryTree<TKey, TValue>> Right { get; set; }
 //}
 
-//[Entity(5)]
+//[Entity("86e5c8dd-b456-45fa-b6e2-09ba0b055856")]
 //public interface IMySourceCodeTree : IBinaryTree<int, PackableString>
 //{
 //}

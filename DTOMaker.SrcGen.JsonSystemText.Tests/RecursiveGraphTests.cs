@@ -13,7 +13,7 @@ public class RecursiveGraphTests
         using DTOMaker.Models;
         namespace MyOrg.Models
         {
-            [Entity(1)]
+            [Entity("ccae5748-a910-4998-b757-1600095ea83e")]
             public interface IMyDTO : IEntityBase
             {
                 [Member(1)] IMyDTO? Field1 { get; set; }

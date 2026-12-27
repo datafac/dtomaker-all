@@ -15,7 +15,7 @@ namespace DTOMaker.SrcGen.MemBlocks.Tests
                 using DTOMaker.Models;
                 namespace MyOrg.Models
                 {
-                    [Entity(0)]
+                    [Entity("00000000-0000-0000-0000-000000000000")]
                     public interface IMyDTO : IEntityBase
                     {
                     }
@@ -35,8 +35,8 @@ namespace DTOMaker.SrcGen.MemBlocks.Tests
                 using DTOMaker.Models;
                 namespace MyOrg.Models
                 {
-                    [Entity(1)] public interface IMyDTO1 : IEntityBase { }
-                    [Entity(1)] public interface IMyDTO2 : IEntityBase { }
+                    [Entity("051e0d9d-f89b-4a87-8e66-ee7117c91d67")] public interface IMyDTO1 : IEntityBase { }
+                    [Entity("051e0d9d-f89b-4a87-8e66-ee7117c91d67")] public interface IMyDTO2 : IEntityBase { }
                 }
                 """;
 
@@ -53,7 +53,7 @@ namespace DTOMaker.SrcGen.MemBlocks.Tests
                 using DTOMaker.Models;
                 namespace MyOrg.Models
                 {
-                    [Entity(1)] public interface IMyDTO1 { }
+                    [Entity("f952b574-07e9-43b9-971d-7e3cf8492bc6")] public interface IMyDTO1 { }
                 }
                 """;
 
@@ -72,7 +72,7 @@ namespace DTOMaker.SrcGen.MemBlocks.Tests
                 {
                     public interface IMyDTO1 : IEntityBase { }
 
-                    [Entity(2)]
+                    [Entity("cf93236c-417a-433b-b58f-987a6b75e3f9")]
                     public interface IMyDTO2 : IMyDTO1 { }
                 }
                 """;
@@ -90,7 +90,7 @@ namespace DTOMaker.SrcGen.MemBlocks.Tests
                 using DTOMaker.Models;
                 namespace MyOrg.Models
                 {
-                    [Entity(1)]
+                    [Entity("4a812c30-23c7-4abd-8cfe-6cd4df749568")]
                     public interface IMyDTO : IEntityBase
                     {
                         [Member(0)] int  Field1 { get; set; }
@@ -111,7 +111,7 @@ namespace DTOMaker.SrcGen.MemBlocks.Tests
                 using DTOMaker.Models;
                 namespace MyOrg.Models
                 {
-                    [Entity(1)]
+                    [Entity("7411b2d0-7ca1-4bde-a9f6-e3b996e693d0")]
                     public interface IMyDTO : IEntityBase
                     {
                         [Member(1)] DayOfWeek Field1 { get; set; }
@@ -132,7 +132,7 @@ namespace DTOMaker.SrcGen.MemBlocks.Tests
                 using DTOMaker.Models;
                 namespace MyOrg.Models
                 {
-                    [Entity(1)]
+                    [Entity("1d30a6ba-fbce-4bf5-96ca-4d848fc488bd")]
                     public interface IMyDTO : IEntityBase
                     {
                         [Member(1, NativeType.Byte, typeof(DayOfWeekConverter))] DayOfWeek Field1 { get; set; }
@@ -153,7 +153,7 @@ namespace DTOMaker.SrcGen.MemBlocks.Tests
                 using DTOMaker.Models;
                 namespace MyOrg.Models
                 {
-                    [Entity(1)]
+                    [Entity("42598eb9-9dcf-4ba4-8644-7470fa9710f3")]
                     public interface IMyDTO : IEntityBase
                     {
                         [Member(1)] int  Field1 { get; set; }

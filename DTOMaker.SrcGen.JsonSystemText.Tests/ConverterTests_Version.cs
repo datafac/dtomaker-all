@@ -14,7 +14,7 @@ public class ConverterTests_Version
         using DTOMaker.Models;
         namespace MyOrg.Models
         {
-            [Entity(1)]
+            [Entity("062462e9-11ac-4603-b4e0-5a96fdbfaca6")]
             public interface IMyDTO : IEntityBase
             {
                 [Member(1, NativeType.String, typeof(DTOMaker.Models.VersionConverter))] Version Field1 { get; set; }

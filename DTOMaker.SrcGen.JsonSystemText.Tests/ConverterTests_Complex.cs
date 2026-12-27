@@ -15,7 +15,7 @@ public class ConverterTests_Complex
         using DTOMaker.Models;
         namespace MyOrg.Models
         {
-            [Entity(1)]
+            [Entity("80f534b9-a5a3-41a3-a9e5-65a461fc3e55")]
             public interface IMyDTO : IEntityBase
             {
                 [Member(1, NativeType.PairOfInt64, typeof(DTOMaker.Models.ComplexConverter))] Complex Field1 { get; set; }

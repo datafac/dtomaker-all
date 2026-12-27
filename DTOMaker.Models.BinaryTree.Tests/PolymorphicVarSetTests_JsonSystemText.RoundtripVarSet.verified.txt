@@ -4,7 +4,7 @@
     "D": 3,
     "key": "d",
     "val": {
-      "$type": 7,
+      "$type": "d55ba2c8-fa9b-4dfb-b14d-b484044c57d0",
       "val": 234567
     },
     "L": {
@@ -12,7 +12,7 @@
       "D": 2,
       "key": "b",
       "val": {
-        "$type": 5,
+        "$type": "08dc8904-224f-44aa-b06e-65d6c214e32c",
         "val": true
       },
       "L": {
@@ -20,7 +20,7 @@
         "D": 1,
         "key": "a",
         "val": {
-          "$type": 6,
+          "$type": "cbec66c0-1a02-4397-af3e-f45aec4a58aa",
           "val": "abcdef"
         }
       },
@@ -29,7 +29,7 @@
         "D": 1,
         "key": "c",
         "val": {
-          "$type": 7,
+          "$type": "d55ba2c8-fa9b-4dfb-b14d-b484044c57d0",
           "val": 123456
         }
       }
@@ -39,14 +39,14 @@
       "D": 2,
       "key": "f",
       "val": {
-        "$type": 5
+        "$type": "08dc8904-224f-44aa-b06e-65d6c214e32c"
       },
       "L": {
         "N": 1,
         "D": 1,
         "key": "e",
         "val": {
-          "$type": 6,
+          "$type": "cbec66c0-1a02-4397-af3e-f45aec4a58aa",
           "val": "ghijkl"
         }
       },
@@ -55,7 +55,7 @@
         "D": 1,
         "key": "g",
         "val": {
-          "$type": 7,
+          "$type": "d55ba2c8-fa9b-4dfb-b14d-b484044c57d0",
           "val": 345678
         }
       }
