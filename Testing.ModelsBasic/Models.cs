@@ -1,5 +1,4 @@
 ﻿using DTOMaker.Models;
-using MemoryPack;
 using System;
 
 namespace Testing.ModelsBasic;

@@ -3,7 +3,6 @@ using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Order;
 using DataFac.Memory;
 using DataFac.Storage.Testing;
-using DTOMaker.Models;
 using DTOMaker.Runtime;
 using System;
 using System.Linq;
