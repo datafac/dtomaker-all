@@ -5,14 +5,13 @@ using DTOMaker.Models;
 using DTOMaker.Runtime;
 using System;
 using System.IO;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Testing.ModelsGeneric.MemBlox2;
 
 public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<CoupleBase>, IBinarySerializable<CoupleBase>
 {
-    public const string ExtEntIdConst = "b1ca60c0-3eb1-42d4-96d6-cdcb3461064e"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<ICoupleBase, CoupleBase>(ExtEntId);
+    private static readonly string? RegistrationError = RegisterEntity<ICoupleBase, CoupleBase>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
@@ -51,7 +50,8 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
 
     public static CoupleBase DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        var extEntId = GetHeaderqqq(source).ExtEntId;
+        var extEntId = GetHeader(source).ExtEntId;
+        // todo check eeid is registered
         return extEntId.ToString("D") switch
         {
             MyCoupleA.ExtEntIdConst => new MyCoupleA(source),
@@ -81,9 +81,7 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
 
 public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEquatable<Couple<T1, T2>>, IBinarySerializable<Couple<T1, T2>>
 {
-    public const string ExtEntIdConst = "ffa5e12d-ac78-4eab-bfb7-dfdf33f0aae4"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<ICouple<T1, T2>, Couple<T1, T2>>(ExtEntId);
+    private static readonly string? RegistrationError = RegisterEntity<ICouple<T1, T2>, Couple<T1, T2>>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -170,8 +168,8 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
 public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquatable<MyCoupleA>, IBinarySerializable<MyCoupleA>
 {
     public const string ExtEntIdConst = "a88982ff-d139-4e7f-b49d-45c43be26789"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<IMyCoupleA, MyCoupleA>(ExtEntId);
+    private static readonly string? RegistrationError = RegisterEntity<IMyCoupleA, MyCoupleA>();
+    private static readonly Guid ExtEntId = GetRegisteredEntityId<IMyCoupleA>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
@@ -244,9 +242,10 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
 
 public sealed partial class MyCoupleB : EntityBase, IMyCoupleB, IEquatable<MyCoupleB>, IBinarySerializable<MyCoupleB>
 {
-    public const string ExtEntIdConst = "25326b48-cfd3-4119-b55d-65127b3c444e"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<IMyCoupleB, MyCoupleB>(ExtEntId);
+    //public const string ExtEntIdConst = "25326b48-cfd3-4119-b55d-65127b3c444e"; // todo generated
+    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<IMyCoupleB, MyCoupleB>();
+    private static readonly Guid ExtEntId = GetRegisteredEntityId<IMyCoupleB>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;

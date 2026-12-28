@@ -10,10 +10,10 @@ namespace Testing.ModelsSharedA.MemBlox2;
 
 public abstract partial class Variant : EntityBase, IVariant, IEquatable<Variant>, IBinarySerializable<Variant>
 {
-    public const string ExtEntIdConst = "3b7d9a75-b187-4bd1-8895-d83d684a0783"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<IVariant, Variant>(ExtEntId);
-
+    //public const string ExtEntIdConst = "3b7d9a75-b187-4bd1-8895-d83d684a0783"; // todo generated
+    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<IVariant, Variant>();
+    private static readonly Guid ExtEntId = GetRegisteredEntityId<IVariant>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
@@ -51,7 +51,7 @@ public abstract partial class Variant : EntityBase, IVariant, IEquatable<Variant
 
     public static Variant DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        var extEntId = GetHeaderqqq(source).ExtEntId;
+        var extEntId = GetHeader(source).ExtEntId;
         return extEntId.ToString("D") switch
         {
             VarNull.ExtEntIdConst => new VarNull(source),
@@ -81,8 +81,9 @@ public abstract partial class Variant : EntityBase, IVariant, IEquatable<Variant
 public sealed partial class VarNull : Variant, IVarNull, IEquatable<VarNull>, IBinarySerializable<VarNull>
 {
     public const string ExtEntIdConst = "a6c51bfa-8b51-491a-9b8a-a11e092e3431"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<IVarNull, VarNull>(ExtEntId);
+    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<IVarNull, VarNull>();
+    private static readonly Guid ExtEntId = GetRegisteredEntityId<IVarNull>();
 
     // ==================== fields begin ========================================
     private BlockB008 _block = default;
@@ -155,8 +156,9 @@ public sealed partial class VarNull : Variant, IVarNull, IEquatable<VarNull>, IB
 public sealed partial class VarBool : Variant, IVarBool, IEquatable<VarBool>, IBinarySerializable<VarBool>
 {
     public const string ExtEntIdConst = "bffde9ff-41f2-4813-a5b1-849d918e9631"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<IVarBool, VarBool>(ExtEntId);
+    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<IVarBool, VarBool>();
+    private static readonly Guid ExtEntId = GetRegisteredEntityId<IVarBool>();
 
     // ==================== fields begin ========================================
     private BlockB001 _block = default;

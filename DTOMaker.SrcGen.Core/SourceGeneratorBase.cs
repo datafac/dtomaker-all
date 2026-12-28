@@ -338,7 +338,7 @@ namespace DTOMaker.SrcGen.Core
             var result = new ParsedEntity(location, new TypeFullName(intfSymbol, srcGenParams.ImplSpaceSuffix), externalEId, baseTFN, diagnostics)
             {
                 KeyOffset = keyOffset,
-                //BlockOffsetqqq = 0,
+                //BlockOffset = 0,
                 BlockLength = blockLength,
             };
 

@@ -10,10 +10,9 @@ namespace Testing.ModelsPolymorphic.MemBlox2;
 
 public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<NumberBase>, IBinarySerializable<NumberBase>
 {
-    public const string ExtEntIdConst = "ae3a863c-25e0-4f6f-8d1f-db5b52f2ec0c"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<INumberBase, NumberBase>(ExtEntId);
-
+    //public const string ExtEntIdConst = "ae3a863c-25e0-4f6f-8d1f-db5b52f2ec0c"; // todo generated
+    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<INumberBase, NumberBase>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
@@ -51,7 +50,7 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
 
     public static NumberBase DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        var extEntId = GetHeaderqqq(source).ExtEntId;
+        var extEntId = GetHeader(source).ExtEntId;
         return extEntId.ToString("D") switch
         {
             FloatNumber.ExtEntIdConst => new FloatNumber(source),
@@ -81,8 +80,9 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
 public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<FloatNumber>, IBinarySerializable<FloatNumber>
 {
     public const string ExtEntIdConst = "9b7cfc0b-a7ad-4179-8d43-d321885ff84a"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<IFloatNumber, FloatNumber>(ExtEntId);
+    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<IFloatNumber, FloatNumber>();
+    private static readonly Guid ExtEntId = GetRegisteredEntityId<IFloatNumber>();
 
     // ==================== fields begin ========================================
     private BlockB008 _block = default;
@@ -166,8 +166,9 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<WholeNumber>, IBinarySerializable<WholeNumber>
 {
     public const string ExtEntIdConst = "ae36fa62-5a62-4ed5-8a8b-b26a4601fdb5"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<IWholeNumber, WholeNumber>(ExtEntId);
+    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<IWholeNumber, WholeNumber>();
+    private static readonly Guid ExtEntId = GetRegisteredEntityId<IWholeNumber>();
 
     // ==================== fields begin ========================================
     private BlockB008 _block = default;

@@ -9,9 +9,8 @@ namespace Testing.ModelsBasic.MemBlox2;
 
 public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IBinarySerializable<Nothing>
 {
-    public const string ExtEntIdConst = "8595122f-6509-4801-bd23-0c1e1c90b321"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<INothing, Nothing>(ExtEntId);
+    private static readonly string? RegistrationError = RegisterEntity<INothing, Nothing>();
+    private static readonly Guid ExtEntId = GetRegisteredEntityId<INothing>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
@@ -83,9 +82,8 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 
 public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IBinarySerializable<Simple>
 {
-    public const string ExtEntIdConst = "c1fd462c-1a99-41e1-92a0-23f9a4db2d66"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<ISimple, Simple>(ExtEntId);
+    private static readonly string? RegistrationError = RegisterEntity<ISimple, Simple>();
+    private static readonly Guid ExtEntId = GetRegisteredEntityId<ISimple>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -191,9 +189,8 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
 public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBinarySerializable<Large>
 {
-    public const string ExtEntIdConst = "7a6cc17f-c3a4-4d3a-aff8-1cbff07a483f"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<ILarge, Large>(ExtEntId);
+    private static readonly string? RegistrationError = RegisterEntity<ILarge, Large>();
+    private static readonly Guid ExtEntId = GetRegisteredEntityId<ILarge>();
 
     // ==================== fields begin ========================================
     private BlockK001 _block = default;

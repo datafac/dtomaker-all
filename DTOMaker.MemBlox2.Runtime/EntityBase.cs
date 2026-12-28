@@ -33,6 +33,22 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
 
     private readonly static ConcurrentDictionary<Guid, EntityRegistration> _implTypeByExternalEId = new ConcurrentDictionary<Guid, EntityRegistration>();
     private readonly static ConcurrentDictionary<Type, EntityRegistration> _implTypeByIntfType = new ConcurrentDictionary<Type, EntityRegistration>();
+
+    protected static Guid GetRegisteredEntityId<TIntf>()
+        where TIntf : class, IEntityBase
+    {
+        var key = typeof(TIntf);
+        bool registered = _implTypeByIntfType.TryGetValue(key, out var registration);
+        if (registered)
+        {
+            return registration.ExtEntId;
+        }
+        else
+        {
+            return Guid.Empty;
+        }
+    }
+
     protected static int GetRegisteredBlockSize<TIntf>()
         where TIntf : class, IEntityBase
     {
@@ -48,7 +64,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         }
     }
 
-    protected static string? RegisterEntity<TIntf, TImpl>(Guid implExtEntId)
+    protected static string? RegisterEntity<TIntf, TImpl>()
         where TIntf : class, IEntityBase
         where TImpl : TIntf, IBinarySerializable<TImpl>, IEquatable<TImpl>
     {
@@ -69,10 +85,13 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
                         step = "checking entity id";
                         var ctorArg1 = customAttr.ConstructorArguments[0];
                         string? eeidText = ctorArg1.Value as string;
-                        intfExtEntId = Guid.TryParse(eeidText, out var eeid) ? eeid : Guid.Empty;
-                        if (implExtEntId != intfExtEntId)
+                        if (Guid.TryParse(eeidText, out var eeid) && eeid != Guid.Empty)
                         {
-                            return $"Cannot register '{typeof(TImpl).FullName}' - internal entity id ({implExtEntId:D}) does not match entity id ({intfExtEntId:D}) on interface '{typeof(TIntf).FullName}'";
+                            intfExtEntId = eeid;
+                        }
+                        else
+                        {
+                            return $"Cannot register '{typeof(TImpl).FullName}' - entity id '{eeidText}' found on interface '{typeof(TIntf).FullName}' is not a valid GUID";
                         }
                     }
 
@@ -189,7 +208,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         }
     }
 
-    protected static Header GetHeaderqqq(ReadOnlySpan<byte> source)
+    protected static Header GetHeader(ReadOnlySpan<byte> source)
     {
         var header = source.Slice(BlockOffset, BlockLength);
         Guid extEntId = Codec_Guid_LE.ReadFromSpan(header);

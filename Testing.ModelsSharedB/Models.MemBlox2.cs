@@ -12,9 +12,10 @@ namespace Testing.ModelsSharedB.MemBlox2;
 
 public sealed partial class NamedValue : EntityBase, INamedValue, IEquatable<NamedValue>, IBinarySerializable<NamedValue>
 {
-    public const string ExtEntIdConst = "c8248c11-4dbc-4e92-910e-6bf97fb75bb7"; // todo generated
-    private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<INamedValue, NamedValue>(ExtEntId);
+    //public const string ExtEntIdConst = "c8248c11-4dbc-4e92-910e-6bf97fb75bb7"; // todo generated
+    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
+    private static readonly string? RegistrationError = RegisterEntity<INamedValue, NamedValue>();
+    private static readonly Guid ExtEntId = GetRegisteredEntityId<INamedValue>();
 
     // ==================== fields begin ========================================
     private BlockB128 _block = default;
