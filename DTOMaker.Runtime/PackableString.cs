@@ -2,7 +2,7 @@
 
 namespace DTOMaker.Runtime;
 
-public sealed class PackableString : PackableBase<string>
+public sealed class PackableString : PackableBase<string>, IEquatable<PackableString>
 {
     private readonly string? _value;
     protected override string? OnGetValue() => _value;
@@ -28,4 +28,27 @@ public sealed class PackableString : PackableBase<string>
 #endif
         return new PackableString(true, true, value, _memory);
     }
+
+    public bool Equals(PackableString? other)
+    {
+        if (ReferenceEquals(this, other)) return true;
+        if (other is null) return false;
+        if (this.IsPacked && other.IsPacked)
+        {
+            return base.Equals(other);
+        }
+        if (_value != other._value) return false;
+        return true;
+    }
+    public override bool Equals(object? obj) => obj is PackableString other && Equals(other);
+    public override int GetHashCode()
+    {
+        HashCode hasher = new();
+        hasher.Add(base.GetHashCode());
+        hasher.Add(typeof(PackableString));
+        hasher.Add(_value);
+        return hasher.ToHashCode();
+    }
+    public static bool operator ==(PackableString? left, PackableString? right) => left is not null ? left.Equals(right) : right is null;
+    public static bool operator !=(PackableString? left, PackableString? right) => left is not null ? !left.Equals(right) : right is not null;
 }

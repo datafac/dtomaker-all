@@ -72,8 +72,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Testing.ModelsBasic", "Test
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Testing.ModelsPolymorphic", "Testing.ModelsPolymorphic\Testing.ModelsPolymorphic.csproj", "{CEF86C69-BC89-4DFF-BFA1-19773AA26A7C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Testing.Runtime.MemoryPack", "Testing.Runtime.MemoryPack\Testing.Runtime.MemoryPack.csproj", "{BD90690B-2288-4336-A8AB-1852799F7B00}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Testing.ModelsGeneric", "Testing.ModelsGeneric\Testing.ModelsGeneric.csproj", "{6C9BEE97-B6ED-470D-8E30-43B98E2BB9E5}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Testing.ModelsPackable", "Testing.ModelsPackable\Testing.ModelsPackable.csproj", "{2405649E-6E44-480B-85C1-019E1EE724E2}"
@@ -81,6 +79,10 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DTOMaker.Runtime.Tests", "DTOMaker.Runtime.Tests\DTOMaker.Runtime.Tests.csproj", "{38500DA9-0183-4E09-BB9C-6B8F0B01669C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DTOMaker.MemBlox2.Runtime", "DTOMaker.MemBlox2.Runtime\DTOMaker.MemBlox2.Runtime.csproj", "{FE63B15F-CB26-4673-8DB2-ABF0449C7901}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Testing.ModelsSharedA", "Testing.ModelsSharedA\Testing.ModelsSharedA.csproj", "{3B9619AC-8570-4AAE-9A1B-B899423794F7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Testing.ModelsSharedB", "Testing.ModelsSharedB\Testing.ModelsSharedB.csproj", "{665BCA1D-D428-4138-859D-3FCD1BFED0C6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -188,10 +190,6 @@ Global
 		{CEF86C69-BC89-4DFF-BFA1-19773AA26A7C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CEF86C69-BC89-4DFF-BFA1-19773AA26A7C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CEF86C69-BC89-4DFF-BFA1-19773AA26A7C}.Release|Any CPU.Build.0 = Release|Any CPU
-		{BD90690B-2288-4336-A8AB-1852799F7B00}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{BD90690B-2288-4336-A8AB-1852799F7B00}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{BD90690B-2288-4336-A8AB-1852799F7B00}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{BD90690B-2288-4336-A8AB-1852799F7B00}.Release|Any CPU.Build.0 = Release|Any CPU
 		{6C9BEE97-B6ED-470D-8E30-43B98E2BB9E5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{6C9BEE97-B6ED-470D-8E30-43B98E2BB9E5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6C9BEE97-B6ED-470D-8E30-43B98E2BB9E5}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -208,6 +206,14 @@ Global
 		{FE63B15F-CB26-4673-8DB2-ABF0449C7901}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FE63B15F-CB26-4673-8DB2-ABF0449C7901}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FE63B15F-CB26-4673-8DB2-ABF0449C7901}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3B9619AC-8570-4AAE-9A1B-B899423794F7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3B9619AC-8570-4AAE-9A1B-B899423794F7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3B9619AC-8570-4AAE-9A1B-B899423794F7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3B9619AC-8570-4AAE-9A1B-B899423794F7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{665BCA1D-D428-4138-859D-3FCD1BFED0C6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{665BCA1D-D428-4138-859D-3FCD1BFED0C6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{665BCA1D-D428-4138-859D-3FCD1BFED0C6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{665BCA1D-D428-4138-859D-3FCD1BFED0C6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

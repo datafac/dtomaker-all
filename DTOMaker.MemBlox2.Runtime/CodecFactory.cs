@@ -476,7 +476,7 @@ internal sealed class SpanReaderWriter_PackableOctets : SpanReaderWriter<IPackab
 }
 public sealed class SpanReaderWriter_PackableEntity<TIntf, TImpl> : SpanReaderWriter<IPackable<TIntf>>
     where TIntf : class, IEntityBase
-    where TImpl : TIntf, IBinarySerializable<TImpl>
+    where TImpl : TIntf, IBinarySerializable<TImpl>, IEquatable<TImpl>
 {
     private static readonly SpanReaderWriter_PackableEntity<TIntf, TImpl> _instance = new();
     public static SpanReaderWriter_PackableEntity<TIntf, TImpl> Instance => _instance;

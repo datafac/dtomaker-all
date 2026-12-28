@@ -31,24 +31,6 @@ public class Cloning03_Large
     private static readonly string testValue4 = new string('D', 254);
 
     [Benchmark(Baseline = true)]
-    public async ValueTask<long> MemoryPack()
-    {
-        var orig = new Testing.ModelsBasic.MemPack.Large();
-        orig.Field1 = testValue1;
-        orig.Field2 = testValue2;
-        orig.Field3 = testValue3;
-        orig.Field4 = testValue4;
-        orig.Freeze();
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemPack.Large;
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return 1;
-    }
-
-    [Benchmark]
     public async ValueTask<long> MemBlox2()
     {
         var orig = new Testing.ModelsBasic.MemBlox2.Large();

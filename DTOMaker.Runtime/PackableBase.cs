@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 
 namespace DTOMaker.Runtime;
 
-public abstract class PackableBase<T> : IPackable<T> where T : class
+// todo split packable classes into readonly struct pairs
+public abstract class PackableBase<T> : IPackable<T> , IEquatable<PackableBase<T>>
+    where T : class
 {
     public const int PackedSize = 64; // bytes
     [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowInvalidMemorySizeException(string paramName) => throw new ArgumentException($"Must be empty or exactly {PackedSize} bytes long.", paramName);
@@ -87,4 +89,31 @@ public abstract class PackableBase<T> : IPackable<T> where T : class
         _isPacked = isPacked;
         _memory = source.ToArray(); // todo alloc!
     }
+
+    public bool Equals(PackableBase<T>? other)
+    {
+        if (ReferenceEquals(this, other)) return true;
+        if (other is null) return false;
+        if (!base.Equals(other)) return false;
+        return _memory.Span.SequenceEqual(other._memory.Span);
+    }
+    public override bool Equals(object? obj) => obj is PackableBase<T> other && Equals(other);
+    public override int GetHashCode()
+    {
+        HashCode hasher = new();
+        hasher.Add(base.GetHashCode());
+        hasher.Add(typeof(PackableBase<T>));
+#if NET5_0_OR_GREATER
+        hasher.AddBytes(_memory.Span);
+#else
+        ReadOnlySpan<byte> span = _memory.Span;
+        for (int i = 0; i < span.Length; i++)
+        {
+            hasher.Add(span[i]);
+        }
+#endif
+        return hasher.ToHashCode();
+    }
+    public static bool operator ==(PackableBase<T>? left, PackableBase<T>? right) => left is not null ? left.Equals(right) : right is null;
+    public static bool operator !=(PackableBase<T>? left, PackableBase<T>? right) => left is not null ? !left.Equals(right) : right is not null;
 }

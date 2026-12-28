@@ -2,7 +2,6 @@
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Order;
 using DataFac.Storage.Testing;
-using MemoryPack;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -30,22 +29,6 @@ public class Roundtrip03_PolyLeaf
     private readonly TestBlobStore _dataStore = new TestBlobStore();
 
     [Benchmark(Baseline = true)]
-    public async ValueTask<long> MemoryPack()
-    {
-        var orig = new Testing.ModelsPolymorphic.MemPack.FloatNumber();
-        orig.Value = Math.PI;
-        orig.Freeze();
-        ReadOnlySpan<byte> buffer = MemoryPackSerializer.Serialize<Testing.ModelsPolymorphic.MemPack.FloatNumber>(orig);
-        var copy = MemoryPackSerializer.Deserialize<Testing.ModelsPolymorphic.MemPack.FloatNumber>(buffer);
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return buffer.Length;
-    }
-
-    [Benchmark]
     public async ValueTask<long> MemBlox2()
     {
         var orig = new Testing.ModelsPolymorphic.MemBlox2.FloatNumber();

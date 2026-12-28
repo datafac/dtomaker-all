@@ -6,15 +6,6 @@ namespace Testing.PerfBench.UnitTests
     public class DefaultValueTests
     {
         [Fact]
-        public void MemoryPack()
-        {
-            var orig = new Testing.ModelsBasic.MemPack.Simple();
-            orig.Field1.ShouldBe(0L);
-            orig.Field2.ShouldBeNull();
-            orig.Field3.ShouldBeNull();
-        }
-
-        [Fact]
         public void MemBlox2()
         {
             var orig = new Testing.ModelsBasic.MemBlox2.Simple();

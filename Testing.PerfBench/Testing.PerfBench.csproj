@@ -18,6 +18,7 @@
 	  <ProjectReference Include="..\Testing.ModelsGeneric\Testing.ModelsGeneric.csproj" />
 	  <ProjectReference Include="..\Testing.ModelsPackable\Testing.ModelsPackable.csproj" />
 	  <ProjectReference Include="..\Testing.ModelsPolymorphic\Testing.ModelsPolymorphic.csproj" />
+	  <ProjectReference Include="..\Testing.ModelsSharedB\Testing.ModelsSharedB.csproj" />
 	</ItemGroup>
 
 </Project>

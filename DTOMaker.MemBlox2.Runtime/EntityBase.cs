@@ -50,7 +50,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
 
     protected static string? RegisterEntity<TIntf, TImpl>(Guid implExtEntId)
         where TIntf : class, IEntityBase
-        where TImpl : TIntf, IBinarySerializable<TImpl>
+        where TImpl : TIntf, IBinarySerializable<TImpl>, IEquatable<TImpl>
     {
         // check [Entity] attribute
         Guid intfExtEntId = Guid.Empty;

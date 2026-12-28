@@ -26,20 +26,6 @@ public class Cloning01_Nothing
     private readonly TestBlobStore _dataStore = new TestBlobStore();
 
     [Benchmark(Baseline = true)]
-    public async ValueTask<long> MemoryPack()
-    {
-        var orig = new Testing.ModelsBasic.MemPack.Nothing();
-        orig.Freeze();
-        var copy = orig.ShallowCopy() as Testing.ModelsBasic.MemPack.Nothing;
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return 1;
-    }
-
-    [Benchmark]
     public async ValueTask<long> MemBlox2()
     {
         var orig = new Testing.ModelsBasic.MemBlox2.Nothing();

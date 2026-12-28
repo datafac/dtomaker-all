@@ -14,11 +14,6 @@
 		<ProjectReference Include="..\DTOMaker.Runtime.MemBlocks\DTOMaker.Runtime.MemBlocks.csproj" />
 		<ProjectReference Include="..\DTOMaker.SrcGen.JsonSystemText\DTOMaker.SrcGen.JsonSystemText.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 		<ProjectReference Include="..\DTOMaker.SrcGen.MemBlocks\DTOMaker.SrcGen.MemBlocks.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-		<ProjectReference Include="..\Testing.Runtime.MemoryPack\Testing.Runtime.MemoryPack.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<PackageReference Include="MemoryPack" Version="1.22.0" />
 	</ItemGroup>
 	
 </Project>

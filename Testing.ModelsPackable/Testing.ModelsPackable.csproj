@@ -10,11 +10,6 @@
 	<ItemGroup>
 		<ProjectReference Include="..\DTOMaker.MemBlox2.Runtime\DTOMaker.MemBlox2.Runtime.csproj" />
 		<ProjectReference Include="..\DTOMaker.Models\DTOMaker.Models.csproj" />
-		<ProjectReference Include="..\Testing.Runtime.MemoryPack\Testing.Runtime.MemoryPack.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<PackageReference Include="MemoryPack" Version="1.22.0" />
 	</ItemGroup>
 
 </Project>

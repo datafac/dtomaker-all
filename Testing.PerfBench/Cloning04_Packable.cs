@@ -33,63 +33,6 @@ public class Cloning04_Packable
     private static readonly Octets binaryValue = new Octets(Enumerable.Range(0, 26).Select(x => (byte)x).ToArray());
 
     [Benchmark(Baseline = true)]
-    public async ValueTask<long> MemoryPackString()
-    {
-        IPackable<string> packableString = new PackableString(stringValue);
-        packableString = await packableString.Pack(_dataStore, CancellationToken.None);
-        var orig = new ModelsPackable.MemPack.PackedString
-        {
-            StringContent = packableString,
-        };
-        orig.Freeze();
-        var copy = orig.ShallowCopy() as ModelsPackable.MemPack.PackedString;
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return 1;
-    }
-
-    [Benchmark]
-    public async ValueTask<long> MemoryPackBinary()
-    {
-        var packableBinary = await new PackableOctets(binaryValue).Pack(_dataStore, CancellationToken.None);
-        var orig = new ModelsPackable.MemPack.PackedOctets
-        {
-            BinaryContent = packableBinary,
-        };
-        orig.Freeze();
-        var copy = orig.ShallowCopy() as ModelsPackable.MemPack.PackedOctets;
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return 1;
-    }
-
-    [Benchmark]
-    public async ValueTask<long> MemoryPackEntity()
-    {
-        var entity = new ModelsPackable.MemPack.Simple() { Field1 = 123456L, Field2 = null, Field3 = stringValue };
-        entity.Freeze();
-        var content = await new PackableEntity<ISimple, Testing.ModelsPackable.MemPack.Simple>(entity).Pack(_dataStore, CancellationToken.None);
-        var orig = new ModelsPackable.MemPack.PackedEntity
-        {
-            Entity = content,
-        };
-        orig.Freeze();
-        var copy = orig.ShallowCopy() as ModelsPackable.MemPack.PackedEntity;
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return 1;
-    }
-
-    [Benchmark]
     public async ValueTask<long> MemBlox2String()
     {
         var packableString = await new PackableString(stringValue).Pack(_dataStore, CancellationToken.None);

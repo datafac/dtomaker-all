@@ -46,12 +46,16 @@ public interface IPackableOld : IEntityBase
 
 }
 
-public interface IPackable<TPublic> where TPublic : class
+public interface IPackableBase
 {
     bool IsPacked { get; }
+    ReadOnlyMemory<byte> Memory { get; }
+}
+
+public interface IPackable<TPublic> : IPackableBase where TPublic : class
+{
     bool HasValue { get; } // todo rename IsUnpacked
     TPublic? Value { get; }
-    ReadOnlyMemory<byte> Memory { get; }
 
     /// <summary>
     /// Embeds the unpacked value into a 64-byte buffer if it fits. If not, saves the value 

@@ -89,7 +89,7 @@ public static class BinaryTreeExtensions
     }
 }
 
-[Entity("3046ec70-84a7-4eb9-91e2-a9d5d69bb1f8", 8)]
+[Entity("3046ec70-84a7-4eb9-91e2-a9d5d69bb1f8", 4)]
 public interface IVectorNode<T> : IEntityBase
 {
     [Member(1)] int Count { get; set; }

@@ -2,7 +2,6 @@
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Order;
 using DataFac.Storage.Testing;
-using MemoryPack;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -27,20 +26,6 @@ public class Roundtrip01_Nothing
     private readonly TestBlobStore _dataStore = new TestBlobStore();
 
     [Benchmark(Baseline = true)]
-    public async ValueTask<long> MemoryPack()
-    {
-        var orig = new ModelsBasic.MemPack.Nothing();
-        ReadOnlySpan<byte> buffer = MemoryPackSerializer.Serialize<ModelsBasic.MemPack.Nothing>(orig);
-        var copy = MemoryPackSerializer.Deserialize<ModelsBasic.MemPack.Nothing>(buffer);
-        if (_checkValues)
-        {
-            if (copy is null) throw new Exception("Roundtrip entity is null!");
-            if (!copy.Equals(orig)) throw new Exception("Roundtrip entity != original");
-        }
-        return buffer.Length;
-    }
-
-    [Benchmark]
     public async ValueTask<long> MemBlox2()
     {
         var orig = new ModelsBasic.MemBlox2.Nothing();
