@@ -38,17 +38,17 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
 
     protected override IEntityBase OnShallowCopy() => new PackedString(this);
 
-    public PackedString() : base(Registration.ExtEntId)
+    public PackedString() : base(Registration.ExtEntId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedString), FirstMapError);
     }
-    public PackedString(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
+    public PackedString(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedString), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public PackedString(PackedString source) : base(source)
+    public PackedString(PackedString source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedString), FirstMapError);
         _block = source._block;
@@ -63,13 +63,6 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
     {
         base.OnSerialize(target);
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override ReadOnlyMemory<byte> OnOuterSerialize()
-    {
-        Memory<byte> buffer = new byte[TotalLength];
-        OnSerialize(buffer.Span);
-        return buffer;
     }
 
     public static PackedString DeserializeFrom(ReadOnlySpan<byte> source)
@@ -128,17 +121,17 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
 
     protected override IEntityBase OnShallowCopy() => new PackedOctets(this);
 
-    public PackedOctets() : base(Registration.ExtEntId)
+    public PackedOctets() : base(Registration.ExtEntId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedOctets), FirstMapError);
     }
-    public PackedOctets(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
+    public PackedOctets(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedOctets), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public PackedOctets(PackedOctets source) : base(source)
+    public PackedOctets(PackedOctets source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedOctets), FirstMapError);
         _block = source._block;
@@ -153,13 +146,6 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
     {
         base.OnSerialize(target);
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override ReadOnlyMemory<byte> OnOuterSerialize()
-    {
-        Memory<byte> buffer = new byte[TotalLength];
-        OnSerialize(buffer.Span);
-        return buffer;
     }
 
     public static PackedOctets DeserializeFrom(ReadOnlySpan<byte> source)
@@ -240,17 +226,17 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     protected override IEntityBase OnShallowCopy() => new Simple(this);
 
-    public Simple() : base(Registration.ExtEntId)
+    public Simple() : base(Registration.ExtEntId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
     }
-    public Simple(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
+    public Simple(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public Simple(Simple source) : base(source)
+    public Simple(Simple source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
         _block = source._block;
@@ -265,13 +251,6 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
     {
         base.OnSerialize(target);
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override ReadOnlyMemory<byte> OnOuterSerialize()
-    {
-        Memory<byte> buffer = new byte[TotalLength];
-        OnSerialize(buffer.Span);
-        return buffer;
     }
 
     public static Simple DeserializeFrom(ReadOnlySpan<byte> source)
@@ -330,17 +309,17 @@ public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable
 
     protected override IEntityBase OnShallowCopy() => new PackedEntity(this);
 
-    public PackedEntity() : base(Registration.ExtEntId)
+    public PackedEntity() : base(Registration.ExtEntId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedEntity), FirstMapError);
     }
-    public PackedEntity(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
+    public PackedEntity(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedEntity), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public PackedEntity(PackedEntity source) : base(source)
+    public PackedEntity(PackedEntity source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedEntity), FirstMapError);
         _block = source._block;
@@ -355,13 +334,6 @@ public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable
     {
         base.OnSerialize(target);
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override ReadOnlyMemory<byte> OnOuterSerialize()
-    {
-        Memory<byte> buffer = new byte[TotalLength];
-        OnSerialize(buffer.Span);
-        return buffer;
     }
 
     public static PackedEntity DeserializeFrom(ReadOnlySpan<byte> source)

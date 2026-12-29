@@ -227,7 +227,8 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
     protected abstract IEntityBase OnShallowCopy();
     public IEntityBase ShallowCopy() => OnShallowCopy();
 
-    private readonly Guid _extEntId;
+    private readonly Guid _extEntIdqqq;
+    private readonly int _entityLength;
     public static readonly int BlockOffset = 0;
     public static readonly int BlockLength = 16;
     public static readonly int TotalLength = BlockOffset + BlockLength;
@@ -248,10 +249,24 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         return new Header(extEntId);
     }
 
-    public Guid GetExtEntId() => _extEntId;
-    protected EntityBase(Guid extEntId) => _extEntId = extEntId;
-    protected EntityBase(Guid extEntId, ReadOnlySpan<byte> _) => _extEntId = extEntId;
-    protected EntityBase(EntityBase source) => _extEntId = source.GetExtEntId();
+    public Guid GetExtEntId() => _extEntIdqqq;
+    protected EntityBase(Guid extEntId, int entityLength)
+    {
+        _extEntIdqqq = extEntId;
+        _entityLength = entityLength;
+    }
+
+    protected EntityBase(Guid extEntId, int entityLength, ReadOnlySpan<byte> _)
+    {
+        _extEntIdqqq = extEntId;
+        _entityLength = entityLength;
+    }
+
+    protected EntityBase(Guid extEntId, int entityLength, EntityBase source)
+    {
+        _extEntIdqqq = extEntId;
+        _entityLength = entityLength;
+    }
 
     protected virtual void OnDeserialize(ReadOnlySpan<byte> source)
     {
@@ -268,11 +283,14 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
     protected virtual void OnSerialize(Span<byte> target)
     {
         // write header
-        Codec_Guid_LE.WriteToSpan(target.Slice(BlockOffset, BlockLength), _extEntId);
+        Codec_Guid_LE.WriteToSpan(target.Slice(BlockOffset, BlockLength), _extEntIdqqq);
     }
-    // todo remove OnOuterSerialize
-    protected abstract ReadOnlyMemory<byte> OnOuterSerialize();
-    public ReadOnlyMemory<byte> Serialize() => OnOuterSerialize();
+    public ReadOnlyMemory<byte> Serialize()
+    {
+        Memory<byte> buffer = new byte[_entityLength];
+        OnSerialize(buffer.Span);
+        return buffer;
+    }
 
     /// <summary>
     /// Determines whether the this entity is equal to another entity of the same type.

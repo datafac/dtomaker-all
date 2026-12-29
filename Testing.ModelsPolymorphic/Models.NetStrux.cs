@@ -26,16 +26,16 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
 
     // ==================== fields end ========================================
 
-    protected NumberBase(Guid extEntId) : base(extEntId)
+    protected NumberBase(Guid extEntId, int entityLength) : base(extEntId, entityLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(NumberBase), FirstMapError);
     }
-    protected NumberBase(Guid extEntId, ReadOnlySpan<byte> source) : base(extEntId, source)
+    protected NumberBase(Guid extEntId, int entityLength, ReadOnlySpan<byte> source) : base(extEntId, entityLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(NumberBase), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    protected NumberBase(NumberBase source) : base(source)
+    protected NumberBase(Guid extEntId, int entityLength, NumberBase source) : base(extEntId, entityLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(NumberBase), FirstMapError);
         _block = source._block;
@@ -106,16 +106,16 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 
     protected override IEntityBase OnShallowCopy() => new FloatNumber(this);
 
-    public FloatNumber() : base(Registration.ExtEntId)
+    public FloatNumber() : base(Registration.ExtEntId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(FloatNumber), FirstMapError);
     }
-    public FloatNumber(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
+    public FloatNumber(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(FloatNumber), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    public FloatNumber(FloatNumber source) : base(source)
+    public FloatNumber(FloatNumber source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(FloatNumber), FirstMapError);
         _block = source._block;
@@ -130,13 +130,6 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
     {
         base.OnSerialize(target);
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override ReadOnlyMemory<byte> OnOuterSerialize()
-    {
-        Memory<byte> buffer = new byte[TotalLength];
-        OnSerialize(buffer.Span);
-        return buffer;
     }
 
     public static FloatNumber DeserializeFrom(ReadOnlySpan<byte> source)
@@ -195,16 +188,16 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
 
     protected override IEntityBase OnShallowCopy() => new WholeNumber(this);
 
-    public WholeNumber() : base(Registration.ExtEntId)
+    public WholeNumber() : base(Registration.ExtEntId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(WholeNumber), FirstMapError);
     }
-    public WholeNumber(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
+    public WholeNumber(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(WholeNumber), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    public WholeNumber(WholeNumber source) : base(source)
+    public WholeNumber(WholeNumber source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(WholeNumber), FirstMapError);
         _block = source._block;
@@ -219,13 +212,6 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
     {
         base.OnSerialize(target);
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override ReadOnlyMemory<byte> OnOuterSerialize()
-    {
-        Memory<byte> buffer = new byte[TotalLength];
-        OnSerialize(buffer.Span);
-        return buffer;
     }
 
     public static WholeNumber DeserializeFrom(ReadOnlySpan<byte> source)

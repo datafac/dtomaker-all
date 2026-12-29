@@ -26,17 +26,17 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 
     protected override IEntityBase OnShallowCopy() => new Nothing(this);
 
-    public Nothing() : base(Registration.ExtEntId)
+    public Nothing() : base(Registration.ExtEntId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
     }
-    public Nothing(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
+    public Nothing(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public Nothing(Nothing source) : base(source)
+    public Nothing(Nothing source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
         _block = source._block;
@@ -51,13 +51,6 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
     {
         base.OnSerialize(target);
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override ReadOnlyMemory<byte> OnOuterSerialize()
-    {
-        Memory<byte> buffer = new byte[TotalLength];
-        OnSerialize(buffer.Span);
-        return buffer;
     }
 
     public static Nothing DeserializeFrom(ReadOnlySpan<byte> source)
@@ -138,17 +131,17 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     protected override IEntityBase OnShallowCopy() => new Simple(this);
 
-    public Simple() : base(Registration.ExtEntId)
+    public Simple() : base(Registration.ExtEntId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
     }
-    public Simple(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
+    public Simple(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public Simple(Simple source) : base(source)
+    public Simple(Simple source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
         _block = source._block;
@@ -163,13 +156,6 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
     {
         base.OnSerialize(target);
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override ReadOnlyMemory<byte> OnOuterSerialize()
-    {
-        Memory<byte> buffer = new byte[TotalLength];
-        OnSerialize(buffer.Span);
-        return buffer;
     }
 
     public static Simple DeserializeFrom(ReadOnlySpan<byte> source)
@@ -260,17 +246,17 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     protected override IEntityBase OnShallowCopy() => new Large(this);
 
-    public Large() : base(Registration.ExtEntId)
+    public Large() : base(Registration.ExtEntId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
     }
-    public Large(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
+    public Large(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public Large(Large source) : base(source)
+    public Large(Large source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
         _block = source._block;
@@ -285,13 +271,6 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
     {
         base.OnSerialize(target);
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override ReadOnlyMemory<byte> OnOuterSerialize()
-    {
-        Memory<byte> buffer = new byte[TotalLength];
-        OnSerialize(buffer.Span);
-        return buffer;
     }
 
     public static Large DeserializeFrom(ReadOnlySpan<byte> source)

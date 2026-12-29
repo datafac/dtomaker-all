@@ -26,16 +26,16 @@ public abstract partial class Variant : EntityBase, IVariant, IEquatable<Variant
 
     // ==================== fields end ========================================
 
-    protected Variant(Guid extEntId) : base(extEntId)
+    protected Variant(Guid extEntId, int entityLength) : base(extEntId, entityLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Variant), FirstMapError);
     }
-    protected Variant(Guid extEntId, ReadOnlySpan<byte> source) : base(extEntId, source)
+    protected Variant(Guid extEntId, int entityLength, ReadOnlySpan<byte> source) : base(extEntId, entityLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Variant), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    protected Variant(Variant source) : base(source)
+    protected Variant(Guid extEntId, int entityLength, Variant source) : base(extEntId, entityLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Variant), FirstMapError);
         _block = source._block;
@@ -95,16 +95,16 @@ public sealed partial class VarNull : Variant, IVarNull, IEquatable<VarNull>, IB
 
     protected override IEntityBase OnShallowCopy() => new VarNull(this);
 
-    public VarNull() : base(Registration.ExtEntId)
+    public VarNull() : base(Registration.ExtEntId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNull), FirstMapError);
     }
-    public VarNull(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
+    public VarNull(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNull), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    public VarNull(VarNull source) : base(source)
+    public VarNull(VarNull source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNull), FirstMapError);
         _block = source._block;
@@ -119,13 +119,6 @@ public sealed partial class VarNull : Variant, IVarNull, IEquatable<VarNull>, IB
     {
         base.OnSerialize(target);
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override ReadOnlyMemory<byte> OnOuterSerialize()
-    {
-        Memory<byte> buffer = new byte[TotalLength];
-        OnSerialize(buffer.Span);
-        return buffer;
     }
 
     public static VarNull DeserializeFrom(ReadOnlySpan<byte> source)
@@ -184,16 +177,16 @@ public sealed partial class VarBool : Variant, IVarBool, IEquatable<VarBool>, IB
 
     protected override IEntityBase OnShallowCopy() => new VarBool(this);
 
-    public VarBool() : base(Registration.ExtEntId)
+    public VarBool() : base(Registration.ExtEntId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarBool), FirstMapError);
     }
-    public VarBool(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
+    public VarBool(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarBool), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    public VarBool(VarBool source) : base(source)
+    public VarBool(VarBool source) : base(Registration.ExtEntId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarBool), FirstMapError);
         _block = source._block;
@@ -208,13 +201,6 @@ public sealed partial class VarBool : Variant, IVarBool, IEquatable<VarBool>, IB
     {
         base.OnSerialize(target);
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
-    }
-
-    protected override ReadOnlyMemory<byte> OnOuterSerialize()
-    {
-        Memory<byte> buffer = new byte[TotalLength];
-        OnSerialize(buffer.Span);
-        return buffer;
     }
 
     public static VarBool DeserializeFrom(ReadOnlySpan<byte> source)
