@@ -4,12 +4,10 @@ namespace DTOMaker.SrcGen.MemBlocks.BlockLayout;
 
 public abstract record FieldDef
 {
-    //public string Name { get; init; } = string.Empty;
     public int Offset { get; init; }
     public int Length { get; init; }
     public FieldDef(int offset, int length)
     {
-        //Name = name;
         Offset = offset;
         Length = length;
     }

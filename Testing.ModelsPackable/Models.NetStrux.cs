@@ -99,8 +99,6 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
 
 public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable<PackedOctets>, IBinarySerializable<PackedOctets>
 {
-    //public const string ExtEntIdConst = "da7d9ed3-a3c8-461b-90c8-dbc9dacd57b6"; // todo generated
-    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
     private static readonly string? RegistrationError = RegisterConcreteEntity<IPackedOctets, PackedOctets>();
     private static readonly EntityRegistration Registration = GetRegisteredEntity<IPackedOctets>();
 
@@ -191,8 +189,6 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
 
 public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IBinarySerializable<Simple>
 {
-    //public const string ExtEntIdConst = "a72e301d-10f3-4560-b2fc-413a8c1059fb"; // todo generated
-    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
     private static readonly string? RegistrationError = RegisterConcreteEntity<ISimple, Simple>();
     private static readonly EntityRegistration Registration = GetRegisteredEntity<ISimple>();
 
@@ -305,8 +301,6 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
 public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable<PackedEntity>, IBinarySerializable<PackedEntity>
 {
-    //public const string ExtEntIdConst = "ffac88d9-3a07-42a5-bc7e-96e3c7de5eeb"; // todo generated
-    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
     private static readonly string? RegistrationError = RegisterConcreteEntity<IPackedEntity, PackedEntity>();
     private static readonly EntityRegistration Registration = GetRegisteredEntity<IPackedEntity>();
 

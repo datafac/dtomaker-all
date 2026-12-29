@@ -156,18 +156,6 @@ public interface IVector16x64<T> : IVectorNode<T>
     [Member(16)] T ItemF { get; set; }
 }
 
-////[Struct]
-//public readonly struct Pair<T1,T2>
-//{
-//    [Member(1)] T1 Item1 { get; }
-//    [Member(2)] T2 Item2 { get; }
-//    public Pair(T1 item1, T2 item2)
-//    {
-//        Item1 = item1;
-//        Item2 = item2;
-//    }
-//}
-
 //[Entity(13)]
 //public interface IMyVector : IVector8<Pair<int, string>>
 //{

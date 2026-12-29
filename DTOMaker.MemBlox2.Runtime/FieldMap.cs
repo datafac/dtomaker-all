@@ -24,10 +24,6 @@ public enum LayoutAlgoNotUsed
 
 public class FieldMap
 {
-    //private static readonly FieldMap _emptyBinary = new FieldMap(LayoutAlgo.Binary, -1, [new Bits64(0)], [], []);
-    //private static readonly FieldMap _emptyBlock64 = new FieldMap(LayoutAlgo.Block64, -1, [new Bits64(0)], [], []);
-    //public static FieldMap BinaryLayout => _emptyBinary;
-    //public static FieldMap Block64Layout => _emptyBlock64;
     private static readonly FieldMap _empty = new FieldMap(-1, [], [], []);
     public static FieldMap Empty => _empty;
 
@@ -232,14 +228,12 @@ public class FieldMap
         return ($"Cannot determine length of type: {typeof(T).FullName}", false, 0);
     }
 
-    //public LayoutAlgo Layout { get; }
     public int BlockSize { get; }
     public ImmutableArray<Bits64> MapBits { get; }
     public ImmutableArray<string> Errors { get; }
     public ImmutableArray<FieldDefnBase> Fields { get; }
     private FieldMap(int blockSize, ImmutableArray<Bits64> mapBits, ImmutableArray<string> errors, ImmutableArray<FieldDefnBase> fields)
     {
-        //Layout = layout;
         BlockSize = blockSize;
         MapBits = mapBits;
         Errors = errors;

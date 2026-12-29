@@ -10,8 +10,6 @@ namespace Testing.ModelsSharedA.MemBlox2;
 
 public abstract partial class Variant : EntityBase, IVariant, IEquatable<Variant>, IBinarySerializable<Variant>
 {
-    //public const string ExtEntIdConst = "3b7d9a75-b187-4bd1-8895-d83d684a0783"; // todo generated
-    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
     private static readonly string? RegistrationError = RegisterAbstractEntity<IVariant, Variant>();
     private static readonly EntityRegistration Registration = GetRegisteredEntity<IVariant>();
 
@@ -79,8 +77,6 @@ public abstract partial class Variant : EntityBase, IVariant, IEquatable<Variant
 
 public sealed partial class VarNull : Variant, IVarNull, IEquatable<VarNull>, IBinarySerializable<VarNull>
 {
-    //public const string ExtEntIdConst = "a6c51bfa-8b51-491a-9b8a-a11e092e3431"; // todo generated
-    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
     private static readonly string? RegistrationError = RegisterConcreteEntity<IVarNull, VarNull>();
     private static readonly EntityRegistration Registration = GetRegisteredEntity<IVarNull>();
 
@@ -159,8 +155,6 @@ public sealed partial class VarNull : Variant, IVarNull, IEquatable<VarNull>, IB
 
 public sealed partial class VarBool : Variant, IVarBool, IEquatable<VarBool>, IBinarySerializable<VarBool>
 {
-    //public const string ExtEntIdConst = "bffde9ff-41f2-4813-a5b1-849d918e9631"; // todo generated
-    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
     private static readonly string? RegistrationError = RegisterConcreteEntity<IVarBool, VarBool>();
     private static readonly EntityRegistration Registration = GetRegisteredEntity<IVarBool>();
 
