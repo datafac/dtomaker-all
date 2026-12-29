@@ -13,7 +13,7 @@ public abstract partial class Variant : EntityBase, IVariant, IEquatable<Variant
     //public const string ExtEntIdConst = "3b7d9a75-b187-4bd1-8895-d83d684a0783"; // todo generated
     //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
     private static readonly string? RegistrationError = RegisterAbstractEntity<IVariant, Variant>();
-    private static readonly Guid ExtEntId = GetRegisteredEntityId<IVariant>();
+    private static readonly EntityRegistration Registration = GetRegisteredEntity<IVariant>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
@@ -54,29 +54,9 @@ public abstract partial class Variant : EntityBase, IVariant, IEquatable<Variant
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
     }
 
-    // todo make this static global
-    private static EntityBase CreateNewFromSpan(ReadOnlySpan<byte> source)
-    {
-        throw new NotImplementedException();
-    }
-
     public static Variant DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        var entityId = GetHeader(source).ExtEntId;
-        var registration = GetRegisteredEntity(entityId);
-        if(!registration.HasValue) throw new InvalidDataException($"No entity type regsietered for id: {entityId:D}");
-        EntityBase? untyped = registration.CreateNew() ?? throw new InvalidDataException($"Create failed for entity id: {entityId:D}");
-        untyped.Deserialize(source);
-        var entity = untyped as Variant ?? throw new InvalidDataException($"Entity of type '{untyped.GetType().FullName}' cannot be cast to '{typeof(Variant).FullName}'");
-        return entity;
-
-        //old
-        //return entityId.ToString("D") switch
-        //{
-        //    VarNull.ExtEntIdConst => new VarNull(source),
-        //    VarBool.ExtEntIdConst => new VarBool(source),
-        //    _ => UnhandledEntityId(entityId)
-        //};
+        return CreateNewFromSpan<Variant>(source);
     }
 
     public bool Equals(Variant? other)
@@ -99,10 +79,10 @@ public abstract partial class Variant : EntityBase, IVariant, IEquatable<Variant
 
 public sealed partial class VarNull : Variant, IVarNull, IEquatable<VarNull>, IBinarySerializable<VarNull>
 {
-    public const string ExtEntIdConst = "a6c51bfa-8b51-491a-9b8a-a11e092e3431"; // todo generated
+    //public const string ExtEntIdConst = "a6c51bfa-8b51-491a-9b8a-a11e092e3431"; // todo generated
     //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
     private static readonly string? RegistrationError = RegisterConcreteEntity<IVarNull, VarNull>();
-    private static readonly Guid ExtEntId = GetRegisteredEntityId<IVarNull>();
+    private static readonly EntityRegistration Registration = GetRegisteredEntity<IVarNull>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
@@ -119,11 +99,11 @@ public sealed partial class VarNull : Variant, IVarNull, IEquatable<VarNull>, IB
 
     protected override IEntityBase OnShallowCopy() => new VarNull(this);
 
-    public VarNull() : base(VarNull.ExtEntId)
+    public VarNull() : base(Registration.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNull), FirstMapError);
     }
-    public VarNull(ReadOnlySpan<byte> source) : base(VarNull.ExtEntId, source)
+    public VarNull(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNull), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
@@ -179,10 +159,10 @@ public sealed partial class VarNull : Variant, IVarNull, IEquatable<VarNull>, IB
 
 public sealed partial class VarBool : Variant, IVarBool, IEquatable<VarBool>, IBinarySerializable<VarBool>
 {
-    public const string ExtEntIdConst = "bffde9ff-41f2-4813-a5b1-849d918e9631"; // todo generated
+    //public const string ExtEntIdConst = "bffde9ff-41f2-4813-a5b1-849d918e9631"; // todo generated
     //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
     private static readonly string? RegistrationError = RegisterConcreteEntity<IVarBool, VarBool>();
-    private static readonly Guid ExtEntId = GetRegisteredEntityId<IVarBool>();
+    private static readonly EntityRegistration Registration = GetRegisteredEntity<IVarBool>();
 
     // ==================== fields begin ========================================
     private BlockB001 _block = default;
@@ -210,11 +190,11 @@ public sealed partial class VarBool : Variant, IVarBool, IEquatable<VarBool>, IB
 
     protected override IEntityBase OnShallowCopy() => new VarBool(this);
 
-    public VarBool() : base(VarBool.ExtEntId)
+    public VarBool() : base(Registration.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarBool), FirstMapError);
     }
-    public VarBool(ReadOnlySpan<byte> source) : base(VarBool.ExtEntId, source)
+    public VarBool(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarBool), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));

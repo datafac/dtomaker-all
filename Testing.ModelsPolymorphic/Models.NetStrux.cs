@@ -55,13 +55,7 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
 
     public static NumberBase DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        var extEntId = GetHeader(source).ExtEntId;
-        return extEntId.ToString("D") switch
-        {
-            FloatNumber.ExtEntIdConst => new FloatNumber(source),
-            WholeNumber.ExtEntIdConst => new WholeNumber(source),
-            _ => throw new InvalidDataException($"Unexpected entity id: {extEntId}")
-        };
+        return CreateNewFromSpan<NumberBase>(source);
     }
 
     public bool Equals(NumberBase? other)
@@ -84,10 +78,10 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
 
 public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<FloatNumber>, IBinarySerializable<FloatNumber>
 {
-    public const string ExtEntIdConst = "9b7cfc0b-a7ad-4179-8d43-d321885ff84a"; // todo generated
+    //public const string ExtEntIdConst = "9b7cfc0b-a7ad-4179-8d43-d321885ff84a"; // todo generated
     //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
     private static readonly string? RegistrationError = RegisterConcreteEntity<IFloatNumber, FloatNumber>();
-    private static readonly Guid ExtEntId = GetRegisteredEntityId<IFloatNumber>();
+    private static readonly EntityRegistration Registration = GetRegisteredEntity<IFloatNumber>();
 
     // ==================== fields begin ========================================
     private BlockB008 _block = default;
@@ -115,11 +109,11 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 
     protected override IEntityBase OnShallowCopy() => new FloatNumber(this);
 
-    public FloatNumber() : base(FloatNumber.ExtEntId)
+    public FloatNumber() : base(Registration.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(FloatNumber), FirstMapError);
     }
-    public FloatNumber(ReadOnlySpan<byte> source) : base(FloatNumber.ExtEntId, source)
+    public FloatNumber(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(FloatNumber), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
@@ -175,10 +169,10 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 
 public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<WholeNumber>, IBinarySerializable<WholeNumber>
 {
-    public const string ExtEntIdConst = "ae36fa62-5a62-4ed5-8a8b-b26a4601fdb5"; // todo generated
+    //public const string ExtEntIdConst = "ae36fa62-5a62-4ed5-8a8b-b26a4601fdb5"; // todo generated
     //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
     private static readonly string? RegistrationError = RegisterConcreteEntity<IWholeNumber, WholeNumber>();
-    private static readonly Guid ExtEntId = GetRegisteredEntityId<IWholeNumber>();
+    private static readonly EntityRegistration Registration = GetRegisteredEntity<IWholeNumber>();
 
     // ==================== fields begin ========================================
     private BlockB008 _block = default;
@@ -206,11 +200,11 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
 
     protected override IEntityBase OnShallowCopy() => new WholeNumber(this);
 
-    public WholeNumber() : base(WholeNumber.ExtEntId)
+    public WholeNumber() : base(Registration.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(WholeNumber), FirstMapError);
     }
-    public WholeNumber(ReadOnlySpan<byte> source) : base(WholeNumber.ExtEntId, source)
+    public WholeNumber(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(WholeNumber), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));

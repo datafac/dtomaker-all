@@ -55,20 +55,17 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
             return default;
         }
     }
-
-    // todo remove
-    protected static Guid GetRegisteredEntityId<TIntf>()
+    protected static EntityRegistration GetRegisteredEntity<TIntf>()
         where TIntf : class, IEntityBase
     {
-        var key = typeof(TIntf);
-        bool registered = _regByIntfType.TryGetValue(key, out var registration);
+        bool registered = _regByIntfType.TryGetValue(typeof(TIntf), out var registration);
         if (registered)
         {
-            return registration.ExtEntId;
+            return registration;
         }
         else
         {
-            return Guid.Empty;
+            return default;
         }
     }
 
@@ -196,6 +193,18 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         where TImpl : EntityBase, TIntf, IBinarySerializable<TImpl>, IEquatable<TImpl>, new()
     {
         return RegisterAnyEntity<TIntf, TImpl>(static () => new TImpl());
+    }
+
+    protected static TImpl CreateNewFromSpan<TImpl>(ReadOnlySpan<byte> source)
+        where TImpl : EntityBase
+    {
+        var entityId = GetHeader(source).ExtEntId;
+        var registration = GetRegisteredEntity(entityId);
+        if (!registration.HasValue) throw new InvalidDataException($"No entity type regsietered for id: {entityId:D}");
+        EntityBase? untyped = registration.CreateNew() ?? throw new InvalidDataException($"Create failed for entity id: {entityId:D}");
+        untyped.Deserialize(source);
+        var entity = untyped as TImpl ?? throw new InvalidDataException($"Entity of type '{untyped.GetType().FullName}' cannot be cast to '{typeof(TImpl).FullName}'");
+        return entity;
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot set {methodName} when frozen.");

@@ -10,7 +10,7 @@ namespace Testing.ModelsBasic.MemBlox2;
 public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IBinarySerializable<Nothing>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<INothing, Nothing>();
-    private static readonly Guid ExtEntId = GetRegisteredEntityId<INothing>();
+    private static readonly EntityRegistration Registration = GetRegisteredEntity<INothing>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
@@ -26,11 +26,11 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 
     protected override IEntityBase OnShallowCopy() => new Nothing(this);
 
-    public Nothing() : base(Nothing.ExtEntId)
+    public Nothing() : base(Registration.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
     }
-    public Nothing(ReadOnlySpan<byte> source) : base(Nothing.ExtEntId, source)
+    public Nothing(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
@@ -88,7 +88,7 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IBinarySerializable<Simple>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<ISimple, Simple>();
-    private static readonly Guid ExtEntId = GetRegisteredEntityId<ISimple>();
+    private static readonly EntityRegistration Registration = GetRegisteredEntity<ISimple>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -138,11 +138,11 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     protected override IEntityBase OnShallowCopy() => new Simple(this);
 
-    public Simple() : base(Simple.ExtEntId)
+    public Simple() : base(Registration.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
     }
-    public Simple(ReadOnlySpan<byte> source) : base(Simple.ExtEntId, source)
+    public Simple(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
@@ -200,7 +200,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBinarySerializable<Large>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<ILarge, Large>();
-    private static readonly Guid ExtEntId = GetRegisteredEntityId<ILarge>();
+    private static readonly EntityRegistration Registration = GetRegisteredEntity<ILarge>();
 
     // ==================== fields begin ========================================
     private BlockK001 _block = default;
@@ -260,11 +260,11 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     protected override IEntityBase OnShallowCopy() => new Large(this);
 
-    public Large() : base(Large.ExtEntId)
+    public Large() : base(Registration.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
     }
-    public Large(ReadOnlySpan<byte> source) : base(Large.ExtEntId, source)
+    public Large(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));

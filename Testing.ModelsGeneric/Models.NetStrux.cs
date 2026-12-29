@@ -55,13 +55,7 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
 
     public static CoupleBase DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        var extEntId = GetHeader(source).ExtEntId;
-        // todo check eeid is registered
-        return extEntId.ToString("D") switch
-        {
-            MyCoupleA.ExtEntIdConst => new MyCoupleA(source),
-            _ => throw new InvalidDataException($"Unexpected entity id: {extEntId}")
-        };
+        return CreateNewFromSpan<CoupleBase>(source);
     }
 
     public bool Equals(CoupleBase? other)
@@ -177,9 +171,8 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
 
 public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquatable<MyCoupleA>, IBinarySerializable<MyCoupleA>
 {
-    public const string ExtEntIdConst = "a88982ff-d139-4e7f-b49d-45c43be26789"; // todo generated
     private static readonly string? RegistrationError = RegisterConcreteEntity<IMyCoupleA, MyCoupleA>();
-    private static readonly Guid ExtEntId = GetRegisteredEntityId<IMyCoupleA>();
+    private static readonly EntityRegistration Registration = GetRegisteredEntity<IMyCoupleA>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
@@ -196,11 +189,11 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
 
     protected override IEntityBase OnShallowCopy() => new MyCoupleA(this);
 
-    public MyCoupleA() : base(MyCoupleA.ExtEntId)
+    public MyCoupleA() : base(Registration.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
     }
-    public MyCoupleA(ReadOnlySpan<byte> source) : base(MyCoupleA.ExtEntId, source)
+    public MyCoupleA(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
@@ -257,10 +250,8 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
 
 public sealed partial class MyCoupleB : EntityBase, IMyCoupleB, IEquatable<MyCoupleB>, IBinarySerializable<MyCoupleB>
 {
-    //public const string ExtEntIdConst = "25326b48-cfd3-4119-b55d-65127b3c444e"; // todo generated
-    //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
     private static readonly string? RegistrationError = RegisterConcreteEntity<IMyCoupleB, MyCoupleB>();
-    private static readonly Guid ExtEntId = GetRegisteredEntityId<IMyCoupleB>();
+    private static readonly EntityRegistration Registration = GetRegisteredEntity<IMyCoupleB>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -288,11 +279,11 @@ public sealed partial class MyCoupleB : EntityBase, IMyCoupleB, IEquatable<MyCou
 
     protected override IEntityBase OnShallowCopy() => new MyCoupleB(this);
 
-    public MyCoupleB() : base(MyCoupleB.ExtEntId)
+    public MyCoupleB() : base(Registration.ExtEntId)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleB), FirstMapError);
     }
-    public MyCoupleB(ReadOnlySpan<byte> source) : base(MyCoupleB.ExtEntId, source)
+    public MyCoupleB(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleB), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
