@@ -519,8 +519,8 @@ public record class ParsedMember
     public TypeFullName MemberType { get; init; }
     public bool IsNullable { get; init; }
     public ObsoleteInformation? ObsoleteInfo { get; init; }
-    public int FieldOffset { get; init; }
-    public int FieldLength { get; init; }
+    //public int FieldOffset { get; init; }
+    //public int FieldLength { get; init; }
     public bool IsBigEndian { get; init; }
     public string? ConverterSpace { get; init; }
     public string? ConverterName { get; init; }
@@ -551,9 +551,9 @@ public sealed record OutputMember
     public bool IsNullable { get; init; }
     public ObsoleteInformation? ObsoleteInfo { get; init; }
     public bool IsObsolete => ObsoleteInfo is not null;
-    public int FieldOffset { get; init; }
-    public int FieldLength { get; init; }
-    public BitAddress? NullAddress { get; init; }
+    //public int FieldOffset { get; init; }
+    //public int FieldLength { get; init; }
+    //public BitAddress? NullAddress { get; init; }
     public bool IsBigEndian { get; init; }
     public string? ConverterSpace { get; init; }
     public string? ConverterName { get; init; }
@@ -569,9 +569,7 @@ public record class Phase1Entity
     public EquatableArray<OutputMember> Members { get; init; } = EquatableArray<OutputMember>.Empty;
     public TypeFullName? BaseTFN { get; init; }
     public EquatableArray<Diagnostic> Diagnostics { get; init; } = EquatableArray<Diagnostic>.Empty;
-    public int KeyOffset { get; init; }
-    public int BlockOffset { get; init; }
-    public int BlockLength { get; init; }
+    public int BlockSize { get; init; }
 
     public override string ToString() => $"{TFN} [{EntityId:D}] ({Members.Count} members)";
 }
@@ -584,9 +582,7 @@ public record class Phase2Entity
     public Phase1Entity? BaseEntity { get; init; }
     public EquatableArray<Phase1Entity> DerivedEntities { get; init; } = EquatableArray<Phase1Entity>.Empty;
     public EquatableArray<Diagnostic> Diagnostics { get; init; } = EquatableArray<Diagnostic>.Empty;
-    public int KeyOffset { get; init; }
-    public int BlockOffset { get; init; }
-    public int BlockLength { get; init; }
+    public int BlockSize { get; init; }
 
     public override string ToString() => $"{TFN} [{EntityId:D}] ({Members.Count} members)";
 
@@ -608,25 +604,9 @@ public record class OutputEntity
     public EquatableArray<Diagnostic> Diagnostics { get; init; } = EquatableArray<Diagnostic>.Empty;
 
     /// <summary>
-    /// The MessagePack key offset for this entity. This value will be added to each 
-    /// member's sequence number, replacing the default calculation of (ClassHeight - 1) * 100.
-    /// </summary>
-    public int KeyOffset { get; init; }
-
-    /// <summary>
-    /// The MemBlocks entity block offset in bytes.
-    /// </summary>
-    public int BlockOffset { get; init; }
-
-    /// <summary>
     /// The MemBlocks entity block length in bytes.
     /// </summary>
-    public int BlockLength { get; init; }
-
-    /// <summary>
-    /// The MemBlocks entity structure code.
-    /// </summary>
-    public long BlockStructureCode { get; init; }
+    public int BlockSize { get; init; }
 
     public override string ToString() => $"{TFN} [{EntityId:D}] ({Members.Count} members)";
 
@@ -669,8 +649,7 @@ public record class ParsedEntity
     public Guid EntityId { get; init; }
     public TypeFullName? BaseTFN { get; init; } = null;
     public EquatableArray<Diagnostic> Diagnostics { get; init; } = EquatableArray<Diagnostic>.Empty;
-    public int KeyOffset { get; init; }
-    public int BlockLength { get; init; }
+    public int BlockSize { get; init; }
 
     public ParsedEntity(Location location, TypeFullName tfn, Guid entityId, TypeFullName? baseTFN, IEnumerable<Diagnostic> diagnostics)
     {
@@ -689,7 +668,6 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
     public const string EntityAttribute = nameof(EntityAttribute);
     public const string MemberAttribute = nameof(MemberAttribute);
     public const string ObsoleteAttribute = nameof(ObsoleteAttribute);
-    public const string KeyOffsetAttribute = nameof(KeyOffsetAttribute);
     public const string NameAttribute = nameof(NameAttribute);
     //public const string OffsetAttribute = nameof(OffsetAttribute);
     public const string EndianAttribute = nameof(EndianAttribute);
@@ -957,8 +935,7 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
 
         // Get the namespace the enum is declared in, if any
         Guid entityId = Guid.Empty;
-        int keyOffset = 0;
-        int blockLength = 0;
+        int blockSize = 0;
 
         // Loop through all of the attributes on the interface
         foreach (AttributeData attributeData in intfSymbol.GetAttributes())
@@ -972,13 +949,8 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
                     diagnostic =
                         CheckAttributeArguments(attributeData, location, 2)
                         ?? TryGetAttributeArgumentValue<Guid>(attributeData, location, 0, false, (x) => { entityId = x; }, (s) => Guid.TryParse(s, out var eeid) ? eeid : Guid.Empty)
-                        ?? TryGetAttributeArgumentValue<int>(attributeData, location, 1, false, (x) => { blockLength = x; })
+                        ?? TryGetAttributeArgumentValue<int>(attributeData, location, 1, false, (x) => { blockSize = x; })
                         ;
-                    break;
-                case KeyOffsetAttribute: // used by MessagePack 
-                    diagnostic =
-                        CheckAttributeArguments(attributeData, location, 1)
-                        ?? TryGetAttributeArgumentValue<int>(attributeData, location, 0, true, (x) => { keyOffset = x; });
                     break;
                 default:
                     // ignore other attributes
@@ -1001,9 +973,7 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
         TypeFullName? baseTFN = baseIntf is not null ? new TypeFullName(baseIntf, srcGenParams.ImplSpaceSuffix) : null;
         var result = new ParsedEntity(location, new TypeFullName(intfSymbol, srcGenParams.ImplSpaceSuffix), entityId, baseTFN, diagnostics)
         {
-            KeyOffset = keyOffset,
-            //BlockOffset = 0,
-            BlockLength = blockLength,
+            BlockSize = blockSize,
         };
 
         result = OnCustomizeParsedEntity(result, location);
@@ -1066,7 +1036,7 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
         return derivedEntities;
     }
 
-    protected abstract Phase1Entity OnCustomizePhase1Entity(Phase1Entity entity, Location location, IReadOnlyList<OutputMember> members);
+    //protected abstract Phase1Entity OnCustomizePhase1Entity(Phase1Entity entity, Location location, IReadOnlyList<OutputMember> members);
 
     internal Phase1Entity ResolveMembers(ParsedEntity entity, ImmutableArray<ParsedMember> members, ImmutableArray<ParsedEntity> entities, SourceGeneratorParameters srcGenParams)
     {
@@ -1098,9 +1068,9 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
                     IsNullable = member.IsNullable,
                     ObsoleteInfo = member.ObsoleteInfo,
                     Diagnostics = member.Diagnostics,
-                    FieldOffset = member.FieldOffset,
-                    NullAddress = null,
-                    FieldLength = member.FieldLength,
+                    //FieldOffset = member.FieldOffset,
+                    //NullAddress = null,
+                    //FieldLength = member.FieldLength,
                     IsBigEndian = member.IsBigEndian,
                     ConverterSpace = member.ConverterSpace,
                     ConverterName = member.ConverterName,
@@ -1132,12 +1102,8 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
             Diagnostics = newDiagnostics.Count > 0
                 ? new EquatableArray<Diagnostic>(entity.Diagnostics.Concat(newDiagnostics))
                 : entity.Diagnostics,
-            KeyOffset = entity.KeyOffset,
-            BlockOffset = 0,
-            BlockLength = entity.BlockLength,
+            BlockSize = entity.BlockSize,
         };
-
-        result = OnCustomizePhase1Entity(result, entity.Location, outputMembers);
 
         return result;
     }
@@ -1166,13 +1132,11 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
             Diagnostics = newDiagnostics.Count > 0
                 ? new EquatableArray<Diagnostic>(entity.Diagnostics.Concat(newDiagnostics))
                 : entity.Diagnostics,
-            KeyOffset = entity.KeyOffset,
-            BlockOffset = entity.BlockOffset,
-            BlockLength = entity.BlockLength,
+            BlockSize = entity.BlockSize,
         };
     }
 
-    protected abstract OutputEntity OnCustomizeOutputEntity(OutputEntity outputEntity, Phase2Entity inputEntity, ImmutableArray<Phase2Entity> allEntities);
+    //protected abstract OutputEntity OnCustomizeOutputEntity(OutputEntity outputEntity, Phase2Entity inputEntity, ImmutableArray<Phase2Entity> allEntities);
     public OutputEntity ResolveEntities2(Phase2Entity entity, ImmutableArray<Phase2Entity> allEnts)
     {
         var baseEntity = allEnts.FirstOrDefault(e => e.TFN == entity.BaseEntity?.TFN);
@@ -1187,12 +1151,10 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
             BaseEntity = baseEntity,
             DerivedEntities = new EquatableArray<Phase2Entity>(derivedEntities.OrderBy(e => e.TFN.Intf.FullName)),
             Diagnostics = entity.Diagnostics,
-            KeyOffset = entity.KeyOffset,
-            BlockOffset = entity.BlockOffset,
-            BlockLength = entity.BlockLength,
+            BlockSize = entity.BlockSize,
         };
 
-        result = OnCustomizeOutputEntity(result, entity, allEnts);
+        //result = OnCustomizeOutputEntity(result, entity, allEnts);
 
         return result;
     }
@@ -1560,29 +1522,21 @@ public abstract class EntityGeneratorBase
         }
 
         // ---------- MemBlocks tokens ----------
-        tokens["FieldLength"] = member.FieldLength;
-        tokens[BuildTokenName(member, "FieldOffset")] = member.FieldOffset;
-        tokens["BitsFieldOffset"] = member.NullAddress?.FieldOffset ?? -1;
-        tokens["BitsFieldLength"] = member.NullAddress?.FieldLength ?? 0;
-        tokens["NullBitPosition"] = member.NullAddress?.Position ?? -1;
+        //tokens["FieldLength"] = member.FieldLength;
+        //tokens[BuildTokenName(member, "FieldOffset")] = member.FieldOffset;
+        //tokens["BitsFieldOffset"] = member.NullAddress?.FieldOffset ?? -1;
+        //tokens["BitsFieldLength"] = member.NullAddress?.FieldLength ?? 0;
+        //tokens["NullBitPosition"] = member.NullAddress?.Position ?? -1;
         //tokens[BuildTokenName(member, "FlagsOffset")] = member.FlagsOffset;
         //tokens["IsBigEndian"] = member.IsBigEndian;
         tokens["MemberSequenceR4"] = member.Sequence.ToString().PadLeft(4);
-        tokens["FieldOffsetR4"] = member.FieldOffset.ToString().PadLeft(4);
-        tokens["FieldLengthR4"] = member.FieldLength.ToString().PadLeft(4);
-        tokens["BitsFieldOffsetR4"] = (member.NullAddress?.FieldOffset.ToString() ?? "").PadLeft(4);
-        tokens["NullBitPositionR4"] = (member.NullAddress?.Position.ToString() ?? "").PadLeft(4);
+        //tokens["FieldOffsetR4"] = member.FieldOffset.ToString().PadLeft(4);
+        //tokens["FieldLengthR4"] = member.FieldLength.ToString().PadLeft(4);
+        //tokens["BitsFieldOffsetR4"] = (member.NullAddress?.FieldOffset.ToString() ?? "").PadLeft(4);
+        //tokens["NullBitPositionR4"] = (member.NullAddress?.Position.ToString() ?? "").PadLeft(4);
         tokens["MemberBELE"] = member.IsBigEndian ? "BE" : "LE";
         tokens["MemberTypeL7"] = memberType.PadRight(7);
 
-        // ---------- MessagePack tokens ----------
-        var keyOffset = entity.KeyOffset;
-        if (keyOffset == 0)
-        {
-            keyOffset = (entity.ClassHeight - 1) * 100;
-        }
-        int memberKey = keyOffset + member.Sequence;
-        tokens[BuildTokenName(member, "MemberKey")] = memberKey;
         return _tokenStack.NewScope(tokens);
     }
 
@@ -1606,8 +1560,7 @@ public abstract class EntityGeneratorBase
             ["BaseIntfName"] = entity.BaseEntity?.TFN.Intf.Name ?? SpecialName.RuntimeBaseIntfName,
             ["BaseImplNameSpace"] = baseImplNameSpace,
             ["BaseImplName"] = baseImplName,
-            ["BlockOffset"] = entity.BlockOffset,
-            ["BlockLength"] = entity.BlockLength,
+            ["BlockSize"] = entity.BlockSize,
         };
         if (entity.DerivedEntities.Count == 0)
         {
@@ -1648,9 +1601,7 @@ public abstract class EntityGeneratorBase
             ["BaseIntfName"] = entity.BaseEntity?.TFN.Intf.Name ?? SpecialName.RuntimeBaseIntfName,
             ["BaseImplNameSpace"] = baseImplNameSpace,
             ["BaseImplName"] = baseImplName,
-            ["BlockOffset"] = entity.BlockOffset,
-            ["BlockLength"] = entity.BlockLength,
-            ["BlockStructureCode"] = $"0x{entity.BlockStructureCode:X8}",
+            ["BlockSize"] = entity.BlockSize,
         };
         if (entity.DerivedEntities.Count == 0)
         {
@@ -2173,18 +2124,6 @@ public partial class EntityGenerator
         }
         Emit("        }");
         Emit("");
-        Emit("        // -------------------- field map -----------------------------");
-        Emit("        //  Seq.  Off.  Len.  End.  Type    Name");
-        Emit("        //  ----  ----  ----  ----  ------- -------");
-        foreach (var member in entity.Members)
-        {
-            using var _ = NewScope(entity, member);
-            Emit("        //  T_MemberSequenceR4_  T_FieldOffsetR4_  T_FieldLengthR4_  T_MemberBELE_    T_MemberTypeL7_ T_MemberName_");
-            if (member.NullAddress is not null)
-            {
-                Emit("        //        T_BitsFieldOffsetR4_  T_NullBitPositionR4_                T_MemberName_ (isNull bit)");
-            }
-        }
         Emit("        // ------------------------------------------------------------");
         Emit("");
         Emit("        /// <summary>");
@@ -2873,304 +2812,6 @@ public partial class EntityGenerator
     }
 }
 
-public enum Fill
-{
-    Zero,
-    Part,
-    Full
-}
-
-public record BinaryMap
-{
-    public Fill State { get; }
-    public BinaryMap? A { get; }
-    public BinaryMap? B { get; }
-
-    private readonly sbyte _lenLog2;
-    public int SizeInBits => PowerOf2(_lenLog2);
-    public (int ByteCount, int BitsRemain) Sizes => (SizeInBits / 8, SizeInBits % 8);
-
-    private readonly struct Result
-    {
-        public readonly bool Found;
-        public readonly BinaryMap? NewMap;
-        public readonly int Offset;
-        public Result(bool found, BinaryMap? newMap, int offset)
-        {
-            Found = found;
-            NewMap = newMap;
-            Offset = offset;
-        }
-    }
-
-    /// <summary>
-    /// Default initial map contains 2^3 or 8 bits (1 byte)
-    /// </summary>
-    public static BinaryMap Empty { get; } = new BinaryMap(3, Fill.Zero, null, null);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int PowerOf2(sbyte x)
-    {
-        return 1 << x;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static sbyte Log2(int x)
-    {
-        sbyte result = 0;
-        int test = 1;
-        while (test < x)
-        {
-            result += 1;
-            test *= 2;
-        }
-        return result;
-    }
-
-    private BinaryMap(sbyte lenLog2, Fill fill, BinaryMap? a, BinaryMap? b)
-    {
-        if (lenLog2 < 0)
-            throw new ArgumentOutOfRangeException(nameof(lenLog2), lenLog2, $"Must be >= 0");
-        _lenLog2 = lenLog2;
-        A = a;
-        B = b;
-        State = fill;
-    }
-
-    public BinaryMap Expand()
-    {
-        var currentSizeInBytes = PowerOf2(_lenLog2) / 8;
-        if (_lenLog2 >= 16)
-            throw new InvalidOperationException($"Cannot expand block map beyond 8KiB (yet)");
-        switch (State)
-        {
-            case Fill.Zero:
-                return new BinaryMap((sbyte)(_lenLog2 + 1), Fill.Zero, null, null);
-            case Fill.Part:
-                return new BinaryMap((sbyte)(_lenLog2 + 1), Fill.Part, this, new BinaryMap(_lenLog2, Fill.Zero, null, null));
-            case Fill.Full:
-                return new BinaryMap((sbyte)(_lenLog2 + 1), Fill.Part, this, new BinaryMap(_lenLog2, Fill.Zero, null, null));
-            default:
-                throw new ArgumentOutOfRangeException(nameof(State), State, null);
-        }
-    }
-
-    private static Fill CalcFill(Fill? a, Fill? b)
-    {
-        Fill ax = a ?? Fill.Zero;
-        Fill bx = b ?? Fill.Zero;
-        if (ax == Fill.Zero && bx == Fill.Zero)
-            return Fill.Zero;
-        if (ax == Fill.Full && bx == Fill.Full)
-            return Fill.Full;
-        return Fill.Part;
-    }
-
-    private Result assignField(sbyte bitlenLog2)
-    {
-        if (bitlenLog2 > _lenLog2)
-            return new Result(false, null, 0);
-        if (State == Fill.Full)
-            return new Result(false, null, 0);
-        if (bitlenLog2 == _lenLog2)
-        {
-            if (State == Fill.Zero)
-                return new Result(true, new BinaryMap(_lenLog2, Fill.Full, null, null), 0);
-            else
-                return new Result(false, null, 0);
-        }
-        // check legs
-        int half = 0;
-        {
-            var a = A ?? new BinaryMap((sbyte)(_lenLog2 - 1), Fill.Zero, null, null);
-            var x = a.assignField(bitlenLog2);
-            if (x.Found)
-                return new Result(true, new BinaryMap(_lenLog2, CalcFill(x.NewMap?.State, B?.State), x.NewMap, B), x.Offset);
-            half = a.SizeInBits;
-        }
-        {
-            var b = B ?? new BinaryMap((sbyte)(_lenLog2 - 1), Fill.Zero, null, null);
-            var x = b.assignField(bitlenLog2);
-            if (x.Found)
-                return new Result(true, new BinaryMap(_lenLog2, CalcFill(A?.State, x.NewMap?.State), A, x.NewMap), half + x.Offset);
-        }
-        return new Result(false, null, 0);
-    }
-
-    /// <summary>
-    /// Finds and assigns a field of the given size (in bits).
-    /// </summary>
-    /// <param name="lengthInBits">The length of the field to assign (eg. byte = 8 bits, Int32 = 32 bits)</param>
-    /// <returns>An updated map conatining the assignment.</returns>
-    public (BinaryMap, int) AssignField(int lengthInBits)
-    {
-        const int maxLengthInBits = 8 * 1024 * 8; // 64KiB * 8 bits
-        if (lengthInBits <= 0)
-            throw new ArgumentOutOfRangeException(nameof(lengthInBits), lengthInBits, $"Must be > 0");
-        if (lengthInBits > maxLengthInBits)
-            throw new InvalidOperationException($"Cannot add fields larger than 8KiB (yet)");
-        sbyte lengthLog2 = Log2(lengthInBits);
-        bool found = false;
-        BinaryMap? map = this;
-        int offset = 0;
-        while (!found)
-        {
-            var x = map!.assignField(lengthLog2);
-            found = x.Found;
-            if (found)
-            {
-                map = x.NewMap;
-                offset = x.Offset;
-            }
-            else
-            {
-                map = map.Expand();
-            }
-        }
-        return (map!, offset);
-    }
-}
-
-public abstract record FieldDef
-{
-    public int Offset { get; init; }
-    public int Length { get; init; }
-    public FieldDef(int offset, int length)
-    {
-        Offset = offset;
-        Length = length;
-    }
-
-}
-
-public record ExternalFieldDef : FieldDef
-{
-    public int Sequence { get; init; }
-    public BitAddress? NullAddress { get; init; }
-    public ExternalFieldDef(string name, int offset, int length, int sequence, BitAddress? nullAddress) : base(offset, length)
-    {
-        Sequence = sequence;
-        NullAddress = nullAddress;
-    }
-}
-
-public record InternalFieldDef : FieldDef
-{
-    public int Instance { get; init; }
-    public InternalFieldDef(string name, int offset, int length, int instance) : base(offset, length)
-    {
-        Instance = instance;
-    }
-}
-
-public record BlockMap
-{
-    public static bool Vacant(BitArray map, int position, int length)
-    {
-        for (int i = position; i < (position + length); i++)
-        {
-            if (map[i]) return false;
-        }
-
-        return true;
-    }
-
-    public static void Reserve(BitArray map, int position, int length)
-    {
-        for (int i = position; i < position + length; i++)
-        {
-            if (map[i]) throw new InvalidOperationException($"Cannot reserve map[{position}..{position + length - 1}] - map[{i}] is already reserved");
-            map[i] = true;
-        }
-    }
-
-    public int BlockSize { get; init; }
-    public EquatableArray<FieldDef> Fields { get; init; } = EquatableArray<FieldDef>.Empty;
-
-    public BlockMapBuilder ToBuilder()
-    {
-        var builder = new BlockMapBuilder();
-        builder.AddFields(Fields);
-        return builder;
-    }
-
-    private string? GetFirstValidationError()
-    {
-        var map = new BitArray(BlockSize);
-        foreach (FieldDef field in Fields)
-        {
-            // check alignment
-            if (field.Offset % field.Length != 0)
-                return
-                    $"Field incorrectly aligned (Offset={field.Offset},Length={field.Length})";
-
-            // check memory overlaps
-            var bytesNeeded = field.Length;
-            if (Vacant(map, field.Offset, bytesNeeded))
-            {
-                Reserve(map, field.Offset, bytesNeeded);
-            }
-            else
-            {
-                return $"Field incorrectly mapped (Offset={field.Offset},Length={field.Length})";
-            }
-        }
-
-        return null;
-    }
-
-    public bool IsValid(bool throwOnError = false)
-    {
-        string? reason = GetFirstValidationError();
-        if (reason is null)
-            return true;
-        if (throwOnError)
-            throw new InvalidOperationException(reason);
-        return false;
-    }
-
-}
-
-public sealed class BlockMapBuilder
-{
-    private BinaryMap _map = BinaryMap.Empty;
-    private List<FieldDef> _fields = new List<FieldDef>();
-
-    public BlockMapBuilder() { }
-
-    public BlockMapBuilder AddField(FieldDef fieldDef)
-    {
-        int lengthInBits = fieldDef.Length * 8;
-        (BinaryMap newMap, int bitOffset) = _map.AssignField(lengthInBits);
-        var bitsRemain = bitOffset % 8;
-        if (bitsRemain != 0)
-            throw new InvalidOperationException($"Can't do bit offsets yet");
-        int byteOffset = bitOffset / 8;
-        _map = newMap;
-        _fields.Add(fieldDef with { Offset = byteOffset });
-        return this;
-    }
-
-    public BlockMapBuilder AddFields(IEnumerable<FieldDef> fields)
-    {
-        foreach (var field in fields)
-        {
-            AddField(field);
-        }
-        return this;
-    }
-
-    public BlockMap Build()
-    {
-        if (_map.Sizes.BitsRemain != 0)
-            throw new InvalidOperationException($"Cannot build maps with bit remainders (yet)");
-
-        return _map.State == Fill.Zero
-            ? new BlockMap() { BlockSize = 0 }
-            : new BlockMap() { BlockSize = _map.Sizes.ByteCount, Fields = new EquatableArray<FieldDef>(_fields) };
-    }
-}
-
 [Generator]
 public sealed class SourceGenerator : SourceGeneratorBase
 {
@@ -3204,28 +2845,6 @@ public sealed class SourceGenerator : SourceGeneratorBase
         });
     }
 
-    protected override OutputEntity OnCustomizeOutputEntity(OutputEntity outputEntity, Phase2Entity inputEntity, ImmutableArray<Phase2Entity> allEntities)
-    {
-        // calculate structure code and block offset
-        int blockOffset = 0;
-        var structureCode = new StructureCode(inputEntity.ClassHeight, inputEntity.BlockLength);
-        Phase2Entity? parent = allEntities.FirstOrDefault(e => e.TFN == inputEntity.BaseEntity?.TFN);
-        while (parent is not null)
-        {
-            blockOffset += parent.BlockLength;
-            structureCode = structureCode.AddInnerBlock(parent.ClassHeight, parent.BlockLength);
-            parent = parent.BaseEntity is not null
-                ? allEntities.FirstOrDefault(e => e.TFN == parent.BaseEntity.TFN)
-                : null;
-        }
-
-        return outputEntity with
-        {
-            BlockStructureCode = structureCode.Bits,
-            BlockOffset = blockOffset
-        };
-    }
-
     private static bool IsValidBlockLength(int blockLength)
     {
         const int minimum = 0;
@@ -3246,7 +2865,7 @@ public sealed class SourceGenerator : SourceGeneratorBase
     {
         List<Diagnostic> newDiagnostics = new();
         // check block length
-        if (!IsValidBlockLength(parsedEntity.BlockLength))
+        if (!IsValidBlockLength(parsedEntity.BlockSize))
         {
             newDiagnostics.Add(Diagnostic.Create(DME05, location));
         }
@@ -3352,127 +2971,127 @@ public sealed class SourceGenerator : SourceGeneratorBase
         return parsedMember;
     }
 
-    private static Diagnostic? CheckMemberLayout(int blockLength, IEnumerable<OutputMember> members)
-    {
-        BitArray blockMap = new BitArray(blockLength);
-        foreach (var member in members.OrderBy(m => m.Sequence))
-        {
-            if (member.FieldOffset < 0)
-                return Diagnostic.Create(DME07, member.Location);
+    //private static Diagnostic? CheckMemberLayout(int blockLength, IEnumerable<OutputMember> members)
+    //{
+    //    BitArray blockMap = new BitArray(blockLength);
+    //    foreach (var member in members.OrderBy(m => m.Sequence))
+    //    {
+    //        if (member.FieldOffset < 0)
+    //            return Diagnostic.Create(DME07, member.Location);
 
-            if (member.FieldOffset + member.FieldLength > blockLength)
-                return Diagnostic.Create(DME13, member.Location);
+    //        if (member.FieldOffset + member.FieldLength > blockLength)
+    //            return Diagnostic.Create(DME13, member.Location);
 
-            if (member.FieldLength > 0 && (member.FieldOffset % member.FieldLength != 0))
-                return Diagnostic.Create(DME13, member.Location);
+    //        if (member.FieldLength > 0 && (member.FieldOffset % member.FieldLength != 0))
+    //            return Diagnostic.Create(DME13, member.Location);
 
-            // check value bytes layout
-            for (var i = 0; i < member.FieldLength; i++)
-            {
-                int offset = member.FieldOffset + i;
-                if (blockMap.Get(offset))
-                {
-                    return Diagnostic.Create(DME13, member.Location);
-                }
+    //        // check value bytes layout
+    //        for (var i = 0; i < member.FieldLength; i++)
+    //        {
+    //            int offset = member.FieldOffset + i;
+    //            if (blockMap.Get(offset))
+    //            {
+    //                return Diagnostic.Create(DME13, member.Location);
+    //            }
 
-                // not assigned
-                blockMap.Set(offset, true);
-            }
-        }
-        return null;
-    }
+    //            // not assigned
+    //            blockMap.Set(offset, true);
+    //        }
+    //    }
+    //    return null;
+    //}
 
-    protected override Phase1Entity OnCustomizePhase1Entity(Phase1Entity entity, Location location, IReadOnlyList<OutputMember> members)
-    {
-        List<Diagnostic> newDiagnostics = new();
-        // calculate field offsets
-        int flagBitsFieldLength = GetFieldLength(MemberKind.Struct, NativeType.UInt32);
-        int lastFlagBitsInstance = -1;
-        int lastFlagBitsPosition = 31;
-        var memberMap = members.ToDictionary(m => m.Sequence);
-        var builder = new BlockMapBuilder();
-        foreach (var member in members.OrderBy(m => m.Sequence))
-        {
-            int fieldLength = GetFieldLength(member.Kind, member.MemberType.NativeType);
-            if (!IsValidFieldLength(fieldLength))
-            {
-                newDiagnostics.Add(Diagnostic.Create(DME06, member.Location));
-            }
-            else
-            {
-                if (member.Kind == MemberKind.Struct)
-                {
-                    // allocate null bit for all structs to support nullability
-                    lastFlagBitsPosition++;
-                    if (lastFlagBitsPosition >= 32)
-                    {
-                        lastFlagBitsInstance++;
-                        builder.AddField(
-                            new InternalFieldDef($"_NullBitsField{lastFlagBitsInstance:D2}", 0, flagBitsFieldLength, lastFlagBitsInstance));
-                        lastFlagBitsPosition = 0;
-                    }
-                    BitAddress nullAddress = new BitAddress(lastFlagBitsInstance, lastFlagBitsPosition, 0, 0);
-                    builder.AddField(
-                        new ExternalFieldDef(member.Name, 0, fieldLength, member.Sequence, nullAddress));
-                }
-                else
-                {
-                    builder.AddField(
-                        new ExternalFieldDef(member.Name, 0, fieldLength, member.Sequence, null));
-                }
-            }
-        }
-        BlockMap blockMap = builder.Build();
-        Dictionary<int, InternalFieldDef> internalFieldDefs = new Dictionary<int, InternalFieldDef>();
-        foreach (FieldDef fd in blockMap.Fields.Array)
-        {
-            switch (fd)
-            {
-                case InternalFieldDef ifd:
-                    internalFieldDefs[ifd.Instance] = ifd;
-                    break;
-                case ExternalFieldDef efd:
-                    BitAddress? nullAddr = efd.NullAddress;
-                    if (nullAddr is not null)
-                    {
-                        InternalFieldDef ifd = internalFieldDefs[nullAddr.Instance];
-                        memberMap[efd.Sequence] = memberMap[efd.Sequence] with
-                        {
-                            FieldOffset = fd.Offset,
-                            FieldLength = fd.Length,
-                            NullAddress = nullAddr with { FieldOffset = ifd.Offset, FieldLength = ifd.Length },
-                        };
-                    }
-                    else
-                    {
-                        memberMap[efd.Sequence] = memberMap[efd.Sequence] with
-                        {
-                            FieldOffset = fd.Offset,
-                            FieldLength = fd.Length,
-                        };
-                    }
-                    break;
-            }
-        }
-        int blockLength = blockMap.BlockSize;
-        Phase1Entity result = entity with
-        {
-            BlockLength = blockLength,
-            Members = new EquatableArray<OutputMember>(memberMap.Values.OrderBy(m => m.Sequence)),
-        };
+    //protected override Phase1Entity OnCustomizePhase1Entity(Phase1Entity entity, Location location, IReadOnlyList<OutputMember> members)
+    //{
+    //    //List<Diagnostic> newDiagnostics = new();
+    //    // calculate field offsets
+    //    //int flagBitsFieldLength = GetFieldLength(MemberKind.Struct, NativeType.UInt32);
+    //    //int lastFlagBitsInstance = -1;
+    //    //int lastFlagBitsPosition = 31;
+    //    //var memberMap = members.ToDictionary(m => m.Sequence);
+    //    //var builder = new BlockMapBuilder();
+    //    //foreach (var member in members.OrderBy(m => m.Sequence))
+    //    //{
+    //    //    int fieldLength = GetFieldLength(member.Kind, member.MemberType.NativeType);
+    //    //    if (!IsValidFieldLength(fieldLength))
+    //    //    {
+    //    //        newDiagnostics.Add(Diagnostic.Create(DME06, member.Location));
+    //    //    }
+    //    //    else
+    //    //    {
+    //    //        if (member.Kind == MemberKind.Struct)
+    //    //        {
+    //    //            // allocate null bit for all structs to support nullability
+    //    //            lastFlagBitsPosition++;
+    //    //            if (lastFlagBitsPosition >= 32)
+    //    //            {
+    //    //                lastFlagBitsInstance++;
+    //    //                builder.AddField(
+    //    //                    new InternalFieldDef($"_NullBitsField{lastFlagBitsInstance:D2}", 0, flagBitsFieldLength, lastFlagBitsInstance));
+    //    //                lastFlagBitsPosition = 0;
+    //    //            }
+    //    //            BitAddress nullAddress = new BitAddress(lastFlagBitsInstance, lastFlagBitsPosition, 0, 0);
+    //    //            builder.AddField(
+    //    //                new ExternalFieldDef(member.Name, 0, fieldLength, member.Sequence, nullAddress));
+    //    //        }
+    //    //        else
+    //    //        {
+    //    //            builder.AddField(
+    //    //                new ExternalFieldDef(member.Name, 0, fieldLength, member.Sequence, null));
+    //    //        }
+    //    //    }
+    //    //}
+    //    //BlockMap blockMap = builder.Build();
+    //    //Dictionary<int, InternalFieldDef> internalFieldDefs = new Dictionary<int, InternalFieldDef>();
+    //    //foreach (FieldDef fd in blockMap.Fields.Array)
+    //    //{
+    //    //    switch (fd)
+    //    //    {
+    //    //        case InternalFieldDef ifd:
+    //    //            //internalFieldDefs[ifd.Instance] = ifd;
+    //    //            break;
+    //    //        case ExternalFieldDef efd:
+    //    //            //BitAddress? nullAddr = efd.NullAddress;
+    //    //            //if (nullAddr is not null)
+    //    //            //{
+    //    //            //    //InternalFieldDef ifd = internalFieldDefs[nullAddr.Instance];
+    //    //            //    //memberMap[efd.Sequence] = memberMap[efd.Sequence] with
+    //    //            //    //{
+    //    //            //    //    //FieldOffset = fd.Offset,
+    //    //            //    //    //FieldLength = fd.Length,
+    //    //            //    //    //NullAddress = nullAddr with { FieldOffset = ifd.Offset, FieldLength = ifd.Length },
+    //    //            //    //};
+    //    //            //}
+    //    //            //else
+    //    //            //{
+    //    //            //    //memberMap[efd.Sequence] = memberMap[efd.Sequence] with
+    //    //            //    //{
+    //    //            //    //    //FieldOffset = fd.Offset,
+    //    //            //    //    //FieldLength = fd.Length,
+    //    //            //    //};
+    //    //            //}
+    //    //            break;
+    //    //    }
+    //    //}
+    //    //int blockLength = blockMap.BlockSize;
+    //    Phase1Entity result = entity with
+    //    {
+    //        //BlockSize = blockLength,
+    //        Members = new EquatableArray<OutputMember>(members.OrderBy(m => m.Sequence)),
+    //    };
 
-        // check for layout issues
-        var newDiagnostic = CheckMemberLayout(result.BlockLength, result.Members);
-        if (newDiagnostic is not null)
-        {
-            newDiagnostics.Add(newDiagnostic);
-        }
+    //    // check for layout issues
+    //    //var newDiagnostic = CheckMemberLayout(result.BlockSize, result.Members);
+    //    //if (newDiagnostic is not null)
+    //    //{
+    //    //    newDiagnostics.Add(newDiagnostic);
+    //    //}
 
-        if (newDiagnostics.Count == 0) return result;
+    //    return result;
 
-        return result with
-        {
-            Diagnostics = new EquatableArray<Diagnostic>(entity.Diagnostics.Concat(newDiagnostics)),
-        };
-    }
+    //    //return result with
+    //    //{
+    //    //    Diagnostics = new EquatableArray<Diagnostic>(entity.Diagnostics.Concat(newDiagnostics)),
+    //    //};
+    //}
 }

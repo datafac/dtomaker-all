@@ -162,14 +162,6 @@ namespace DTOMaker.SrcGen.Core
             tokens["MemberBELE"] = member.IsBigEndian ? "BE" : "LE";
             tokens["MemberTypeL7"] = memberType.PadRight(7);
 
-            // ---------- MessagePack tokens ----------
-            var keyOffset = entity.KeyOffset;
-            if (keyOffset == 0)
-            {
-                keyOffset = (entity.ClassHeight - 1) * 100;
-            }
-            int memberKey = keyOffset + member.Sequence;
-            tokens[BuildTokenName(member, "MemberKey")] = memberKey;
             return _tokenStack.NewScope(tokens);
         }
 

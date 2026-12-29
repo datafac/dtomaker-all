@@ -6,7 +6,7 @@ namespace DTOMaker.Models
     public class EntityAttribute : Attribute
     {
         /// <summary>
-        /// A globally unique identifier for the entity associated with the interface.
+        /// A globally unique identifier for the entities implementing the interface.
         /// </summary>
         public readonly Guid EntityId;
 

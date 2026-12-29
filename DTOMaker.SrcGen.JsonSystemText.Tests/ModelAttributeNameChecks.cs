@@ -8,7 +8,6 @@ public class ModelAttributeNameChecks
     [Fact] public void EntityAttributeName() => DTOMaker.SrcGen.Core.SourceGeneratorBase.EntityAttribute.ShouldBe(nameof(DTOMaker.Models.EntityAttribute));
     [Fact] public void MemberAttributeName() => DTOMaker.SrcGen.Core.SourceGeneratorBase.MemberAttribute.ShouldBe(nameof(DTOMaker.Models.MemberAttribute));
     [Fact] public void ObsoleteAttributeName() => DTOMaker.SrcGen.Core.SourceGeneratorBase.ObsoleteAttribute.ShouldBe(nameof(System.ObsoleteAttribute));
-    [Fact] public void KeyOffsetAttributeName() => DTOMaker.SrcGen.Core.SourceGeneratorBase.KeyOffsetAttribute.ShouldBe(nameof(DTOMaker.Models.KeyOffsetAttribute));
     [Fact] public void NameAttributeName() => DTOMaker.SrcGen.Core.SourceGeneratorBase.NameAttribute.ShouldBe(nameof(DTOMaker.Models.NameAttribute));
     //[Fact] public void OffsetAttributeName() => DTOMaker.SrcGen.Core.SourceGeneratorBase.OffsetAttribute.ShouldBe(nameof(DTOMaker.Models.OffsetAttribute));
     [Fact] public void EndianAttributeName() => DTOMaker.SrcGen.Core.SourceGeneratorBase.EndianAttribute.ShouldBe(nameof(DTOMaker.Models.EndianAttribute));

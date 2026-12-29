@@ -12,7 +12,6 @@ public record class Phase2Entity
     public Phase1Entity? BaseEntity { get; init; }
     public EquatableArray<Phase1Entity> DerivedEntities { get; init; } = EquatableArray<Phase1Entity>.Empty;
     public EquatableArray<Diagnostic> Diagnostics { get; init; } = EquatableArray<Diagnostic>.Empty;
-    public int KeyOffset { get; init; }
     public int BlockOffset { get; init; }
     public int BlockLength { get; init; }
 
@@ -34,12 +33,6 @@ public record class OutputEntity
     public Phase2Entity? BaseEntity { get; init; }
     public EquatableArray<Phase2Entity> DerivedEntities { get; init; } = EquatableArray<Phase2Entity>.Empty;
     public EquatableArray<Diagnostic> Diagnostics { get; init; } = EquatableArray<Diagnostic>.Empty;
-
-    /// <summary>
-    /// The MessagePack key offset for this entity. This value will be added to each 
-    /// member's sequence number, replacing the default calculation of (ClassHeight - 1) * 100.
-    /// </summary>
-    public int KeyOffset { get; init; }
 
     /// <summary>
     /// The MemBlocks entity block offset in bytes.

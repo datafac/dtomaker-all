@@ -25,7 +25,6 @@ namespace DTOMaker.SrcGen.Core
         public const string EntityAttribute = nameof(EntityAttribute);
         public const string MemberAttribute = nameof(MemberAttribute);
         public const string ObsoleteAttribute = nameof(ObsoleteAttribute);
-        public const string KeyOffsetAttribute = nameof(KeyOffsetAttribute);
         public const string NameAttribute = nameof(NameAttribute);
         //public const string OffsetAttribute = nameof(OffsetAttribute);
         public const string EndianAttribute = nameof(EndianAttribute);
@@ -293,7 +292,6 @@ namespace DTOMaker.SrcGen.Core
 
             // Get the namespace the enum is declared in, if any
             Guid entityId = Guid.Empty;
-            int keyOffset = 0;
             int blockLength = 0;
 
             // Loop through all of the attributes on the interface
@@ -310,11 +308,6 @@ namespace DTOMaker.SrcGen.Core
                             ?? TryGetAttributeArgumentValue<Guid>(attributeData, location, 0, false, (x) => { entityId = x; }, (s) => Guid.TryParse(s, out var eeid) ? eeid : Guid.Empty)
                             ?? TryGetAttributeArgumentValue<int>(attributeData, location, 1, false, (x) => { blockLength = x; })
                             ;
-                        break;
-                    case KeyOffsetAttribute: // used by MessagePack 
-                        diagnostic =
-                            CheckAttributeArguments(attributeData, location, 1)
-                            ?? TryGetAttributeArgumentValue<int>(attributeData, location, 0, true, (x) => { keyOffset = x; });
                         break;
                     default:
                         // ignore other attributes
@@ -337,7 +330,6 @@ namespace DTOMaker.SrcGen.Core
             TypeFullName? baseTFN = baseIntf is not null ? new TypeFullName(baseIntf, srcGenParams.ImplSpaceSuffix) : null;
             var result = new ParsedEntity(location, new TypeFullName(intfSymbol, srcGenParams.ImplSpaceSuffix), entityId, baseTFN, diagnostics)
             {
-                KeyOffset = keyOffset,
                 //BlockOffset = 0,
                 BlockLength = blockLength,
             };
@@ -468,7 +460,6 @@ namespace DTOMaker.SrcGen.Core
                 Diagnostics = newDiagnostics.Count > 0
                     ? new EquatableArray<Diagnostic>(entity.Diagnostics.Concat(newDiagnostics))
                     : entity.Diagnostics,
-                KeyOffset = entity.KeyOffset,
                 BlockOffset = 0,
                 BlockLength = entity.BlockLength,
             };
@@ -502,7 +493,6 @@ namespace DTOMaker.SrcGen.Core
                 Diagnostics = newDiagnostics.Count > 0
                     ? new EquatableArray<Diagnostic>(entity.Diagnostics.Concat(newDiagnostics))
                     : entity.Diagnostics,
-                KeyOffset = entity.KeyOffset,
                 BlockOffset = entity.BlockOffset,
                 BlockLength = entity.BlockLength,
             };
@@ -523,7 +513,6 @@ namespace DTOMaker.SrcGen.Core
                 BaseEntity = baseEntity,
                 DerivedEntities = new EquatableArray<Phase2Entity>(derivedEntities.OrderBy(e => e.TFN.Intf.FullName)),
                 Diagnostics = entity.Diagnostics,
-                KeyOffset = entity.KeyOffset,
                 BlockOffset = entity.BlockOffset,
                 BlockLength = entity.BlockLength,
             };

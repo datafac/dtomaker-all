@@ -12,7 +12,6 @@ namespace DTOMaker.SrcGen.Core
         public EquatableArray<OutputMember> Members { get; init; } = EquatableArray<OutputMember>.Empty;
         public TypeFullName? BaseTFN { get; init; }
         public EquatableArray<Diagnostic> Diagnostics { get; init; } = EquatableArray<Diagnostic>.Empty;
-        public int KeyOffset { get; init; }
         public int BlockOffset { get; init; }
         public int BlockLength { get; init; }
 
