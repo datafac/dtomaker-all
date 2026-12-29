@@ -38,6 +38,7 @@ namespace Testing.PerfBench.UnitTests
         [Fact] public async ValueTask Roundtrip_PackableExternal_MemBlox2String() => _ = await new Roundtrip08_PackableExternal(true).MemBlox2String();
         [Fact] public async ValueTask Roundtrip_PackableExternal_MemBlox2Binary() => _ = await new Roundtrip08_PackableExternal(true).MemBlox2Binary();
 
-        [Fact] public async ValueTask Roundtrip_Shared_MemBlox2() => _ = await new Roundtrip09_Shared(true).MemBlox2();
+        [Fact] public async ValueTask Roundtrip_Shared_MemBlox2A() => _ = await new Roundtrip09_Shared(true).MemBlox2A();
+        [Fact] public async ValueTask Roundtrip_Shared_MemBlox2B() => _ = await new Roundtrip09_Shared(true).MemBlox2B();
     }
 }

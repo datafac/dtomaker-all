@@ -12,16 +12,25 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
 {
     protected readonly struct EntityRegistration
     {
+        public readonly bool HasValue;
         public readonly Guid ExtEntId;
         public readonly Type IntfType;
         public readonly Type ImplType;
         public readonly int BlockSize;
-        public EntityRegistration(Guid extEntId, Type intfType, Type implType, int blockSize)
+        private readonly Func<EntityBase>? CreateFn;
+        public EntityRegistration(Guid entityId, Type intfType, Type implType, int blockSize, Func<EntityBase>? createFn)
         {
-            ExtEntId = extEntId;
+            HasValue = true;
+            ExtEntId = entityId;
             IntfType = intfType;
             ImplType = implType;
             BlockSize = blockSize;
+            CreateFn = createFn;
+        }
+
+        public EntityBase? CreateNew()
+        {
+            return CreateFn is null ? null : CreateFn();
         }
     }
 
@@ -31,14 +40,28 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         return _codecsByIntfType.TryGetValue(typeof(T), out var codec) ? codec : null;
     }
 
-    private readonly static ConcurrentDictionary<Guid, EntityRegistration> _implTypeByExternalEId = new ConcurrentDictionary<Guid, EntityRegistration>();
-    private readonly static ConcurrentDictionary<Type, EntityRegistration> _implTypeByIntfType = new ConcurrentDictionary<Type, EntityRegistration>();
+    private readonly static ConcurrentDictionary<Guid, EntityRegistration> _regByEntityId = new ConcurrentDictionary<Guid, EntityRegistration>();
+    private readonly static ConcurrentDictionary<Type, EntityRegistration> _regByIntfType = new ConcurrentDictionary<Type, EntityRegistration>();
+    protected static EntityRegistration GetRegisteredEntity(Guid entityId)
+    {
+        var key = entityId;
+        bool registered = _regByEntityId.TryGetValue(key, out var registration);
+        if (registered)
+        {
+            return registration;
+        }
+        else
+        {
+            return default;
+        }
+    }
 
+    // todo remove
     protected static Guid GetRegisteredEntityId<TIntf>()
         where TIntf : class, IEntityBase
     {
         var key = typeof(TIntf);
-        bool registered = _implTypeByIntfType.TryGetValue(key, out var registration);
+        bool registered = _regByIntfType.TryGetValue(key, out var registration);
         if (registered)
         {
             return registration.ExtEntId;
@@ -49,11 +72,12 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         }
     }
 
+    // todo remove
     protected static int GetRegisteredBlockSize<TIntf>()
         where TIntf : class, IEntityBase
     {
         var key = typeof(TIntf);
-        bool registered = _implTypeByIntfType.TryGetValue(key, out var registration);
+        bool registered = _regByIntfType.TryGetValue(key, out var registration);
         if (registered)
         {
             return registration.BlockSize;
@@ -64,9 +88,9 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         }
     }
 
-    protected static string? RegisterEntity<TIntf, TImpl>()
+    private static string? RegisterAnyEntity<TIntf, TImpl>(Func<EntityBase>? createFn)
         where TIntf : class, IEntityBase
-        where TImpl : TIntf, IBinarySerializable<TImpl>, IEquatable<TImpl>
+        where TImpl : EntityBase, TIntf, IBinarySerializable<TImpl>, IEquatable<TImpl>
     {
         // check [Entity] attribute
         Guid intfExtEntId = Guid.Empty;
@@ -134,14 +158,14 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
             }
         }
 
-        // register interface
-        var registration = new EntityRegistration(intfExtEntId, typeof(TIntf), typeof(TImpl), blockSize);
+        // entity registration
+        var registration = new EntityRegistration(intfExtEntId, typeof(TIntf), typeof(TImpl), blockSize, createFn);
         {
             var key = typeof(TIntf);
-            bool registered = _implTypeByIntfType.TryAdd(key, registration);
+            bool registered = _regByIntfType.TryAdd(key, registration);
             if (!registered)
             {
-                var existing = _implTypeByIntfType[key];
+                var existing = _regByIntfType[key];
                 return $"Cannot register '{typeof(TImpl).FullName}' for interface '{typeof(TIntf).FullName}' due to an existing registration: '{existing.ImplType.FullName}'";
             }
         }
@@ -149,15 +173,29 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         // regsiter entity id
         {
             Guid key = intfExtEntId;
-            bool registered = _implTypeByExternalEId.TryAdd(key, registration);
+            bool registered = _regByEntityId.TryAdd(key, registration);
             if (!registered)
             {
-                var existing = _implTypeByExternalEId[key];
+                var existing = _regByEntityId[key];
                 return $"Cannot register '{typeof(TImpl).FullName}' for external entity id ({key:D}) due to an existing registration: '{existing.ImplType.FullName}'";
             }
         }
 
         return null;
+    }
+
+    protected static string? RegisterAbstractEntity<TIntf, TImpl>()
+        where TIntf : class, IEntityBase
+        where TImpl : EntityBase, TIntf, IBinarySerializable<TImpl>, IEquatable<TImpl>
+    {
+        return RegisterAnyEntity<TIntf, TImpl>(null);
+    }
+
+    protected static string? RegisterConcreteEntity<TIntf, TImpl>()
+        where TIntf : class, IEntityBase
+        where TImpl : EntityBase, TIntf, IBinarySerializable<TImpl>, IEquatable<TImpl>, new()
+    {
+        return RegisterAnyEntity<TIntf, TImpl>(static () => new TImpl());
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot set {methodName} when frozen.");
@@ -220,14 +258,24 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
     protected EntityBase(Guid extEntId, ReadOnlySpan<byte> _) => _extEntId = extEntId;
     protected EntityBase(EntityBase source) => _extEntId = source.GetExtEntId();
 
+    protected virtual void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        // no need to read header (yet)
+    }
+    /// <inheritdoc/>
+    public void Deserialize(ReadOnlySpan<byte> source) => OnDeserialize(source);
+
+
     /// <summary>
     /// When implemented in a derived class, serializes the entity's data into a byte array.
     /// </summary>
     /// <returns></returns>
     protected virtual void OnSerialize(Span<byte> target)
     {
+        // write header
         Codec_Guid_LE.WriteToSpan(target.Slice(BlockOffset, BlockLength), _extEntId);
     }
+    // todo remove OnOuterSerialize
     protected abstract ReadOnlyMemory<byte> OnOuterSerialize();
     public ReadOnlyMemory<byte> Serialize() => OnOuterSerialize();
 

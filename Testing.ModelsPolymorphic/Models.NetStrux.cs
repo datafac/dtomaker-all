@@ -12,7 +12,7 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
 {
     //public const string ExtEntIdConst = "ae3a863c-25e0-4f6f-8d1f-db5b52f2ec0c"; // todo generated
     //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<INumberBase, NumberBase>();
+    private static readonly string? RegistrationError = RegisterAbstractEntity<INumberBase, NumberBase>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
@@ -42,6 +42,11 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
@@ -81,7 +86,7 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 {
     public const string ExtEntIdConst = "9b7cfc0b-a7ad-4179-8d43-d321885ff84a"; // todo generated
     //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<IFloatNumber, FloatNumber>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<IFloatNumber, FloatNumber>();
     private static readonly Guid ExtEntId = GetRegisteredEntityId<IFloatNumber>();
 
     // ==================== fields begin ========================================
@@ -125,6 +130,11 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
@@ -167,7 +177,7 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
 {
     public const string ExtEntIdConst = "ae36fa62-5a62-4ed5-8a8b-b26a4601fdb5"; // todo generated
     //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<IWholeNumber, WholeNumber>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<IWholeNumber, WholeNumber>();
     private static readonly Guid ExtEntId = GetRegisteredEntityId<IWholeNumber>();
 
     // ==================== fields begin ========================================
@@ -211,6 +221,11 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);

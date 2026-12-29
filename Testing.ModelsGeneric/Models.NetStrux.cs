@@ -11,7 +11,7 @@ namespace Testing.ModelsGeneric.MemBlox2;
 
 public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<CoupleBase>, IBinarySerializable<CoupleBase>
 {
-    private static readonly string? RegistrationError = RegisterEntity<ICoupleBase, CoupleBase>();
+    private static readonly string? RegistrationError = RegisterAbstractEntity<ICoupleBase, CoupleBase>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
@@ -42,6 +42,11 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
@@ -81,7 +86,7 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
 
 public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEquatable<Couple<T1, T2>>, IBinarySerializable<Couple<T1, T2>>
 {
-    private static readonly string? RegistrationError = RegisterEntity<ICouple<T1, T2>, Couple<T1, T2>>();
+    private static readonly string? RegistrationError = RegisterAbstractEntity<ICouple<T1, T2>, Couple<T1, T2>>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -134,6 +139,11 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
@@ -168,7 +178,7 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
 public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquatable<MyCoupleA>, IBinarySerializable<MyCoupleA>
 {
     public const string ExtEntIdConst = "a88982ff-d139-4e7f-b49d-45c43be26789"; // todo generated
-    private static readonly string? RegistrationError = RegisterEntity<IMyCoupleA, MyCoupleA>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<IMyCoupleA, MyCoupleA>();
     private static readonly Guid ExtEntId = GetRegisteredEntityId<IMyCoupleA>();
 
     // ==================== fields begin ========================================
@@ -202,6 +212,11 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
@@ -244,7 +259,7 @@ public sealed partial class MyCoupleB : EntityBase, IMyCoupleB, IEquatable<MyCou
 {
     //public const string ExtEntIdConst = "25326b48-cfd3-4119-b55d-65127b3c444e"; // todo generated
     //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<IMyCoupleB, MyCoupleB>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<IMyCoupleB, MyCoupleB>();
     private static readonly Guid ExtEntId = GetRegisteredEntityId<IMyCoupleB>();
 
     // ==================== fields begin ========================================
@@ -289,6 +304,11 @@ public sealed partial class MyCoupleB : EntityBase, IMyCoupleB, IEquatable<MyCou
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);

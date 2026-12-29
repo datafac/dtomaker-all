@@ -24,6 +24,7 @@ namespace Testing.PerfBench.UnitTests
         [Fact] public async ValueTask Cloning_Generic_MemBlox2A() => _ = await new Cloning05_Generic(true).MemBlox2A();
         [Fact] public async ValueTask Cloning_Generic_MemBlox2B() => _ = await new Cloning05_Generic(true).MemBlox2B();
 
-        [Fact] public async ValueTask Cloning_Shared_MemBlox2() => _ = await new Cloning09_Shared(true).MemBlox2();
+        [Fact] public async ValueTask Cloning_Shared_MemBlox2A() => _ = await new Cloning09_Shared(true).MemBlox2A();
+        [Fact] public async ValueTask Cloning_Shared_MemBlox2B() => _ = await new Cloning09_Shared(true).MemBlox2B();
     }
 }

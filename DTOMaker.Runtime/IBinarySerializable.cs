@@ -12,6 +12,15 @@ public interface IBinarySerializable
     /// </summary>
     /// <returns>A read-only memory region containing the serialized data.</returns>
     ReadOnlyMemory<byte> Serialize();
+
+    // todo void SerializeTo(Span<byte> target);
+
+    /// <summary>
+    /// Deserializes the source byte array into the current instance.
+    /// </summary>
+    /// <param name="source"></param>
+    void Deserialize(ReadOnlySpan<byte> source);
+
 }
 
 /// <summary>

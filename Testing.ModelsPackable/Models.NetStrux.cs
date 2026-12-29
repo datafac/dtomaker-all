@@ -11,7 +11,7 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
 {
     public const string ExtEntIdConst = "8b67ea6d-679c-4f4f-836a-747beb7e77d1"; // todo generated
     private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<IPackedString, PackedString>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<IPackedString, PackedString>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -55,6 +55,11 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
@@ -97,7 +102,7 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
 {
     //public const string ExtEntIdConst = "da7d9ed3-a3c8-461b-90c8-dbc9dacd57b6"; // todo generated
     //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<IPackedOctets, PackedOctets>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<IPackedOctets, PackedOctets>();
     private static readonly Guid ExtEntId = GetRegisteredEntityId<IPackedOctets>();
 
     // ==================== fields begin ========================================
@@ -142,6 +147,11 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
@@ -184,7 +194,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 {
     //public const string ExtEntIdConst = "a72e301d-10f3-4560-b2fc-413a8c1059fb"; // todo generated
     //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<ISimple, Simple>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<ISimple, Simple>();
     private static readonly Guid ExtEntId = GetRegisteredEntityId<ISimple>();
 
     // ==================== fields begin ========================================
@@ -251,6 +261,11 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
@@ -293,7 +308,7 @@ public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable
 {
     //public const string ExtEntIdConst = "ffac88d9-3a07-42a5-bc7e-96e3c7de5eeb"; // todo generated
     //private static readonly Guid ExtEntId = new Guid(ExtEntIdConst);
-    private static readonly string? RegistrationError = RegisterEntity<IPackedEntity, PackedEntity>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<IPackedEntity, PackedEntity>();
     private static readonly Guid ExtEntId = GetRegisteredEntityId<IPackedEntity>();
 
     // ==================== fields begin ========================================
@@ -338,6 +353,11 @@ public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);

@@ -9,7 +9,7 @@ namespace Testing.ModelsBasic.MemBlox2;
 
 public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>, IBinarySerializable<Nothing>
 {
-    private static readonly string? RegistrationError = RegisterEntity<INothing, Nothing>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<INothing, Nothing>();
     private static readonly Guid ExtEntId = GetRegisteredEntityId<INothing>();
 
     // ==================== fields begin ========================================
@@ -42,6 +42,11 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
@@ -82,7 +87,7 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 
 public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IBinarySerializable<Simple>
 {
-    private static readonly string? RegistrationError = RegisterEntity<ISimple, Simple>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<ISimple, Simple>();
     private static readonly Guid ExtEntId = GetRegisteredEntityId<ISimple>();
 
     // ==================== fields begin ========================================
@@ -149,6 +154,11 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
@@ -189,7 +199,7 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
 public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBinarySerializable<Large>
 {
-    private static readonly string? RegistrationError = RegisterEntity<ILarge, Large>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<ILarge, Large>();
     private static readonly Guid ExtEntId = GetRegisteredEntityId<ILarge>();
 
     // ==================== fields begin ========================================
@@ -266,6 +276,11 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
         _block = source._block;
     }
 
+    protected override void OnDeserialize(ReadOnlySpan<byte> source)
+    {
+        base.OnDeserialize(source);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
     protected override void OnSerialize(Span<byte> target)
     {
         base.OnSerialize(target);
