@@ -114,7 +114,6 @@ public readonly struct TypeFullName : IEquatable<TypeFullName>
     private readonly string _fullName;
     private readonly int _syntheticId;
     private readonly MemberKind _memberKind;
-    private readonly bool _isCustom;
     private readonly NativeType _nativeType;
 
     private readonly string _implSpaceSuffix;
@@ -215,7 +214,7 @@ public readonly struct TypeFullName : IEquatable<TypeFullName>
         };
     }
 
-    private TypeFullName(ParsedName intf, ParsedName impl, MemberKind kind, bool isCustom, NativeType nativeType, int syntheticId, ImmutableArray<ITypeParameterSymbol> typeParameters, ImmutableArray<ITypeSymbol> typeArguments, string implSpaceSuffix)
+    private TypeFullName(ParsedName intf, ParsedName impl, MemberKind kind, NativeType nativeType, int syntheticId, ImmutableArray<ITypeParameterSymbol> typeParameters, ImmutableArray<ITypeSymbol> typeArguments, string implSpaceSuffix)
     {
         Intf = intf;
         Impl = impl;
@@ -224,7 +223,6 @@ public readonly struct TypeFullName : IEquatable<TypeFullName>
         _fullName = Impl.Space + "." + MakeCSImplName(Impl.Name, typeParameters, typeArguments, implSpaceSuffix);
         _syntheticId = syntheticId;
         _memberKind = kind;
-        _isCustom = isCustom;
         _nativeType = nativeType;
         _implSpaceSuffix = implSpaceSuffix;
     }
@@ -238,7 +236,6 @@ public readonly struct TypeFullName : IEquatable<TypeFullName>
         _typeArguments = ids is INamedTypeSymbol nts2 ? nts2.TypeArguments : ImmutableArray<ITypeSymbol>.Empty;
         _fullName = Impl.Space + "." + MakeCSImplName(Impl.Name, _typeParameters, _typeArguments, implSpaceSuffix);
         (_memberKind, _nativeType) = GetMemberKind(_fullName);
-        _isCustom = false;
         _syntheticId = GetSyntheticId(_nativeType);
         if (_memberKind == MemberKind.Undefined && ids.TypeKind == TypeKind.Interface)
         {
@@ -253,10 +250,9 @@ public readonly struct TypeFullName : IEquatable<TypeFullName>
     /// <param name="tfn"></param>
     /// <param name="memberKind"></param>
     /// <param name="nativeType"></param>
-    public TypeFullName(TypeFullName tfn, MemberKind memberKind, bool isCustom, NativeType nativeType)
+    public TypeFullName(TypeFullName tfn, MemberKind memberKind, NativeType nativeType)
     {
         _memberKind = memberKind;
-        _isCustom = isCustom;
         _nativeType = nativeType;
         _fullName = GetFullName(nativeType);
         Impl = new ParsedName(_fullName);
@@ -275,7 +271,6 @@ public readonly struct TypeFullName : IEquatable<TypeFullName>
     public string FullName => _fullName;
     public int SyntheticId => _syntheticId;
     public MemberKind MemberKind => _memberKind;
-    public bool IsCustom => _isCustom;
     public NativeType NativeType => _nativeType;
     public bool IsGeneric => _typeParameters.Length > 0;
     public bool IsClosed => (_typeArguments.Length == _typeParameters.Length)
@@ -285,11 +280,11 @@ public readonly struct TypeFullName : IEquatable<TypeFullName>
     public ImmutableArray<ITypeSymbol> TypeArguments => _typeArguments;
     public TypeFullName AsOpenGeneric()
     {
-        return new TypeFullName(Intf, Impl, _memberKind, _isCustom, _nativeType, _syntheticId, _typeParameters, ImmutableArray<ITypeSymbol>.Empty, _implSpaceSuffix);
+        return new TypeFullName(Intf, Impl, _memberKind, _nativeType, _syntheticId, _typeParameters, ImmutableArray<ITypeSymbol>.Empty, _implSpaceSuffix);
     }
     public TypeFullName AsClosedGeneric(ImmutableArray<ITypeSymbol> typeArguments)
     {
-        return new TypeFullName(Intf, Impl, _memberKind, _isCustom, _nativeType, _syntheticId, _typeParameters, typeArguments, _implSpaceSuffix);
+        return new TypeFullName(Intf, Impl, _memberKind, _nativeType, _syntheticId, _typeParameters, typeArguments, _implSpaceSuffix);
     }
 
     public bool Equals(TypeFullName other) => string.Equals(_fullName, other._fullName, StringComparison.Ordinal);
@@ -491,20 +486,6 @@ public readonly struct EquatableArray<T> : IEquatable<EquatableArray<T>>, IReadO
     public IEnumerator<T> GetEnumerator() => ((IEnumerable<T>)_array).GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable<T>)_array).GetEnumerator();
 }
-public record BitAddress
-{
-    public int Instance { get; init; }
-    public int Position { get; init; }
-    public int FieldOffset { get; init; }
-    public int FieldLength { get; init; }
-    public BitAddress(int instance, int position, int fieldOffset, int fieldLength)
-    {
-        Instance = instance;
-        Position = position;
-        FieldOffset = fieldOffset;
-        FieldLength = fieldLength;
-    }
-}
 public sealed record ObsoleteInformation
 {
     public string Message { get; init; } = string.Empty;
@@ -517,23 +498,19 @@ public record class ParsedMember
     public string PropName { get; init; }
     public int Sequence { get; init; }
     public TypeFullName MemberType { get; init; }
-    public bool IsNullable { get; init; }
     public ObsoleteInformation? ObsoleteInfo { get; init; }
-    //public int FieldOffset { get; init; }
-    //public int FieldLength { get; init; }
     public bool IsBigEndian { get; init; }
     public string? ConverterSpace { get; init; }
     public string? ConverterName { get; init; }
     public string? FieldJsonName { get; init; }
     public EquatableArray<Diagnostic> Diagnostics { get; init; } = EquatableArray<Diagnostic>.Empty;
 
-    public ParsedMember(Location location, string fullname, int sequence, TypeFullName memberType, bool isNullable, IEnumerable<Diagnostic> diagnostics)
+    public ParsedMember(Location location, string fullname, int sequence, TypeFullName memberType, IEnumerable<Diagnostic> diagnostics)
     {
         Location = location;
         FullName = fullname;
         Sequence = sequence;
         MemberType = memberType;
-        IsNullable = isNullable;
         Diagnostics = new EquatableArray<Diagnostic>(diagnostics);
 
         // derived properties
@@ -547,13 +524,8 @@ public sealed record OutputMember
     public int Sequence { get; init; }
     public TypeFullName MemberType { get; init; }
     public MemberKind Kind { get; init; }
-    public bool IsCustom { get; init; }
-    public bool IsNullable { get; init; }
     public ObsoleteInformation? ObsoleteInfo { get; init; }
     public bool IsObsolete => ObsoleteInfo is not null;
-    //public int FieldOffset { get; init; }
-    //public int FieldLength { get; init; }
-    //public BitAddress? NullAddress { get; init; }
     public bool IsBigEndian { get; init; }
     public string? ConverterSpace { get; init; }
     public string? ConverterName { get; init; }
@@ -751,8 +723,6 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
         return Diagnostic.Create(DiagnosticsEN.DME01, location);
     }
 
-    protected abstract ParsedMember OnCustomizeParsedMember(ParsedMember parsedMember, Location location);
-
     private ParsedMember? GetParsedMember(GeneratorAttributeSyntaxContext ctx, SourceGeneratorParameters srcGenParams)
     {
         List<Diagnostic> diagnostics = new();
@@ -776,7 +746,7 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
 
         string fullname = propSymbol.ToString();
 
-        (TypeFullName tfn, bool isNullable) = GetTypeInfo(propSymbol.Type, srcGenParams.ImplSpaceSuffix);
+        TypeFullName tfn = GetTypeInfo(propSymbol.Type, srcGenParams.ImplSpaceSuffix);
 
         // Get the namespace the enum is declared in, if any
         int sequence = 0;
@@ -801,7 +771,7 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
                 case null:
                     break;
                 case MemberAttribute:
-                    // get sequence and optional custom/native type conversion info
+                    // get sequence
                     diagnostic = attributeArguments.Length switch
                     {
                         1 => TryGetAttributeArgumentValue<int>(attributeData, location, 0, true, (x) => { sequence = x; }),
@@ -859,7 +829,7 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
             };
             if (newMemberKind != MemberKind.Undefined)
             {
-                tfn = new TypeFullName(tfn, newMemberKind, true, nativeType);
+                tfn = new TypeFullName(tfn, newMemberKind, nativeType);
             }
         }
 
@@ -873,7 +843,7 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
             diagnostics.Add(Diagnostic.Create(DiagnosticsEN.DME10, location));
         }
 
-        var result = new ParsedMember(location, fullname, sequence, tfn, isNullable, diagnostics)
+        var result = new ParsedMember(location, fullname, sequence, tfn, diagnostics)
         {
             ObsoleteInfo = isObsolete
                 ? new ObsoleteInformation() { Message = obsoleteMessage, IsError = obsoleteIsError }
@@ -884,31 +854,22 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
             FieldJsonName = fieldJsonName,
         };
 
-        result = OnCustomizeParsedMember(result, location);
-
         return result;
     }
 
-    private static (TypeFullName tfn, bool isNullable) GetTypeInfo(ITypeSymbol typeSymbol, string implSpaceSuffix)
+    private static TypeFullName GetTypeInfo(ITypeSymbol typeSymbol, string implSpaceSuffix)
     {
         TypeFullName tfn = new TypeFullName(typeSymbol, implSpaceSuffix);
-        bool isNullable = false;
         if (typeSymbol is INamedTypeSymbol namedTypeSymbol)
         {
             if (namedTypeSymbol.IsGenericType && namedTypeSymbol.Name == "Nullable" && namedTypeSymbol.TypeArguments.Length == 1)
             {
                 // nullable value type
-                isNullable = true;
                 ITypeSymbol typeArg0 = namedTypeSymbol.TypeArguments[0];
                 tfn = new TypeFullName(typeArg0, implSpaceSuffix);
             }
         }
-        if (typeSymbol.NullableAnnotation == NullableAnnotation.Annotated)
-        {
-            // nullable ref type
-            isNullable = true;
-        }
-        return (tfn, isNullable);
+        return tfn;
     }
 
     protected abstract ParsedEntity OnCustomizeParsedEntity(ParsedEntity parsedEntity, Location location);
@@ -1036,8 +997,6 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
         return derivedEntities;
     }
 
-    //protected abstract Phase1Entity OnCustomizePhase1Entity(Phase1Entity entity, Location location, IReadOnlyList<OutputMember> members);
-
     internal Phase1Entity ResolveMembers(ParsedEntity entity, ImmutableArray<ParsedMember> members, ImmutableArray<ParsedEntity> entities, SourceGeneratorParameters srcGenParams)
     {
         string prefix = entity.TFN.Intf.FullName + ".";
@@ -1064,13 +1023,8 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
                     Sequence = member.Sequence,
                     MemberType = member.MemberType,
                     Kind = member.MemberType.MemberKind,
-                    IsCustom = member.MemberType.IsCustom,
-                    IsNullable = member.IsNullable,
                     ObsoleteInfo = member.ObsoleteInfo,
                     Diagnostics = member.Diagnostics,
-                    //FieldOffset = member.FieldOffset,
-                    //NullAddress = null,
-                    //FieldLength = member.FieldLength,
                     IsBigEndian = member.IsBigEndian,
                     ConverterSpace = member.ConverterSpace,
                     ConverterName = member.ConverterName,
@@ -1136,7 +1090,6 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
         };
     }
 
-    //protected abstract OutputEntity OnCustomizeOutputEntity(OutputEntity outputEntity, Phase2Entity inputEntity, ImmutableArray<Phase2Entity> allEntities);
     public OutputEntity ResolveEntities2(Phase2Entity entity, ImmutableArray<Phase2Entity> allEnts)
     {
         var baseEntity = allEnts.FirstOrDefault(e => e.TFN == entity.BaseEntity?.TFN);
@@ -1153,8 +1106,6 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
             Diagnostics = entity.Diagnostics,
             BlockSize = entity.BlockSize,
         };
-
-        //result = OnCustomizeOutputEntity(result, entity, allEnts);
 
         return result;
     }
@@ -1461,10 +1412,9 @@ public abstract class EntityGeneratorBase
     protected virtual string OnBuildTokenName(OutputMember member, string name)
     {
         StringBuilder sb = new StringBuilder();
-        sb.Append(member.IsNullable ? "Nullable" : "Required");
         if (member.Kind == MemberKind.Struct || member.Kind == MemberKind.String)
         {
-            sb.Append(member.IsCustom ? "Custom" : "Native");
+            sb.Append("Native");
         }
         sb.Append(member.Kind switch
         {
@@ -1496,7 +1446,6 @@ public abstract class EntityGeneratorBase
             ["MemberTypeIntfName"] = member.MemberType.ShortIntfName,
             ["MemberTypeIntfSpace"] = member.MemberType.IntfNameSpace,
             ["MemberTypeImplSpace"] = member.MemberType.ImplNameSpace,
-            ["MemberIsNullable"] = member.IsNullable,
             ["MemberSequence"] = member.Sequence,
             ["MemberName"] = member.Name,
             ["MemberJsonName"] = memberJsonName,
@@ -1509,11 +1458,6 @@ public abstract class EntityGeneratorBase
         string memberType = language.GetDataTypeToken(member.MemberType);
         tokens["MemberType"] = memberType;
         tokens["NativeStructType"] = member.MemberType.Impl.Name;
-        if (member.IsCustom)
-        {
-            tokens["CustomStructType"] = member.MemberType.Intf.FullName;
-            tokens["CustomStringType"] = member.MemberType.Intf.FullName;
-        }
         if (member.ConverterSpace is not null && member.ConverterName is not null)
         {
             tokens["ConverterSpace"] = member.ConverterSpace;
@@ -1522,18 +1466,8 @@ public abstract class EntityGeneratorBase
         }
 
         // ---------- MemBlocks tokens ----------
-        //tokens["FieldLength"] = member.FieldLength;
-        //tokens[BuildTokenName(member, "FieldOffset")] = member.FieldOffset;
-        //tokens["BitsFieldOffset"] = member.NullAddress?.FieldOffset ?? -1;
-        //tokens["BitsFieldLength"] = member.NullAddress?.FieldLength ?? 0;
-        //tokens["NullBitPosition"] = member.NullAddress?.Position ?? -1;
-        //tokens[BuildTokenName(member, "FlagsOffset")] = member.FlagsOffset;
-        //tokens["IsBigEndian"] = member.IsBigEndian;
+        tokens["IsBigEndian"] = member.IsBigEndian;
         tokens["MemberSequenceR4"] = member.Sequence.ToString().PadLeft(4);
-        //tokens["FieldOffsetR4"] = member.FieldOffset.ToString().PadLeft(4);
-        //tokens["FieldLengthR4"] = member.FieldLength.ToString().PadLeft(4);
-        //tokens["BitsFieldOffsetR4"] = (member.NullAddress?.FieldOffset.ToString() ?? "").PadLeft(4);
-        //tokens["NullBitPositionR4"] = (member.NullAddress?.Position.ToString() ?? "").PadLeft(4);
         tokens["MemberBELE"] = member.IsBigEndian ? "BE" : "LE";
         tokens["MemberTypeL7"] = memberType.PadRight(7);
 
@@ -1980,14 +1914,7 @@ public partial class EntityGenerator
                 case MemberKind.Struct:
                     break;
                 case MemberKind.Entity:
-                    if (member.IsNullable)
-                    {
-                        Emit("            _T_NullableEntityMemberName_?.Freeze();");
-                    }
-                    else
-                    {
-                        Emit("            _T_RequiredEntityMemberName_?.Freeze();");
-                    }
+                    Emit("            _T_RequiredEntityMemberName_?.Freeze();");
                     break;
                 case MemberKind.Binary:
                     break;
@@ -2012,48 +1939,13 @@ public partial class EntityGenerator
                 case MemberKind.Struct:
                     break;
                 case MemberKind.Entity:
-                    if (member.IsNullable)
-                    {
-                        Emit("            await T_NullableEntityMemberName__Pack(blobStore, cancellation);");
-                    }
-                    else
-                    {
-                        Emit("            await T_RequiredEntityMemberName__Pack(blobStore, cancellation);");
-                    }
+                    Emit("            await T_RequiredEntityMemberName__Pack(blobStore, cancellation);");
                     break;
                 case MemberKind.Binary:
-                    if (member.IsNullable)
-                    {
-                        Emit("            await T_NullableBinaryMemberName__Pack(blobStore, cancellation);");
-                    }
-                    else
-                    {
-                        Emit("            await T_RequiredBinaryMemberName__Pack(blobStore, cancellation);");
-                    }
+                    Emit("            await T_RequiredBinaryMemberName__Pack(blobStore, cancellation);");
                     break;
                 case MemberKind.String:
-                    if (member.IsNullable)
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("            await T_NullableCustomStringMemberName__Pack(blobStore, cancellation);");
-                        }
-                        else
-                        {
-                            Emit("            await T_NullableNativeStringMemberName__Pack(blobStore, cancellation);");
-                        }
-                    }
-                    else
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("            await T_RequiredCustomStringMemberName__Pack(blobStore, cancellation);");
-                        }
-                        else
-                        {
-                            Emit("            await T_RequiredNativeStringMemberName__Pack(blobStore, cancellation);");
-                        }
-                    }
+                    Emit("            await T_RequiredNativeStringMemberName__Pack(blobStore, cancellation);");
                     break;
                 default:
                     Emit($"#error Implementation for MemberKind '{member.Kind}' is missing");
@@ -2074,48 +1966,13 @@ public partial class EntityGenerator
                 case MemberKind.Struct:
                     break;
                 case MemberKind.Entity:
-                    if (member.IsNullable)
-                    {
-                        Emit("            await T_NullableEntityMemberName__Unpack(blobStore, depth, cancellation);");
-                    }
-                    else
-                    {
-                        Emit("            await T_RequiredEntityMemberName__Unpack(blobStore, depth, cancellation);");
-                    }
+                    Emit("            await T_RequiredEntityMemberName__Unpack(blobStore, depth, cancellation);");
                     break;
                 case MemberKind.Binary:
-                    if (member.IsNullable)
-                    {
-                        Emit("            await T_NullableBinaryMemberName__Unpack(blobStore, cancellation);");
-                    }
-                    else
-                    {
-                        Emit("            await T_RequiredBinaryMemberName__Unpack(blobStore, cancellation);");
-                    }
+                    Emit("            await T_RequiredBinaryMemberName__Unpack(blobStore, cancellation);");
                     break;
                 case MemberKind.String:
-                    if (member.IsNullable)
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("            await T_NullableCustomStringMemberName__Unpack(blobStore, cancellation);");
-                        }
-                        else
-                        {
-                            Emit("            await T_NullableNativeStringMemberName__Unpack(blobStore, cancellation);");
-                        }
-                    }
-                    else
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("            await T_RequiredCustomStringMemberName__Unpack(blobStore, cancellation);");
-                        }
-                        else
-                        {
-                            Emit("            await T_RequiredNativeStringMemberName__Unpack(blobStore, cancellation);");
-                        }
-                    }
+                    Emit("            await T_RequiredNativeStringMemberName__Unpack(blobStore, cancellation);");
                     break;
                 default:
                     Emit($"#error Implementation for MemberKind '{member.Kind}' is missing");
@@ -2158,72 +2015,16 @@ public partial class EntityGenerator
             switch (member.Kind)
             {
                 case MemberKind.Struct:
-                    if (member.IsNullable)
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("            this.T_NullableCustomStructMemberName_ = source.T_NullableCustomStructMemberName_;");
-                        }
-                        else
-                        {
-                            Emit("            this.T_NullableNativeStructMemberName_ = source.T_NullableNativeStructMemberName_;");
-                        }
-                    }
-                    else
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("            this.T_RequiredCustomStructMemberName_ = source.T_RequiredCustomStructMemberName_;");
-                        }
-                        else
-                        {
-                            Emit("            this.T_RequiredNativeStructMemberName_ = source.T_RequiredNativeStructMemberName_;");
-                        }
-                    }
+                    Emit("            this.T_RequiredNativeStructMemberName_ = source.T_RequiredNativeStructMemberName_;");
                     break;
                 case MemberKind.Entity:
-                    if (member.IsNullable)
-                    {
-                        Emit("            _T_NullableEntityMemberName_ = source._T_NullableEntityMemberName_;");
-                    }
-                    else
-                    {
-                        Emit("            _T_RequiredEntityMemberName_ = source._T_RequiredEntityMemberName_;");
-                    }
+                    Emit("            _T_RequiredEntityMemberName_ = source._T_RequiredEntityMemberName_;");
                     break;
                 case MemberKind.Binary:
-                    if (member.IsNullable)
-                    {
-                        Emit("            _T_NullableBinaryMemberName_ = source._T_NullableBinaryMemberName_;");
-                    }
-                    else
-                    {
-                        Emit("            _T_RequiredBinaryMemberName_ = source._T_RequiredBinaryMemberName_;");
-                    }
+                    Emit("            _T_RequiredBinaryMemberName_ = source._T_RequiredBinaryMemberName_;");
                     break;
                 case MemberKind.String:
-                    if (member.IsNullable)
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("            _T_NullableCustomStringMemberName_ = source._T_NullableCustomStringMemberName_;");
-                        }
-                        else
-                        {
-                            Emit("            _T_NullableNativeStringMemberName_ = source._T_NullableNativeStringMemberName_;");
-                        }
-                    }
-                    else
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("            _T_RequiredCustomStringMemberName_ = source._T_RequiredCustomStringMemberName_;");
-                        }
-                        else
-                        {
-                            Emit("            _T_RequiredNativeStringMemberName_ = source._T_RequiredNativeStringMemberName_;");
-                        }
-                    }
+                    Emit("            _T_RequiredNativeStringMemberName_ = source._T_RequiredNativeStringMemberName_;");
                     break;
                 default:
                     Emit($"#error Implementation for MemberKind '{member.Kind}' is missing");
@@ -2250,72 +2051,16 @@ public partial class EntityGenerator
             switch (member.Kind)
             {
                 case MemberKind.Struct:
-                    if (member.IsNullable)
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("            this.T_NullableCustomStructMemberName_ = source.T_NullableCustomStructMemberName_;");
-                        }
-                        else
-                        {
-                            Emit("            this.T_NullableNativeStructMemberName_ = source.T_NullableNativeStructMemberName_;");
-                        }
-                    }
-                    else
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("            this.T_RequiredCustomStructMemberName_ = source.T_RequiredCustomStructMemberName_;");
-                        }
-                        else
-                        {
-                            Emit("            this.T_RequiredNativeStructMemberName_ = source.T_RequiredNativeStructMemberName_;");
-                        }
-                    }
+                    Emit("            this.T_RequiredNativeStructMemberName_ = source.T_RequiredNativeStructMemberName_;");
                     break;
                 case MemberKind.Entity:
-                    if (member.IsNullable)
-                    {
-                        Emit("            _T_NullableEntityMemberName_ = source.T_NullableEntityMemberName_ is null ? null : T_MemberTypeImplSpace_.T_MemberTypeImplName_.CreateNullable(source.T_NullableEntityMemberName_);");
-                    }
-                    else
-                    {
-                        Emit("            _T_RequiredEntityMemberName_ = T_MemberTypeImplSpace_.T_MemberTypeImplName_.CreateRequired(source.T_RequiredEntityMemberName_);");
-                    }
+                    Emit("            _T_RequiredEntityMemberName_ = T_MemberTypeImplSpace_.T_MemberTypeImplName_.CreateRequired(source.T_RequiredEntityMemberName_);");
                     break;
                 case MemberKind.Binary:
-                    if (member.IsNullable)
-                    {
-                        Emit("            _T_NullableBinaryMemberName_ = source.T_NullableBinaryMemberName_;");
-                    }
-                    else
-                    {
-                        Emit("            _T_RequiredBinaryMemberName_ = source.T_RequiredBinaryMemberName_;");
-                    }
+                    Emit("            _T_RequiredBinaryMemberName_ = source.T_RequiredBinaryMemberName_;");
                     break;
                 case MemberKind.String:
-                    if (member.IsNullable)
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("            _T_NullableCustomStringMemberName_ = source.T_NullableCustomStringMemberName_ is null ? null : T_ConverterSpace_.T_StringConverterName_.ToNative(source.T_NullableCustomStringMemberName_);");
-                        }
-                        else
-                        {
-                            Emit("            _T_NullableNativeStringMemberName_ = source.T_NullableNativeStringMemberName_;");
-                        }
-                    }
-                    else
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("            _T_RequiredCustomStringMemberName_ = T_ConverterSpace_.T_StringConverterName_.ToNative(source.T_RequiredCustomStringMemberName_);");
-                        }
-                        else
-                        {
-                            Emit("            _T_RequiredNativeStringMemberName_ = source.T_RequiredNativeStringMemberName_;");
-                        }
-                    }
+                    Emit("            _T_RequiredNativeStringMemberName_ = source.T_RequiredNativeStringMemberName_;");
                     break;
                 default:
                     Emit($"#error Implementation for MemberKind '{member.Kind}' is missing");
@@ -2377,417 +2122,119 @@ public partial class EntityGenerator
             switch (member.Kind)
             {
                 case MemberKind.Struct:
-                    if (member.IsNullable)
+                    Emit("        /// <inheritdoc/>");
+                    if (member.IsObsolete)
                     {
-                        if (member.IsCustom)
-                        {
-                            Emit("        /// <inheritdoc/>");
-                            if (member.IsObsolete)
-                            {
-                                Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
-                            }
-                            Emit("        public T_CustomStructType_? T_NullableCustomStructMemberName_");
-                            Emit("        {");
-                            Emit("            get");
-                            Emit("            {");
-                            Emit("                var bits = new Bits32(Codec_UInt32_LE.ReadFromSpan(_readonlyLocalBlock.Slice(T_BitsFieldOffset_, T_BitsFieldLength_).Span));");
-                            Emit("                if (!bits.GetBit(T_NullBitPosition_)) return null;");
-                            Emit("                T_NativeStructType_ nativeValue = Codec_T_NativeStructType__T_MemberBELE_.ReadFromSpan(_readonlyLocalBlock.Slice(T_NullableCustomStructFieldOffset_, T_FieldLength_).Span);");
-                            Emit("                return T_ConverterSpace_.T_StructConverterName_.ToCustom(nativeValue);");
-                            Emit("            }");
-                            Emit("            set");
-                            Emit("            {");
-                            Emit("                ThrowIfFrozen();");
-                            Emit("                Bits32 oldBits = new Bits32(Codec_UInt32_LE.ReadFromSpan(_readonlyLocalBlock.Slice(T_BitsFieldOffset_, T_BitsFieldLength_).Span));");
-                            Emit("                Bits32 newBits = oldBits.SetBit(T_NullBitPosition_, value.HasValue);");
-                            Emit("                if (newBits != oldBits)");
-                            Emit("                {");
-                            Emit("                    Codec_UInt32_LE.WriteToSpan(_writableLocalBlock.Slice(T_BitsFieldOffset_, T_BitsFieldLength_).Span, newBits.Data);");
-                            Emit("                }");
-                            Emit("                if (value.HasValue)");
-                            Emit("                {");
-                            Emit("                    T_NativeStructType_ nativeValue = T_ConverterSpace_.T_StructConverterName_.ToNative(value.Value);");
-                            Emit("                    Codec_T_NativeStructType__T_MemberBELE_.WriteToSpan(_writableLocalBlock.Slice(T_NullableCustomStructFieldOffset_, T_FieldLength_).Span, nativeValue);");
-                            Emit("                }");
-                            Emit("                else");
-                            Emit("                {");
-                            Emit("                    _writableLocalBlock.Slice(T_NullableCustomStructFieldOffset_, T_FieldLength_).Span.Clear();");
-                            Emit("                }");
-                            Emit("            }");
-                            Emit("        }");
-                        }
-                        else
-                        {
-                            Emit("        /// <inheritdoc/>");
-                            if (member.IsObsolete)
-                            {
-                                Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
-                            }
-                            Emit("        public T_NativeStructType_? T_NullableNativeStructMemberName_");
-                            Emit("        {");
-                            Emit("            get");
-                            Emit("            {");
-                            Emit("                var bits = new Bits32(Codec_UInt32_LE.ReadFromSpan(_readonlyLocalBlock.Slice(T_BitsFieldOffset_, T_BitsFieldLength_).Span));");
-                            Emit("                if (!bits.GetBit(T_NullBitPosition_)) return null;");
-                            Emit("                return Codec_T_NativeStructType__T_MemberBELE_.ReadFromSpan(_readonlyLocalBlock.Slice(T_NullableNativeStructFieldOffset_, T_FieldLength_).Span);");
-                            Emit("            }");
-                            Emit("            set");
-                            Emit("            {");
-                            Emit("                ThrowIfFrozen();");
-                            Emit("                Bits32 oldBits = new Bits32(Codec_UInt32_LE.ReadFromSpan(_readonlyLocalBlock.Slice(T_BitsFieldOffset_, T_BitsFieldLength_).Span));");
-                            Emit("                Bits32 newBits = oldBits.SetBit(T_NullBitPosition_, value.HasValue);");
-                            Emit("                if (newBits != oldBits)");
-                            Emit("                {");
-                            Emit("                    Codec_UInt32_LE.WriteToSpan(_writableLocalBlock.Slice(T_BitsFieldOffset_, T_BitsFieldLength_).Span, newBits.Data);");
-                            Emit("                }");
-                            Emit("                if (value.HasValue)");
-                            Emit("                {");
-                            Emit("                    Codec_T_NativeStructType__T_MemberBELE_.WriteToSpan(_writableLocalBlock.Slice(T_NullableNativeStructFieldOffset_, T_FieldLength_).Span, value.Value);");
-                            Emit("                }");
-                            Emit("                else");
-                            Emit("                {");
-                            Emit("                    _writableLocalBlock.Slice(T_NullableNativeStructFieldOffset_, T_FieldLength_).Span.Clear();");
-                            Emit("                }");
-                            Emit("            }");
-                            Emit("        }");
-                        }
+                        Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
                     }
-                    else
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("        /// <inheritdoc/>");
-                            if (member.IsObsolete)
-                            {
-                                Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
-                            }
-                            Emit("        public T_CustomStructType_ T_RequiredCustomStructMemberName_");
-                            Emit("        {");
-                            Emit("            get");
-                            Emit("            {");
-                            Emit("                T_NativeStructType_ nativeValue = Codec_T_NativeStructType__T_MemberBELE_.ReadFromSpan(_readonlyLocalBlock.Slice(T_RequiredCustomStructFieldOffset_, T_FieldLength_).Span);");
-                            Emit("                return T_ConverterSpace_.T_StructConverterName_.ToCustom(nativeValue);");
-                            Emit("            }");
-                            Emit("            set");
-                            Emit("            {");
-                            Emit("                ThrowIfFrozen();");
-                            Emit("                T_NativeStructType_ nativeValue = T_ConverterSpace_.T_StructConverterName_.ToNative(value);");
-                            Emit("                Codec_T_NativeStructType__T_MemberBELE_.WriteToSpan(_writableLocalBlock.Slice(T_RequiredCustomStructFieldOffset_, T_FieldLength_).Span, nativeValue);");
-                            Emit("            }");
-                            Emit("        }");
-                        }
-                        else
-                        {
-                            Emit("        /// <inheritdoc/>");
-                            if (member.IsObsolete)
-                            {
-                                Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
-                            }
-                            Emit("        public T_NativeStructType_ T_RequiredNativeStructMemberName_");
-                            Emit("        {");
-                            Emit("            get");
-                            Emit("            {");
-                            Emit("                return Codec_T_NativeStructType__T_MemberBELE_.ReadFromSpan(_readonlyLocalBlock.Slice(T_RequiredNativeStructFieldOffset_, T_FieldLength_).Span);");
-                            Emit("            }");
-                            Emit("            set");
-                            Emit("            {");
-                            Emit("                ThrowIfFrozen();");
-                            Emit("                Codec_T_NativeStructType__T_MemberBELE_.WriteToSpan(_writableLocalBlock.Slice(T_RequiredNativeStructFieldOffset_, T_FieldLength_).Span, value);");
-                            Emit("            }");
-                            Emit("        }");
-                        }
-                    }
+                    Emit("        public T_NativeStructType_ T_RequiredNativeStructMemberName_");
+                    Emit("        {");
+                    Emit("            get");
+                    Emit("            {");
+                    Emit("                return Codec_T_NativeStructType__T_MemberBELE_.ReadFromSpan(_readonlyLocalBlock.Slice(T_RequiredNativeStructFieldOffset_, T_FieldLength_).Span);");
+                    Emit("            }");
+                    Emit("            set");
+                    Emit("            {");
+                    Emit("                ThrowIfFrozen();");
+                    Emit("                Codec_T_NativeStructType__T_MemberBELE_.WriteToSpan(_writableLocalBlock.Slice(T_RequiredNativeStructFieldOffset_, T_FieldLength_).Span, value);");
+                    Emit("            }");
+                    Emit("        }");
                     break;
                 case MemberKind.Entity:
-                    if (member.IsNullable)
+                    Emit("        private async ValueTask T_RequiredEntityMemberName__Pack(IBlobStore blobStore, CancellationToken cancellation)");
+                    Emit("        {");
+                    Emit("            var writableField = _writableLocalBlock.Slice(T_RequiredEntityFieldOffset_, 64);");
+                    Emit("            if (_T_RequiredEntityMemberName_ is null)");
+                    Emit("            {");
+                    Emit("                _T_RequiredEntityMemberName_ = await CreateEmpty<T_MemberTypeImplSpace_.T_MemberTypeImplName_>(blobStore, cancellation);");
+                    Emit("            }");
+                    Emit("            await _T_RequiredEntityMemberName_.Pack(blobStore, cancellation);");
+                    Emit("            ReadOnlyMemory<byte> buffer = _T_RequiredEntityMemberName_.Serialize();");
+                    Emit("            await PackData(buffer, writableField, blobStore, cancellation);");
+                    Emit("        }");
+                    Emit("        private async ValueTask T_RequiredEntityMemberName__Unpack(IBlobStore blobStore, int depth, CancellationToken cancellation)");
+                    Emit("        {");
+                    Emit("            var readonlyField = _readonlyLocalBlock.Slice(T_RequiredEntityFieldOffset_, 64);");
+                    Emit("            var data = await UnpackData(readonlyField, blobStore, cancellation);");
+                    Emit("            if (data.HasValue)");
+                    Emit("            {");
+                    Emit("                _T_RequiredEntityMemberName_ = T_MemberTypeImplSpace_.T_MemberTypeImplName_.DeserializeFrom(data.Value);");
+                    Emit("                await _T_RequiredEntityMemberName_.Unpack(blobStore, depth - 1, cancellation);");
+                    Emit("            }");
+                    Emit("            else");
+                    Emit("            {");
+                    Emit("                _T_RequiredEntityMemberName_ = await CreateEmpty<T_MemberTypeImplSpace_.T_MemberTypeImplName_>(blobStore, cancellation);");
+                    Emit("            }");
+                    Emit("        }");
+                    Emit("        private T_MemberTypeImplSpace_.T_MemberTypeImplName_? _T_RequiredEntityMemberName_ = null;");
+                    Emit("        /// <inheritdoc/>");
+                    if (member.IsObsolete)
                     {
-                        Emit("        private async ValueTask T_NullableEntityMemberName__Pack(IBlobStore blobStore, CancellationToken cancellation)");
-                        Emit("        {");
-                        Emit("            var writableField = _writableLocalBlock.Slice(T_NullableEntityFieldOffset_, 64);");
-                        Emit("            if (_T_NullableEntityMemberName_ is null)");
-                        Emit("            {");
-                        Emit("                writableField.Span.Clear();");
-                        Emit("            }");
-                        Emit("            else");
-                        Emit("            {");
-                        Emit("                await _T_NullableEntityMemberName_.Pack(blobStore, cancellation);");
-                        Emit("                ReadOnlyMemory<byte> buffer = _T_NullableEntityMemberName_.Serialize();");
-                        Emit("                await PackData(buffer, writableField, blobStore, cancellation);");
-                        Emit("            }");
-                        Emit("        }");
-                        Emit("        private async ValueTask T_NullableEntityMemberName__Unpack(IBlobStore blobStore, int depth, CancellationToken cancellation)");
-                        Emit("        {");
-                        Emit("            var readonlyField = _readonlyLocalBlock.Slice(T_NullableEntityFieldOffset_, 64);");
-                        Emit("            var data = await UnpackData(readonlyField, blobStore, cancellation);");
-                        Emit("            _T_NullableEntityMemberName_ = null;");
-                        Emit("            if (data.HasValue)");
-                        Emit("            {");
-                        Emit("                _T_NullableEntityMemberName_ = T_MemberTypeImplSpace_.T_MemberTypeImplName_.DeserializeFrom(data.Value);");
-                        Emit("                await _T_NullableEntityMemberName_.Unpack(blobStore, depth - 1, cancellation);");
-                        Emit("            }");
-                        Emit("        }");
-                        Emit("        private T_MemberTypeImplSpace_.T_MemberTypeImplName_? _T_NullableEntityMemberName_;");
-                        Emit("        /// <inheritdoc/>");
-                        if (member.IsObsolete)
-                        {
-                            Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
-                        }
-                        Emit("        public T_MemberTypeImplSpace_.T_MemberTypeImplName_? T_NullableEntityMemberName_");
-                        Emit("        {");
-                        Emit("            get => IfUnpacked(_T_NullableEntityMemberName_);");
-                        Emit("            set => _T_NullableEntityMemberName_ = IfNotFrozen(value);");
-                        Emit("        }");
-                        Emit("        T_MemberTypeIntfSpace_.T_MemberTypeIntfName_? T_IntfNameSpace_.T_EntityIntfName_.T_NullableEntityMemberName_");
-                        Emit("        {");
-                        Emit("            get => IfUnpacked(_T_NullableEntityMemberName_);");
-                        Emit("            set => _T_NullableEntityMemberName_ = IfNotFrozen(T_MemberTypeImplSpace_.T_MemberTypeImplName_.CreateNullable(value));");
-                        Emit("        }");
+                        Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
                     }
-                    else
-                    {
-                        Emit("        private async ValueTask T_RequiredEntityMemberName__Pack(IBlobStore blobStore, CancellationToken cancellation)");
-                        Emit("        {");
-                        Emit("            var writableField = _writableLocalBlock.Slice(T_RequiredEntityFieldOffset_, 64);");
-                        Emit("            if (_T_RequiredEntityMemberName_ is null)");
-                        Emit("            {");
-                        Emit("                _T_RequiredEntityMemberName_ = await CreateEmpty<T_MemberTypeImplSpace_.T_MemberTypeImplName_>(blobStore, cancellation);");
-                        Emit("            }");
-                        Emit("            await _T_RequiredEntityMemberName_.Pack(blobStore, cancellation);");
-                        Emit("            ReadOnlyMemory<byte> buffer = _T_RequiredEntityMemberName_.Serialize();");
-                        Emit("            await PackData(buffer, writableField, blobStore, cancellation);");
-                        Emit("        }");
-                        Emit("        private async ValueTask T_RequiredEntityMemberName__Unpack(IBlobStore blobStore, int depth, CancellationToken cancellation)");
-                        Emit("        {");
-                        Emit("            var readonlyField = _readonlyLocalBlock.Slice(T_RequiredEntityFieldOffset_, 64);");
-                        Emit("            var data = await UnpackData(readonlyField, blobStore, cancellation);");
-                        Emit("            if (data.HasValue)");
-                        Emit("            {");
-                        Emit("                _T_RequiredEntityMemberName_ = T_MemberTypeImplSpace_.T_MemberTypeImplName_.DeserializeFrom(data.Value);");
-                        Emit("                await _T_RequiredEntityMemberName_.Unpack(blobStore, depth - 1, cancellation);");
-                        Emit("            }");
-                        Emit("            else");
-                        Emit("            {");
-                        Emit("                _T_RequiredEntityMemberName_ = await CreateEmpty<T_MemberTypeImplSpace_.T_MemberTypeImplName_>(blobStore, cancellation);");
-                        Emit("            }");
-                        Emit("        }");
-                        Emit("        private T_MemberTypeImplSpace_.T_MemberTypeImplName_? _T_RequiredEntityMemberName_ = null;");
-                        Emit("        /// <inheritdoc/>");
-                        if (member.IsObsolete)
-                        {
-                            Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
-                        }
-                        Emit("        public T_MemberTypeImplSpace_.T_MemberTypeImplName_ T_RequiredEntityMemberName_");
-                        Emit("        {");
-                        Emit("            get => IfNotNull(IfUnpacked(_T_RequiredEntityMemberName_));");
-                        Emit("            set => _T_RequiredEntityMemberName_ = IfNotFrozen(value);");
-                        Emit("        }");
-                        Emit("        T_MemberTypeIntfSpace_.T_MemberTypeIntfName_ T_IntfNameSpace_.T_EntityIntfName_.T_RequiredEntityMemberName_");
-                        Emit("        {");
-                        Emit("            get => IfNotNull(IfUnpacked(_T_RequiredEntityMemberName_));");
-                        Emit("            set => _T_RequiredEntityMemberName_ = IfNotFrozen(T_MemberTypeImplSpace_.T_MemberTypeImplName_.CreateRequired(value));");
-                        Emit("        }");
-                    }
+                    Emit("        public T_MemberTypeImplSpace_.T_MemberTypeImplName_ T_RequiredEntityMemberName_");
+                    Emit("        {");
+                    Emit("            get => IfNotNull(IfUnpacked(_T_RequiredEntityMemberName_));");
+                    Emit("            set => _T_RequiredEntityMemberName_ = IfNotFrozen(value);");
+                    Emit("        }");
+                    Emit("        T_MemberTypeIntfSpace_.T_MemberTypeIntfName_ T_IntfNameSpace_.T_EntityIntfName_.T_RequiredEntityMemberName_");
+                    Emit("        {");
+                    Emit("            get => IfNotNull(IfUnpacked(_T_RequiredEntityMemberName_));");
+                    Emit("            set => _T_RequiredEntityMemberName_ = IfNotFrozen(T_MemberTypeImplSpace_.T_MemberTypeImplName_.CreateRequired(value));");
+                    Emit("        }");
                     break;
                 case MemberKind.Binary:
-                    if (member.IsNullable)
+                    Emit("        private async ValueTask T_RequiredBinaryMemberName__Pack(IBlobStore blobStore, CancellationToken cancellation)");
+                    Emit("        {");
+                    Emit("            var writableField = _writableLocalBlock.Slice(T_RequiredBinaryFieldOffset_, 64);");
+                    Emit("            var buffer = _T_RequiredBinaryMemberName_.AsMemory();");
+                    Emit("            await PackData(buffer, writableField, blobStore, cancellation);");
+                    Emit("        }");
+                    Emit("        private async ValueTask T_RequiredBinaryMemberName__Unpack(IBlobStore blobStore, CancellationToken cancellation)");
+                    Emit("        {");
+                    Emit("            var readonlyField = _readonlyLocalBlock.Slice(T_RequiredBinaryFieldOffset_, 64);");
+                    Emit("            var data = await UnpackData(readonlyField, blobStore, cancellation);");
+                    Emit("            _T_RequiredBinaryMemberName_ = data.HasValue ? Octets.Wrap(data.Value) : Octets.Empty;");
+                    Emit("        }");
+                    Emit("        private Octets _T_RequiredBinaryMemberName_ = Octets.Empty;");
+                    Emit("        /// <inheritdoc/>");
+                    if (member.IsObsolete)
                     {
-                        Emit("        private async ValueTask T_NullableBinaryMemberName__Pack(IBlobStore blobStore, CancellationToken cancellation)");
-                        Emit("        {");
-                        Emit("            var writableField = _writableLocalBlock.Slice(T_NullableBinaryFieldOffset_, 64);");
-                        Emit("            if (_T_NullableBinaryMemberName_ is null)");
-                        Emit("            {");
-                        Emit("                writableField.Span.Clear();");
-                        Emit("            }");
-                        Emit("            else");
-                        Emit("            {");
-                        Emit("                ReadOnlyMemory<byte> buffer = _T_NullableBinaryMemberName_.AsMemory();");
-                        Emit("                await PackData(buffer, writableField, blobStore, cancellation);");
-                        Emit("            }");
-                        Emit("        }");
-                        Emit("        private async ValueTask T_NullableBinaryMemberName__Unpack(IBlobStore blobStore, CancellationToken cancellation)");
-                        Emit("        {");
-                        Emit("            var readonlyField = _readonlyLocalBlock.Slice(T_NullableBinaryFieldOffset_, 64);");
-                        Emit("            var data = await UnpackData(readonlyField, blobStore, cancellation);");
-                        Emit("            _T_NullableBinaryMemberName_ = data.HasValue ? Octets.Wrap(data.Value) : null;");
-                        Emit("        }");
-                        Emit("        private Octets? _T_NullableBinaryMemberName_;");
-                        Emit("        /// <inheritdoc/>");
-                        if (member.IsObsolete)
-                        {
-                            Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
-                        }
-                        Emit("        public Octets? T_NullableBinaryMemberName_");
-                        Emit("        {");
-                        Emit("            get => IfUnpacked(_T_NullableBinaryMemberName_);");
-                        Emit("            set => _T_NullableBinaryMemberName_ = IfNotFrozen(value);");
-                        Emit("        }");
+                        Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
                     }
-                    else
-                    {
-                        Emit("        private async ValueTask T_RequiredBinaryMemberName__Pack(IBlobStore blobStore, CancellationToken cancellation)");
-                        Emit("        {");
-                        Emit("            var writableField = _writableLocalBlock.Slice(T_RequiredBinaryFieldOffset_, 64);");
-                        Emit("            var buffer = _T_RequiredBinaryMemberName_.AsMemory();");
-                        Emit("            await PackData(buffer, writableField, blobStore, cancellation);");
-                        Emit("        }");
-                        Emit("        private async ValueTask T_RequiredBinaryMemberName__Unpack(IBlobStore blobStore, CancellationToken cancellation)");
-                        Emit("        {");
-                        Emit("            var readonlyField = _readonlyLocalBlock.Slice(T_RequiredBinaryFieldOffset_, 64);");
-                        Emit("            var data = await UnpackData(readonlyField, blobStore, cancellation);");
-                        Emit("            _T_RequiredBinaryMemberName_ = data.HasValue ? Octets.Wrap(data.Value) : Octets.Empty;");
-                        Emit("        }");
-                        Emit("        private Octets _T_RequiredBinaryMemberName_ = Octets.Empty;");
-                        Emit("        /// <inheritdoc/>");
-                        if (member.IsObsolete)
-                        {
-                            Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
-                        }
-                        Emit("        public Octets T_RequiredBinaryMemberName_");
-                        Emit("        {");
-                        Emit("            get => IfUnpacked(_T_RequiredBinaryMemberName_);");
-                        Emit("            set => _T_RequiredBinaryMemberName_ = IfNotFrozen(value);");
-                        Emit("        }");
-                    }
+                    Emit("        public Octets T_RequiredBinaryMemberName_");
+                    Emit("        {");
+                    Emit("            get => IfUnpacked(_T_RequiredBinaryMemberName_);");
+                    Emit("            set => _T_RequiredBinaryMemberName_ = IfNotFrozen(value);");
+                    Emit("        }");
                     break;
                 case MemberKind.String:
-                    if (member.IsNullable)
+                    Emit("        private async ValueTask T_RequiredNativeStringMemberName__Pack(IBlobStore blobStore, CancellationToken cancellation)");
+                    Emit("        {");
+                    Emit("            var writableField = _writableLocalBlock.Slice(T_RequiredNativeStringFieldOffset_, 64);");
+                    Emit("            await PackText(_T_RequiredNativeStringMemberName_, writableField, blobStore, cancellation);");
+                    Emit("        }");
+                    Emit("        private async ValueTask T_RequiredNativeStringMemberName__Unpack(IBlobStore blobStore, CancellationToken cancellation)");
+                    Emit("        {");
+                    Emit("            var readonlyField = _readonlyLocalBlock.Slice(T_RequiredNativeStringFieldOffset_, 64);");
+                    Emit("            var data = await UnpackData(readonlyField, blobStore, cancellation);");
+                    Emit("#if NET8_0_OR_GREATER");
+                    Emit("            _T_RequiredNativeStringMemberName_ = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.Span) : string.Empty;");
+                    Emit("#else");
+                    Emit("            _T_RequiredNativeStringMemberName_ = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.ToArray()) : string.Empty;");
+                    Emit("#endif");
+                    Emit("        }");
+                    Emit("        private string _T_RequiredNativeStringMemberName_ = string.Empty;");
+                    Emit("        /// <inheritdoc/>");
+                    if (member.IsObsolete)
                     {
-                        if (member.IsCustom)
-                        {
-                            Emit("        private async ValueTask T_NullableCustomStringMemberName__Pack(IBlobStore blobStore, CancellationToken cancellation)");
-                            Emit("        {");
-                            Emit("            var writableField = _writableLocalBlock.Slice(T_NullableCustomStringFieldOffset_, 64);");
-                            Emit("            await PackText(_T_NullableCustomStringMemberName_, writableField, blobStore, cancellation);");
-                            Emit("        }");
-                            Emit("        private async ValueTask T_NullableCustomStringMemberName__Unpack(IBlobStore blobStore, CancellationToken cancellation)");
-                            Emit("        {");
-                            Emit("            var readonlyField = _readonlyLocalBlock.Slice(T_NullableCustomStringFieldOffset_, 64);");
-                            Emit("            var data = await UnpackData(readonlyField, blobStore, cancellation);");
-                            Emit("#if NET8_0_OR_GREATER");
-                            Emit("            _T_NullableCustomStringMemberName_ = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.Span) : null;");
-                            Emit("#else");
-                            Emit("            _T_NullableCustomStringMemberName_ = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.ToArray()) : null;");
-                            Emit("#endif");
-                            Emit("        }");
-                            Emit("        private string? _T_NullableCustomStringMemberName_;");
-                            Emit("        /// <inheritdoc/>");
-                            if (member.IsObsolete)
-                            {
-                                Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
-                            }
-                            Emit("        public T_CustomStringType_? T_NullableCustomStringMemberName_");
-                            Emit("        {");
-                            Emit("            get");
-                            Emit("            {");
-                            Emit("                ThrowIfNotUnpacked();");
-                            Emit("                return _T_NullableCustomStringMemberName_ is null ? null : T_ConverterSpace_.T_StringConverterName_.ToCustom(_T_NullableCustomStringMemberName_);");
-                            Emit("            }");
-                            Emit("            set");
-                            Emit("            {");
-                            Emit("                ThrowIfFrozen();");
-                            Emit("                _T_NullableCustomStringMemberName_ = value is null ? null : T_ConverterSpace_.T_StringConverterName_.ToNative(value);");
-                            Emit("            }");
-                            Emit("        }");
-                        }
-                        else
-                        {
-                            Emit("        private async ValueTask T_NullableNativeStringMemberName__Pack(IBlobStore blobStore, CancellationToken cancellation)");
-                            Emit("        {");
-                            Emit("            var writableField = _writableLocalBlock.Slice(T_NullableNativeStringFieldOffset_, 64);");
-                            Emit("            await PackText(_T_NullableNativeStringMemberName_, writableField, blobStore, cancellation);");
-                            Emit("        }");
-                            Emit("        private async ValueTask T_NullableNativeStringMemberName__Unpack(IBlobStore blobStore, CancellationToken cancellation)");
-                            Emit("        {");
-                            Emit("            var readonlyField = _readonlyLocalBlock.Slice(T_NullableNativeStringFieldOffset_, 64);");
-                            Emit("            var data = await UnpackData(readonlyField, blobStore, cancellation);");
-                            Emit("#if NET8_0_OR_GREATER");
-                            Emit("            _T_NullableNativeStringMemberName_ = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.Span) : null;");
-                            Emit("#else");
-                            Emit("            _T_NullableNativeStringMemberName_ = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.ToArray()) : null;");
-                            Emit("#endif");
-                            Emit("        }");
-                            Emit("        private string? _T_NullableNativeStringMemberName_;");
-                            Emit("        /// <inheritdoc/>");
-                            if (member.IsObsolete)
-                            {
-                                Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
-                            }
-                            Emit("        public string? T_NullableNativeStringMemberName_");
-                            Emit("        {");
-                            Emit("            get => IfUnpacked(_T_NullableNativeStringMemberName_);");
-                            Emit("            set => _T_NullableNativeStringMemberName_ = IfNotFrozen(value);");
-                            Emit("        }");
-                        }
+                        Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
                     }
-                    else
-                    {
-                        if (member.IsCustom)
-                        {
-                            Emit("        private async ValueTask T_RequiredCustomStringMemberName__Pack(IBlobStore blobStore, CancellationToken cancellation)");
-                            Emit("        {");
-                            Emit("            var writableField = _writableLocalBlock.Slice(T_RequiredCustomStringFieldOffset_, 64);");
-                            Emit("            await PackText(_T_RequiredCustomStringMemberName_, writableField, blobStore, cancellation);");
-                            Emit("        }");
-                            Emit("        private async ValueTask T_RequiredCustomStringMemberName__Unpack(IBlobStore blobStore, CancellationToken cancellation)");
-                            Emit("        {");
-                            Emit("            var readonlyField = _readonlyLocalBlock.Slice(T_RequiredCustomStringFieldOffset_, 64);");
-                            Emit("            var data = await UnpackData(readonlyField, blobStore, cancellation);");
-                            Emit("#if NET8_0_OR_GREATER");
-                            Emit("            _T_RequiredCustomStringMemberName_ = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.Span) : string.Empty;");
-                            Emit("#else");
-                            Emit("            _T_RequiredCustomStringMemberName_ = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.ToArray()) : string.Empty;");
-                            Emit("#endif");
-                            Emit("        }");
-                            Emit("        private string _T_RequiredCustomStringMemberName_ = string.Empty;");
-                            Emit("        /// <inheritdoc/>");
-                            if (member.IsObsolete)
-                            {
-                                Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
-                            }
-                            Emit("        public T_CustomStringType_ T_RequiredCustomStringMemberName_");
-                            Emit("        {");
-                            Emit("            get");
-                            Emit("            {");
-                            Emit("                ThrowIfNotUnpacked();");
-                            Emit("                return T_ConverterSpace_.T_StringConverterName_.ToCustom(_T_RequiredCustomStringMemberName_);");
-                            Emit("            }");
-                            Emit("            set");
-                            Emit("            {");
-                            Emit("                ThrowIfFrozen();");
-                            Emit("                _T_RequiredCustomStringMemberName_ = T_ConverterSpace_.T_StringConverterName_.ToNative(value);");
-                            Emit("            }");
-                            Emit("        }");
-                        }
-                        else
-                        {
-                            Emit("        private async ValueTask T_RequiredNativeStringMemberName__Pack(IBlobStore blobStore, CancellationToken cancellation)");
-                            Emit("        {");
-                            Emit("            var writableField = _writableLocalBlock.Slice(T_RequiredNativeStringFieldOffset_, 64);");
-                            Emit("            await PackText(_T_RequiredNativeStringMemberName_, writableField, blobStore, cancellation);");
-                            Emit("        }");
-                            Emit("        private async ValueTask T_RequiredNativeStringMemberName__Unpack(IBlobStore blobStore, CancellationToken cancellation)");
-                            Emit("        {");
-                            Emit("            var readonlyField = _readonlyLocalBlock.Slice(T_RequiredNativeStringFieldOffset_, 64);");
-                            Emit("            var data = await UnpackData(readonlyField, blobStore, cancellation);");
-                            Emit("#if NET8_0_OR_GREATER");
-                            Emit("            _T_RequiredNativeStringMemberName_ = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.Span) : string.Empty;");
-                            Emit("#else");
-                            Emit("            _T_RequiredNativeStringMemberName_ = data.HasValue ? System.Text.Encoding.UTF8.GetString(data.Value.ToArray()) : string.Empty;");
-                            Emit("#endif");
-                            Emit("        }");
-                            Emit("        private string _T_RequiredNativeStringMemberName_ = string.Empty;");
-                            Emit("        /// <inheritdoc/>");
-                            if (member.IsObsolete)
-                            {
-                                Emit("        [Obsolete(\"T_MemberObsoleteMessage_\", T_MemberObsoleteIsError_)]");
-                            }
-                            Emit("        public string T_RequiredNativeStringMemberName_");
-                            Emit("        {");
-                            Emit("            get => IfUnpacked(_T_RequiredNativeStringMemberName_);");
-                            Emit("            set => _T_RequiredNativeStringMemberName_ = IfNotFrozen(value);");
-                            Emit("        }");
-                        }
-                    }
+                    Emit("        public string T_RequiredNativeStringMemberName_");
+                    Emit("        {");
+                    Emit("            get => IfUnpacked(_T_RequiredNativeStringMemberName_);");
+                    Emit("            set => _T_RequiredNativeStringMemberName_ = IfNotFrozen(value);");
+                    Emit("        }");
                     break;
                 default:
                     Emit($"#error Implementation for MemberKind '{member.Kind}' is missing");
@@ -2878,220 +2325,4 @@ public sealed class SourceGenerator : SourceGeneratorBase
         };
     }
 
-    private static bool IsValidFieldLength(int fieldLength)
-    {
-        const int minimum = 1;
-        const int maximum = 1024;
-        if (fieldLength < minimum) return false;
-        if (fieldLength > maximum) return false;
-        int comparand = 1;
-        while (true)
-        {
-            if (comparand > fieldLength) return false;
-            if (fieldLength == comparand) return true;
-            comparand = comparand * 2;
-        }
-    }
-
-    private static int GetFieldLengthNotUsed(TypeFullName tfn)
-    {
-        string typeName = tfn.Impl.FullName;
-        switch (typeName)
-        {
-            case KnownType.SystemBoolean:
-            case KnownType.SystemByte:
-            case KnownType.SystemSByte:
-                return 1;
-            case KnownType.SystemInt16:
-            case KnownType.SystemUInt16:
-            case KnownType.SystemChar:
-            case KnownType.SystemHalf:
-                return 2;
-            case KnownType.SystemInt32:
-            case KnownType.SystemUInt32:
-            case KnownType.SystemSingle:
-            case KnownType.PairOfInt16:
-                return 4;
-            case KnownType.SystemInt64:
-            case KnownType.SystemUInt64:
-            case KnownType.SystemDouble:
-            case KnownType.PairOfInt32:
-                return 8;
-            case KnownType.SystemInt128:
-            case KnownType.SystemUInt128:
-            case KnownType.SystemGuid:
-            case KnownType.SystemDecimal:
-            case KnownType.PairOfInt64:
-            case KnownType.QuadOfInt32:
-                return 16;
-            default:
-                return 0;
-        }
-    }
-
-    private static int GetFieldLength(MemberKind kind, NativeType fieldType)
-    {
-        return kind switch
-        {
-            MemberKind.Entity or MemberKind.String or MemberKind.Binary => 64,
-            MemberKind.Struct => fieldType switch
-            {
-                NativeType.Boolean
-                    or NativeType.Byte
-                    or NativeType.SByte => 1,
-                NativeType.Int16
-                    or NativeType.UInt16
-                    or NativeType.Char
-                    or NativeType.Half => 2,
-                NativeType.Int32
-                    or NativeType.UInt32
-                    or NativeType.PairOfInt16
-                    or NativeType.Single => 4,
-                NativeType.Int64
-                    or NativeType.UInt64
-                    or NativeType.PairOfInt32
-                    or NativeType.Double => 8,
-                NativeType.Decimal
-                    or NativeType.Int128
-                    or NativeType.UInt128
-                    or NativeType.PairOfInt64
-                    or NativeType.QuadOfInt32
-                    or NativeType.Guid => 16,
-                NativeType.String
-                    or NativeType.Binary => 64,
-                _ => 0,
-            },
-            _ => 0,
-        };
-    }
-
-    protected override ParsedMember OnCustomizeParsedMember(ParsedMember parsedMember, Location location)
-    {
-        // nothing to do yet
-        return parsedMember;
-    }
-
-    //private static Diagnostic? CheckMemberLayout(int blockLength, IEnumerable<OutputMember> members)
-    //{
-    //    BitArray blockMap = new BitArray(blockLength);
-    //    foreach (var member in members.OrderBy(m => m.Sequence))
-    //    {
-    //        if (member.FieldOffset < 0)
-    //            return Diagnostic.Create(DME07, member.Location);
-
-    //        if (member.FieldOffset + member.FieldLength > blockLength)
-    //            return Diagnostic.Create(DME13, member.Location);
-
-    //        if (member.FieldLength > 0 && (member.FieldOffset % member.FieldLength != 0))
-    //            return Diagnostic.Create(DME13, member.Location);
-
-    //        // check value bytes layout
-    //        for (var i = 0; i < member.FieldLength; i++)
-    //        {
-    //            int offset = member.FieldOffset + i;
-    //            if (blockMap.Get(offset))
-    //            {
-    //                return Diagnostic.Create(DME13, member.Location);
-    //            }
-
-    //            // not assigned
-    //            blockMap.Set(offset, true);
-    //        }
-    //    }
-    //    return null;
-    //}
-
-    //protected override Phase1Entity OnCustomizePhase1Entity(Phase1Entity entity, Location location, IReadOnlyList<OutputMember> members)
-    //{
-    //    //List<Diagnostic> newDiagnostics = new();
-    //    // calculate field offsets
-    //    //int flagBitsFieldLength = GetFieldLength(MemberKind.Struct, NativeType.UInt32);
-    //    //int lastFlagBitsInstance = -1;
-    //    //int lastFlagBitsPosition = 31;
-    //    //var memberMap = members.ToDictionary(m => m.Sequence);
-    //    //var builder = new BlockMapBuilder();
-    //    //foreach (var member in members.OrderBy(m => m.Sequence))
-    //    //{
-    //    //    int fieldLength = GetFieldLength(member.Kind, member.MemberType.NativeType);
-    //    //    if (!IsValidFieldLength(fieldLength))
-    //    //    {
-    //    //        newDiagnostics.Add(Diagnostic.Create(DME06, member.Location));
-    //    //    }
-    //    //    else
-    //    //    {
-    //    //        if (member.Kind == MemberKind.Struct)
-    //    //        {
-    //    //            // allocate null bit for all structs to support nullability
-    //    //            lastFlagBitsPosition++;
-    //    //            if (lastFlagBitsPosition >= 32)
-    //    //            {
-    //    //                lastFlagBitsInstance++;
-    //    //                builder.AddField(
-    //    //                    new InternalFieldDef($"_NullBitsField{lastFlagBitsInstance:D2}", 0, flagBitsFieldLength, lastFlagBitsInstance));
-    //    //                lastFlagBitsPosition = 0;
-    //    //            }
-    //    //            BitAddress nullAddress = new BitAddress(lastFlagBitsInstance, lastFlagBitsPosition, 0, 0);
-    //    //            builder.AddField(
-    //    //                new ExternalFieldDef(member.Name, 0, fieldLength, member.Sequence, nullAddress));
-    //    //        }
-    //    //        else
-    //    //        {
-    //    //            builder.AddField(
-    //    //                new ExternalFieldDef(member.Name, 0, fieldLength, member.Sequence, null));
-    //    //        }
-    //    //    }
-    //    //}
-    //    //BlockMap blockMap = builder.Build();
-    //    //Dictionary<int, InternalFieldDef> internalFieldDefs = new Dictionary<int, InternalFieldDef>();
-    //    //foreach (FieldDef fd in blockMap.Fields.Array)
-    //    //{
-    //    //    switch (fd)
-    //    //    {
-    //    //        case InternalFieldDef ifd:
-    //    //            //internalFieldDefs[ifd.Instance] = ifd;
-    //    //            break;
-    //    //        case ExternalFieldDef efd:
-    //    //            //BitAddress? nullAddr = efd.NullAddress;
-    //    //            //if (nullAddr is not null)
-    //    //            //{
-    //    //            //    //InternalFieldDef ifd = internalFieldDefs[nullAddr.Instance];
-    //    //            //    //memberMap[efd.Sequence] = memberMap[efd.Sequence] with
-    //    //            //    //{
-    //    //            //    //    //FieldOffset = fd.Offset,
-    //    //            //    //    //FieldLength = fd.Length,
-    //    //            //    //    //NullAddress = nullAddr with { FieldOffset = ifd.Offset, FieldLength = ifd.Length },
-    //    //            //    //};
-    //    //            //}
-    //    //            //else
-    //    //            //{
-    //    //            //    //memberMap[efd.Sequence] = memberMap[efd.Sequence] with
-    //    //            //    //{
-    //    //            //    //    //FieldOffset = fd.Offset,
-    //    //            //    //    //FieldLength = fd.Length,
-    //    //            //    //};
-    //    //            //}
-    //    //            break;
-    //    //    }
-    //    //}
-    //    //int blockLength = blockMap.BlockSize;
-    //    Phase1Entity result = entity with
-    //    {
-    //        //BlockSize = blockLength,
-    //        Members = new EquatableArray<OutputMember>(members.OrderBy(m => m.Sequence)),
-    //    };
-
-    //    // check for layout issues
-    //    //var newDiagnostic = CheckMemberLayout(result.BlockSize, result.Members);
-    //    //if (newDiagnostic is not null)
-    //    //{
-    //    //    newDiagnostics.Add(newDiagnostic);
-    //    //}
-
-    //    return result;
-
-    //    //return result with
-    //    //{
-    //    //    Diagnostics = new EquatableArray<Diagnostic>(entity.Diagnostics.Concat(newDiagnostics)),
-    //    //};
-    //}
 }
