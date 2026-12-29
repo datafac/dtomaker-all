@@ -6,13 +6,13 @@ using System;
 namespace Testing.ModelsPackable;
 
 [Entity("8b67ea6d-679c-4f4f-836a-747beb7e77d1", 64)]
-public interface IPackedString : IEntityBase
+public interface IExternalString : IEntityBase
 {
-    [Member(1)] IPackable<String> StringContent { get; set; }
+    [Member(1)] PackedString StringContent { get; set; }
 }
 
 [Entity("da7d9ed3-a3c8-461b-90c8-dbc9dacd57b6", 64)]
-public interface IPackedOctets : IEntityBase
+public interface IExternalBinary : IEntityBase
 {
     [Member(1)] IPackable<Octets> BinaryContent { get; set; }
 }
@@ -26,7 +26,7 @@ public interface ISimple : IEntityBase
 }
 
 [Entity("ffac88d9-3a07-42a5-bc7e-96e3c7de5eeb", 64)]
-public interface IPackedEntity : IEntityBase
+public interface IExternalEntity : IEntityBase
 {
     [Member(1)] IPackable<ISimple> Entity { get; set; }
 }

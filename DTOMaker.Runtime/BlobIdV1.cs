@@ -89,6 +89,23 @@ public static class BlobIdV1
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static (bool embedded, ReadOnlyMemory<byte>? data) TryReadEmbedded(ReadOnlySpan<byte> sourceSpan)
+    {
+        if (sourceSpan.Length != Size) ThrowBufferWrongSize(nameof(sourceSpan), Size);
+        if (IsDefaultSpan(sourceSpan)) return (true, null);
+        if ((sourceSpan[0] == (byte)'|') && sourceSpan[1] == (byte)'_') return (false, null); // non-embedded format
+
+        var compAlgo = sourceSpan[0].ToCompAlgo();
+        int embeddedSize = sourceSpan[1] - (byte)'A';
+        return compAlgo switch
+        {
+            BlobCompAlgo.UnComp => (true, sourceSpan.Slice(2, embeddedSize).ToArray()), // todo alloc!
+            BlobCompAlgo.Snappy => (true, SnappyCompressor.Decompress(sourceSpan.Slice(2, embeddedSize))),
+            _ => (false, null),
+        };
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static (bool embedded, ReadOnlyMemory<byte>? data) TryReadEmbedded(ReadOnlyMemory<byte> source)
     {
         if (source.Length != Size) ThrowBufferWrongSize(nameof(source), Size);

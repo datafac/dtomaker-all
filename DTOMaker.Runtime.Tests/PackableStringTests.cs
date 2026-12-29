@@ -41,26 +41,20 @@ public class PackableStringTests
         var cancellation = TestContext.Current.CancellationToken;
         TestBlobStore _blobStore = new TestBlobStore();
 
-        var origValue = GetString(kind);
+        string? origValue = GetString(kind);
+        UnpackedString step0 = new UnpackedString(origValue);
+        PackedString step1 = await step0.Pack(_blobStore, cancellation);
 
-        var step0 = new PackableString(origValue);
-        step0.HasValue.ShouldBeTrue();
-        step0.IsPacked.ShouldBeFalse();
-
-        var step1 = await step0.Pack(_blobStore, cancellation);
-        step1.HasValue.ShouldBeTrue();
-        step1.IsPacked.ShouldBeTrue();
+        // simulate transport
+        Span<byte> buffer = stackalloc byte[64];
+        step1.CopyTo(buffer);
 
         // simulate deserialization
-        var step2 = new PackableString(step1.Memory.Span);
-        step2.HasValue.ShouldBeFalse();
-        step2.IsPacked.ShouldBeTrue();
+        PackedString step2 = new PackedString(buffer);
 
-        var step3 = await step2.Unpack(_blobStore, cancellation);
-        step3.HasValue.ShouldBeTrue();
-        step3.IsPacked.ShouldBeTrue();
+        UnpackedString step3 = await step2.Unpack(_blobStore, cancellation);
 
-        var copyValue = step3.Value;
+        string? copyValue = step3.Value;
         copyValue.ShouldBe(origValue);
     }
 
@@ -79,11 +73,11 @@ public class PackableStringTests
         TestBlobStore _blobStore = new TestBlobStore();
 
         var origValue = GetString(kind);
-        var step0 = new PackableString(origValue);
+        var step0 = new UnpackedString(origValue);
         var step1 = await step0.Pack(_blobStore, cancellation);
 
         // verify buffer
-        await Verifier.Verify(step1.Memory);
+        await Verifier.Verify(step1.ToBase64String());
     }
 #endif
 

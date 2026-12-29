@@ -146,6 +146,9 @@ public class FieldMap
         bool isNullable = false;
         Type innerType = outerType;
 
+        // check for packed string
+        if (outerType == typeof(PackedString)) return (null, false, 64);
+
         if (outerType.IsGenericType && !outerType.IsGenericTypeDefinition)
         {
             Type genericType = outerType.GetGenericTypeDefinition();
@@ -154,7 +157,7 @@ public class FieldMap
             if (genericType == typeof(IPackable<>))
             {
                 innerType = outerType.GetGenericArguments()[0];
-                if (innerType == typeof(String)) return (null, false, 64);
+                //if (innerType == typeof(String)) return (null, false, 64);
                 if (innerType == typeof(Octets)) return (null, false, 64);
 
                 // check is derived from IEntityBase

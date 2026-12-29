@@ -1,50 +1,12 @@
-﻿using DataFac.Storage;
+﻿using DataFac.Memory;
+using DataFac.Storage;
+using DataFac.UnsafeHelpers;
 using DTOMaker.Models;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace DTOMaker.Runtime;
-
-/// <summary>
-/// Defines a contract for an entity that supports incremental serialization and deserialization 
-/// through a data store, called packing and unpacking, allowing for efficient handling of 
-/// large entities with potentially deep object graphs.
-/// </summary>
-public interface IPackableOld : IEntityBase
-{
-    /// <summary>
-    /// Returns true if the entity is packed and ready for serialization, otherwise false. 
-    /// A packed entity is also frozen and immutable, and can be safely serialized.
-    /// </summary>
-    bool IsPacked();
-
-    /// <summary>
-    /// Prepares the entity for serialization, which includes packing and emitting any large 
-    /// strings, binary blobs (Octets) and any referenced entities to the data store.
-    /// </summary>
-    ValueTask Pack(IBlobStore blobStore, CancellationToken cancellation);
-
-    /// <summary>
-    /// Returns true if the entity has been unpacked from the data store, otherwise false. 
-    /// </summary>
-    bool IsUnpacked();
-
-    /// <summary>
-    /// Performs a shallow restore of the entity's state from the data store to the depth 
-    /// specified. The default depth is 0, which means only the entity and its local properties
-    /// will be restored. To access deeper levels of the entity's state, the caller can specify 
-    /// a greater depth, or call UnpackAll to restore the entire state, or make additional 
-    /// calls to Unpack with increasing depth as needed.
-    /// </summary>
-    ValueTask Unpack(IBlobStore blobStore, int depth, CancellationToken cancellation);
-
-    /// <summary>
-    /// Performs a full restore of the entity's state from the data store.
-    /// </summary>
-    ValueTask UnpackAll(IBlobStore blobStore, CancellationToken cancellation);
-
-}
 
 public interface IPackableBase
 {
@@ -67,4 +29,77 @@ public interface IPackable<TPublic> : IPackableBase where TPublic : class
     ValueTask<IPackable<TPublic>> Pack(IBlobStore blobStore, CancellationToken cancellation);
 
     ValueTask<IPackable<TPublic>> Unpack(IBlobStore blobStore, CancellationToken cancellation);
+}
+
+public readonly struct PackedString
+{
+    private readonly BlockB064 _block;
+    public PackedString(ReadOnlySpan<byte> source) => _block.TryRead(source);
+    public void CopyTo(Span<byte> target) => _block.WriteTo(target);
+    public byte[] ToByteArray() => _block.ToByteArray();
+    public string ToBase64String() => _block.ToBase64String();
+
+    private static UnpackedString OnNewUnpacked(bool valueIsNull, ReadOnlyMemory<byte> data)
+    {
+        if (valueIsNull) return new UnpackedString(null);
+#if NET5_0_OR_GREATER
+        string value = System.Text.Encoding.UTF8.GetString(data.Span);
+#else
+        string value = System.Text.Encoding.UTF8.GetString(data.ToArray()); // required alloc
+#endif
+        return new UnpackedString(value);
+    }
+
+    public async ValueTask<UnpackedString> Unpack(IBlobStore blobStore, CancellationToken cancellation)
+    {
+        var block = _block;
+        ReadOnlySpan<byte> source = BlockHelper.AsReadOnlySpan(ref block);
+        (bool embedded, ReadOnlyMemory<byte>? embeddedData) = BlobHelpers.TryGetEmbedded(source);
+        if (embedded)
+        {
+            return embeddedData.HasValue
+                ? OnNewUnpacked(false, embeddedData.Value)
+                : OnNewUnpacked(true, ReadOnlyMemory<byte>.Empty);
+        }
+        else
+        {
+            var (_, _, compAlgo, _, _) = BlobIdV1.ReadNonEmbedded(source);
+            BlobData blobData = await blobStore.GetBlob(BlobKey.From(source.ToArray()), cancellation); // todo alloc!
+            return blobData.HasValue
+                ? OnNewUnpacked(false, BlobHelpers.DecompressData(compAlgo, blobData.Bytes))
+                : OnNewUnpacked(true, ReadOnlyMemory<byte>.Empty);
+        }
+    }
+
+}
+public readonly struct UnpackedString
+{
+    private const int PackedSize = 64; // bytes
+    private readonly string? _value;
+    public string? Value => _value;
+    public UnpackedString(string? value)
+    {
+        _value = value;
+    }
+
+    private static (bool isNull, bool embedded, ReadOnlyMemory<byte> compressed) OnCompressValue(string? value, Span<byte> target)
+    {
+        if (value is null) return (true, false, ReadOnlyMemory<byte>.Empty);
+        (bool embedded, ReadOnlyMemory<byte> compressed) = BlobHelpers.CompressText(value, target);
+        return (false, embedded, compressed);
+    }
+
+    public async ValueTask<PackedString> Pack(IBlobStore blobStore, CancellationToken cancellation)
+    {
+        Span<byte> target = stackalloc byte[PackedSize];
+        (bool isNull, bool embedded, ReadOnlyMemory<byte> compressed) = OnCompressValue(_value, target);
+        var result = new PackedString(target);
+
+        if (!isNull && !embedded)
+        {
+            await blobStore.PutBlob(BlobKey.From(target.ToArray()), BlobData.From(compressed), cancellation); // todo alloc!
+        }
+
+        return result;
+    }
 }

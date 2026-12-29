@@ -42,11 +42,28 @@ public static class BlobHelpers
         }
     }
 
+    public static (bool embedded, ReadOnlyMemory<byte>? decompressed) TryGetEmbedded(ReadOnlySpan<byte> blobId)
+    {
+        return BlobIdV1.TryReadEmbedded(blobId);
+    }
+
     public static (bool embedded, ReadOnlyMemory<byte>? decompressed) TryGetEmbedded(ReadOnlyMemory<byte> blobId)
     {
         return BlobIdV1.TryReadEmbedded(blobId);
     }
 
+    public static ReadOnlyMemory<byte> DecompressData(BlobCompAlgo compAlgo, ReadOnlyMemory<byte> blobData)
+    {
+        switch (compAlgo)
+        {
+            case BlobCompAlgo.UnComp:
+                return blobData;
+            case BlobCompAlgo.Snappy:
+                return SnappyCompressor.Decompress(blobData.Span);
+            default:
+                throw new NotSupportedException($"Compression algorithm {compAlgo} not supported.");
+        }
+    }
     public static ReadOnlyMemory<byte> DecompressData(ReadOnlySpan<byte> idSpan, ReadOnlyMemory<byte> blobData)
     {
         var (_, _, compAlgo, _, _) = BlobIdV1.ReadNonEmbedded(idSpan);

@@ -35,13 +35,13 @@ public class Cloning04_Packable
     [Benchmark(Baseline = true)]
     public async ValueTask<long> MemBlox2String()
     {
-        var packableString = await new PackableString(stringValue).Pack(_dataStore, CancellationToken.None);
-        var orig = new ModelsPackable.MemBlox2.PackedString
+        var packedString = await new UnpackedString(stringValue).Pack(_dataStore, CancellationToken.None);
+        var orig = new ModelsPackable.MemBlox2.ExternalString
         {
-            StringContent = packableString,
+            StringContent = packedString,
         };
         orig.Freeze();
-        var copy = orig.ShallowCopy() as ModelsPackable.MemBlox2.PackedString;
+        var copy = orig.ShallowCopy() as ModelsPackable.MemBlox2.ExternalString;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -54,12 +54,12 @@ public class Cloning04_Packable
     public async ValueTask<long> MemBlox2Binary()
     {
         var packableBinary = await new PackableOctets(binaryValue).Pack(_dataStore, CancellationToken.None);
-        var orig = new ModelsPackable.MemBlox2.PackedOctets
+        var orig = new ModelsPackable.MemBlox2.ExternalBinary
         {
             BinaryContent = packableBinary,
         };
         orig.Freeze();
-        var copy = orig.ShallowCopy() as ModelsPackable.MemBlox2.PackedOctets;
+        var copy = orig.ShallowCopy() as ModelsPackable.MemBlox2.ExternalBinary;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");
@@ -74,12 +74,12 @@ public class Cloning04_Packable
         var entity = new ModelsPackable.MemBlox2.Simple() { Field1 = 123456L, Field2 = null, Field3 = stringValue };
         entity.Freeze();
         var content = await new PackableEntity<ISimple, ModelsPackable.MemBlox2.Simple>(entity).Pack(_dataStore, CancellationToken.None);
-        var orig = new ModelsPackable.MemBlox2.PackedEntity
+        var orig = new ModelsPackable.MemBlox2.ExternalEntity
         {
             Entity = content,
         };
         orig.Freeze();
-        var copy = orig.ShallowCopy() as ModelsPackable.MemBlox2.PackedEntity;
+        var copy = orig.ShallowCopy() as ModelsPackable.MemBlox2.ExternalEntity;
         if (_checkValues)
         {
             if (copy is null) throw new Exception("Roundtrip entity is null!");

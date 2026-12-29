@@ -7,10 +7,10 @@ using DataFac.UnsafeHelpers;
 
 namespace Testing.ModelsPackable.MemBlox2;
 
-public sealed partial class PackedString : EntityBase, IPackedString, IEquatable<PackedString>, IBinarySerializable<PackedString>
+public sealed partial class ExternalString : EntityBase, IExternalString, IEquatable<ExternalString>, IBinarySerializable<ExternalString>
 {
-    private static readonly string? RegistrationError = RegisterConcreteEntity<IPackedString, PackedString>();
-    private static readonly EntityRegistration Registration = GetRegistration<IPackedString>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<IExternalString, ExternalString>();
+    private static readonly EntityRegistration Registration = GetRegistration<IExternalString>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -18,10 +18,10 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = 64; // todo generated
-    private static readonly FieldMap Field001_Map = Field000_Map.AddField<IPackable<String>>("StringContent", Field001_Size);
-    private static readonly FieldDefn<IPackable<String>> Field001_Def = (FieldDefn<IPackable<String>>)Field001_Map.GetLastField();
+    private static readonly FieldMap Field001_Map = Field000_Map.AddField<PackedString>("StringContent", Field001_Size);
+    private static readonly FieldDefn<PackedString> Field001_Def = (FieldDefn<PackedString>)Field001_Map.GetLastField();
 
-    public IPackable<String> StringContent
+    public PackedString StringContent
     {
         get => Field001_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
         set => Field001_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
@@ -36,21 +36,21 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
 
     // ==================== fields end ========================================
 
-    protected override IEntityBase OnShallowCopy() => new PackedString(this);
+    protected override IEntityBase OnShallowCopy() => new ExternalString(this);
 
-    public PackedString() : base(Registration.ExtEntId, TotalLength)
+    public ExternalString() : base(Registration.ExtEntId, TotalLength)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedString), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalString), FirstMapError);
     }
-    public PackedString(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public ExternalString(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedString), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalString), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public PackedString(PackedString source) : base(Registration.ExtEntId, TotalLength, source)
+    public ExternalString(ExternalString source) : base(Registration.ExtEntId, TotalLength, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedString), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalString), FirstMapError);
         _block = source._block;
     }
 
@@ -65,12 +65,12 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
     }
 
-    public static PackedString DeserializeFrom(ReadOnlySpan<byte> source)
+    public static ExternalString DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return new PackedString(source);
+        return new ExternalString(source);
     }
 
-    public bool Equals(PackedString? other)
+    public bool Equals(ExternalString? other)
     {
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
@@ -79,21 +79,21 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
         return true;
     }
 
-    public override bool Equals(object? obj) => obj is PackedString other && Equals(other);
+    public override bool Equals(object? obj) => obj is ExternalString other && Equals(other);
     public override int GetHashCode()
     {
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
-        hasher.Add(typeof(PackedString));
+        hasher.Add(typeof(ExternalString));
         hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
         return hasher.ToHashCode();
     }
 }
 
-public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable<PackedOctets>, IBinarySerializable<PackedOctets>
+public sealed partial class ExternalBinary : EntityBase, IExternalBinary, IEquatable<ExternalBinary>, IBinarySerializable<ExternalBinary>
 {
-    private static readonly string? RegistrationError = RegisterConcreteEntity<IPackedOctets, PackedOctets>();
-    private static readonly EntityRegistration Registration = GetRegistration<IPackedOctets>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<IExternalBinary, ExternalBinary>();
+    private static readonly EntityRegistration Registration = GetRegistration<IExternalBinary>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -119,21 +119,21 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
 
     // ==================== fields end ========================================
 
-    protected override IEntityBase OnShallowCopy() => new PackedOctets(this);
+    protected override IEntityBase OnShallowCopy() => new ExternalBinary(this);
 
-    public PackedOctets() : base(Registration.ExtEntId, TotalLength)
+    public ExternalBinary() : base(Registration.ExtEntId, TotalLength)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedOctets), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalBinary), FirstMapError);
     }
-    public PackedOctets(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public ExternalBinary(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedOctets), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalBinary), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public PackedOctets(PackedOctets source) : base(Registration.ExtEntId, TotalLength, source)
+    public ExternalBinary(ExternalBinary source) : base(Registration.ExtEntId, TotalLength, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedOctets), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalBinary), FirstMapError);
         _block = source._block;
     }
 
@@ -148,12 +148,12 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
     }
 
-    public static PackedOctets DeserializeFrom(ReadOnlySpan<byte> source)
+    public static ExternalBinary DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return new PackedOctets(source);
+        return new ExternalBinary(source);
     }
 
-    public bool Equals(PackedOctets? other)
+    public bool Equals(ExternalBinary? other)
     {
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
@@ -162,12 +162,12 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
         return true;
     }
 
-    public override bool Equals(object? obj) => obj is PackedOctets other && Equals(other);
+    public override bool Equals(object? obj) => obj is ExternalBinary other && Equals(other);
     public override int GetHashCode()
     {
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
-        hasher.Add(typeof(PackedOctets));
+        hasher.Add(typeof(ExternalBinary));
         hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
         return hasher.ToHashCode();
     }
@@ -278,10 +278,10 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
     }
 }
 
-public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable<PackedEntity>, IBinarySerializable<PackedEntity>
+public sealed partial class ExternalEntity : EntityBase, IExternalEntity, IEquatable<ExternalEntity>, IBinarySerializable<ExternalEntity>
 {
-    private static readonly string? RegistrationError = RegisterConcreteEntity<IPackedEntity, PackedEntity>();
-    private static readonly EntityRegistration Registration = GetRegistration<IPackedEntity>();
+    private static readonly string? RegistrationError = RegisterConcreteEntity<IExternalEntity, ExternalEntity>();
+    private static readonly EntityRegistration Registration = GetRegistration<IExternalEntity>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
@@ -307,21 +307,21 @@ public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable
 
     // ==================== fields end ========================================
 
-    protected override IEntityBase OnShallowCopy() => new PackedEntity(this);
+    protected override IEntityBase OnShallowCopy() => new ExternalEntity(this);
 
-    public PackedEntity() : base(Registration.ExtEntId, TotalLength)
+    public ExternalEntity() : base(Registration.ExtEntId, TotalLength)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedEntity), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalEntity), FirstMapError);
     }
-    public PackedEntity(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public ExternalEntity(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedEntity), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalEntity), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public PackedEntity(PackedEntity source) : base(Registration.ExtEntId, TotalLength, source)
+    public ExternalEntity(ExternalEntity source) : base(Registration.ExtEntId, TotalLength, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(PackedEntity), FirstMapError);
+        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalEntity), FirstMapError);
         _block = source._block;
     }
 
@@ -336,12 +336,12 @@ public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable
         _block.WriteTo(0, BlockLength, target.Slice(BlockOffset, BlockLength));
     }
 
-    public static PackedEntity DeserializeFrom(ReadOnlySpan<byte> source)
+    public static ExternalEntity DeserializeFrom(ReadOnlySpan<byte> source)
     {
-        return new PackedEntity(source);
+        return new ExternalEntity(source);
     }
 
-    public bool Equals(PackedEntity? other)
+    public bool Equals(ExternalEntity? other)
     {
         if (ReferenceEquals(this, other)) return true;
         if (other is null) return false;
@@ -350,12 +350,12 @@ public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable
         return true;
     }
 
-    public override bool Equals(object? obj) => obj is PackedEntity other && Equals(other);
+    public override bool Equals(object? obj) => obj is ExternalEntity other && Equals(other);
     public override int GetHashCode()
     {
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
-        hasher.Add(typeof(PackedEntity));
+        hasher.Add(typeof(ExternalEntity));
         hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
         return hasher.ToHashCode();
     }
