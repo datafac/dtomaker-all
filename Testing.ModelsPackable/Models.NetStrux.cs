@@ -10,11 +10,11 @@ namespace Testing.ModelsPackable.MemBlox2;
 public sealed partial class PackedString : EntityBase, IPackedString, IEquatable<PackedString>, IBinarySerializable<PackedString>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<IPackedString, PackedString>();
-    private static readonly EntityRegistration Registration = GetRegisteredEntity<IPackedString>();
+    private static readonly EntityRegistration Registration = GetRegistration<IPackedString>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(GetRegisteredBlockSize<IPackedString>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(Registration.BlockSize);
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = 64; // todo generated
@@ -100,11 +100,11 @@ public sealed partial class PackedString : EntityBase, IPackedString, IEquatable
 public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable<PackedOctets>, IBinarySerializable<PackedOctets>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<IPackedOctets, PackedOctets>();
-    private static readonly EntityRegistration Registration = GetRegisteredEntity<IPackedOctets>();
+    private static readonly EntityRegistration Registration = GetRegistration<IPackedOctets>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(GetRegisteredBlockSize<IPackedOctets>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(Registration.BlockSize);
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = 64; // todo generated
@@ -190,11 +190,11 @@ public sealed partial class PackedOctets : EntityBase, IPackedOctets, IEquatable
 public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IBinarySerializable<Simple>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<ISimple, Simple>();
-    private static readonly EntityRegistration Registration = GetRegisteredEntity<ISimple>();
+    private static readonly EntityRegistration Registration = GetRegistration<ISimple>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(GetRegisteredBlockSize<ISimple>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(Registration.BlockSize);
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
@@ -302,11 +302,11 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 public sealed partial class PackedEntity : EntityBase, IPackedEntity, IEquatable<PackedEntity>, IBinarySerializable<PackedEntity>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<IPackedEntity, PackedEntity>();
-    private static readonly EntityRegistration Registration = GetRegisteredEntity<IPackedEntity>();
+    private static readonly EntityRegistration Registration = GetRegistration<IPackedEntity>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(GetRegisteredBlockSize<IPackedEntity>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(Registration.BlockSize);
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = 64; // todo generated

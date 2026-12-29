@@ -11,11 +11,11 @@ namespace Testing.ModelsSharedA.MemBlox2;
 public abstract partial class Variant : EntityBase, IVariant, IEquatable<Variant>, IBinarySerializable<Variant>
 {
     private static readonly string? RegistrationError = RegisterAbstractEntity<IVariant, Variant>();
-    private static readonly EntityRegistration Registration = GetRegisteredEntity<IVariant>();
+    private static readonly EntityRegistration Registration = GetRegistration<IVariant>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(GetRegisteredBlockSize<IVariant>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(Registration.BlockSize);
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -78,11 +78,11 @@ public abstract partial class Variant : EntityBase, IVariant, IEquatable<Variant
 public sealed partial class VarNull : Variant, IVarNull, IEquatable<VarNull>, IBinarySerializable<VarNull>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<IVarNull, VarNull>();
-    private static readonly EntityRegistration Registration = GetRegisteredEntity<IVarNull>();
+    private static readonly EntityRegistration Registration = GetRegistration<IVarNull>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(GetRegisteredBlockSize<IVarNull>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(Registration.BlockSize);
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -156,11 +156,11 @@ public sealed partial class VarNull : Variant, IVarNull, IEquatable<VarNull>, IB
 public sealed partial class VarBool : Variant, IVarBool, IEquatable<VarBool>, IBinarySerializable<VarBool>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<IVarBool, VarBool>();
-    private static readonly EntityRegistration Registration = GetRegisteredEntity<IVarBool>();
+    private static readonly EntityRegistration Registration = GetRegistration<IVarBool>();
 
     // ==================== fields begin ========================================
     private BlockB001 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB001>(GetRegisteredBlockSize<IVarBool>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB001>(Registration.BlockSize);
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated

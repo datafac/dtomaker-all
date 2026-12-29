@@ -42,7 +42,8 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
 
     private readonly static ConcurrentDictionary<Guid, EntityRegistration> _regByEntityId = new ConcurrentDictionary<Guid, EntityRegistration>();
     private readonly static ConcurrentDictionary<Type, EntityRegistration> _regByIntfType = new ConcurrentDictionary<Type, EntityRegistration>();
-    protected static EntityRegistration GetRegisteredEntity(Guid entityId)
+
+    protected static EntityRegistration GetRegistration(Guid entityId)
     {
         var key = entityId;
         bool registered = _regByEntityId.TryGetValue(key, out var registration);
@@ -55,7 +56,8 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
             return default;
         }
     }
-    protected static EntityRegistration GetRegisteredEntity<TIntf>()
+
+    protected static EntityRegistration GetRegistration<TIntf>()
         where TIntf : class, IEntityBase
     {
         bool registered = _regByIntfType.TryGetValue(typeof(TIntf), out var registration);
@@ -66,22 +68,6 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         else
         {
             return default;
-        }
-    }
-
-    // todo remove
-    protected static int GetRegisteredBlockSize<TIntf>()
-        where TIntf : class, IEntityBase
-    {
-        var key = typeof(TIntf);
-        bool registered = _regByIntfType.TryGetValue(key, out var registration);
-        if (registered)
-        {
-            return registration.BlockSize;
-        }
-        else
-        {
-            return 0;
         }
     }
 
@@ -199,7 +185,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         where TImpl : EntityBase
     {
         var entityId = GetHeader(source).ExtEntId;
-        var registration = GetRegisteredEntity(entityId);
+        var registration = GetRegistration(entityId);
         if (!registration.HasValue) throw new InvalidDataException($"No entity type regsietered for id: {entityId:D}");
         EntityBase? untyped = registration.CreateNew() ?? throw new InvalidDataException($"Create failed for entity id: {entityId:D}");
         untyped.Deserialize(source);

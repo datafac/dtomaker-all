@@ -12,10 +12,11 @@ namespace Testing.ModelsGeneric.MemBlox2;
 public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<CoupleBase>, IBinarySerializable<CoupleBase>
 {
     private static readonly string? RegistrationError = RegisterAbstractEntity<ICoupleBase, CoupleBase>();
+    private static readonly EntityRegistration Registration = GetRegistration<ICoupleBase>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(GetRegisteredBlockSize<ICoupleBase>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(Registration.BlockSize);
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -81,10 +82,11 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
 public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEquatable<Couple<T1, T2>>, IBinarySerializable<Couple<T1, T2>>
 {
     private static readonly string? RegistrationError = RegisterAbstractEntity<ICouple<T1, T2>, Couple<T1, T2>>();
+    private static readonly EntityRegistration Registration = GetRegistration<ICouple<T1, T2>>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(GetRegisteredBlockSize<ICouple<T1, T2>>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(Registration.BlockSize);
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
@@ -172,11 +174,11 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
 public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquatable<MyCoupleA>, IBinarySerializable<MyCoupleA>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<IMyCoupleA, MyCoupleA>();
-    private static readonly EntityRegistration Registration = GetRegisteredEntity<IMyCoupleA>();
+    private static readonly EntityRegistration Registration = GetRegistration<IMyCoupleA>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(GetRegisteredBlockSize<IMyCoupleA>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(Registration.BlockSize);
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -251,11 +253,11 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
 public sealed partial class MyCoupleB : EntityBase, IMyCoupleB, IEquatable<MyCoupleB>, IBinarySerializable<MyCoupleB>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<IMyCoupleB, MyCoupleB>();
-    private static readonly EntityRegistration Registration = GetRegisteredEntity<IMyCoupleB>();
+    private static readonly EntityRegistration Registration = GetRegistration<IMyCoupleB>();
 
     // ==================== fields begin ========================================
     private BlockB064 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(GetRegisteredBlockSize<IMyCoupleB>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB064>(Registration.BlockSize);
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated

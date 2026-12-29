@@ -11,10 +11,11 @@ namespace Testing.ModelsPolymorphic.MemBlox2;
 public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<NumberBase>, IBinarySerializable<NumberBase>
 {
     private static readonly string? RegistrationError = RegisterAbstractEntity<INumberBase, NumberBase>();
+    private static readonly EntityRegistration Registration = GetRegistration<INumberBase>();
 
     // ==================== fields begin ========================================
     private BlockB000 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(GetRegisteredBlockSize<INumberBase>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB000>(Registration.BlockSize);
 
     // -------------------- fields end ----------------------------------------
     private static readonly FieldMap Field999_Map = Field000_Map;
@@ -77,11 +78,11 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
 public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<FloatNumber>, IBinarySerializable<FloatNumber>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<IFloatNumber, FloatNumber>();
-    private static readonly EntityRegistration Registration = GetRegisteredEntity<IFloatNumber>();
+    private static readonly EntityRegistration Registration = GetRegistration<IFloatNumber>();
 
     // ==================== fields begin ========================================
     private BlockB008 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB008>(GetRegisteredBlockSize<IFloatNumber>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB008>(Registration.BlockSize);
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
@@ -166,11 +167,11 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
 public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<WholeNumber>, IBinarySerializable<WholeNumber>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<IWholeNumber, WholeNumber>();
-    private static readonly EntityRegistration Registration = GetRegisteredEntity<IWholeNumber>();
+    private static readonly EntityRegistration Registration = GetRegistration<IWholeNumber>();
 
     // ==================== fields begin ========================================
     private BlockB008 _block = default;
-    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB008>(GetRegisteredBlockSize<IWholeNumber>());
+    private static readonly FieldMap Field000_Map = FieldMap.Empty.InitBlock<BlockB008>(Registration.BlockSize);
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = null; // todo generated
