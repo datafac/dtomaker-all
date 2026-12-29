@@ -7,8 +7,8 @@ namespace DTOMaker.Runtime.JsonSystemText
 {
     public abstract class EntityBase : IEntityBase, IEquatable<EntityBase>
     {
-        protected abstract Guid OnGetExtEntId();
-        public Guid GetExtEntId() => OnGetExtEntId();
+        protected abstract Guid OnGetEntityId();
+        public Guid GetEntityId() => OnGetEntityId();
 
         public EntityBase() { }
         public EntityBase(IEntityBase _) { }

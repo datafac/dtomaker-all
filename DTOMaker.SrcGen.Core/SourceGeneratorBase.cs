@@ -292,7 +292,7 @@ namespace DTOMaker.SrcGen.Core
             }
 
             // Get the namespace the enum is declared in, if any
-            Guid externalEId = Guid.Empty;
+            Guid entityId = Guid.Empty;
             int keyOffset = 0;
             int blockLength = 0;
 
@@ -307,7 +307,7 @@ namespace DTOMaker.SrcGen.Core
                         // get entity id and layout algo
                         diagnostic =
                             CheckAttributeArguments(attributeData, location, 2)
-                            ?? TryGetAttributeArgumentValue<Guid>(attributeData, location, 0, false, (x) => { externalEId = x; }, (s) => Guid.TryParse(s, out var eeid) ? eeid : Guid.Empty)
+                            ?? TryGetAttributeArgumentValue<Guid>(attributeData, location, 0, false, (x) => { entityId = x; }, (s) => Guid.TryParse(s, out var eeid) ? eeid : Guid.Empty)
                             ?? TryGetAttributeArgumentValue<int>(attributeData, location, 1, false, (x) => { blockLength = x; })
                             ;
                         break;
@@ -328,14 +328,14 @@ namespace DTOMaker.SrcGen.Core
                 }
             }
 
-            if (externalEId == Guid.Empty)
+            if (entityId == Guid.Empty)
             {
                 diagnostics.Add(Diagnostic.Create(DiagnosticsEN.DME03, location));
             }
 
             var baseIntf = intfSymbol.Interfaces.FirstOrDefault();
             TypeFullName? baseTFN = baseIntf is not null ? new TypeFullName(baseIntf, srcGenParams.ImplSpaceSuffix) : null;
-            var result = new ParsedEntity(location, new TypeFullName(intfSymbol, srcGenParams.ImplSpaceSuffix), externalEId, baseTFN, diagnostics)
+            var result = new ParsedEntity(location, new TypeFullName(intfSymbol, srcGenParams.ImplSpaceSuffix), entityId, baseTFN, diagnostics)
             {
                 KeyOffset = keyOffset,
                 //BlockOffset = 0,
@@ -461,7 +461,7 @@ namespace DTOMaker.SrcGen.Core
             {
                 Location = entity.Location,
                 TFN = entity.TFN,
-                ExtEntId = entity.ExtEntId,
+                EntityId = entity.EntityId,
                 ClassHeight = classHeight,
                 Members = new EquatableArray<OutputMember>(outputMembers.OrderBy(m => m.Sequence)),
                 BaseTFN = entity.BaseTFN,
@@ -485,7 +485,7 @@ namespace DTOMaker.SrcGen.Core
             List<Phase1Entity> derivedEntities = GetDerivedEntities1(entity.TFN, allEnts);
 
             // check entity id uniqueness
-            var duplicateEntities = allEnts.Where(e => e.ExtEntId == entity.ExtEntId).ToArray();
+            var duplicateEntities = allEnts.Where(e => e.EntityId == entity.EntityId).ToArray();
             if (duplicateEntities.Length > 1)
             {
                 var clashingEntity = duplicateEntities.Where(e => e.TFN != entity.TFN).First();
@@ -494,7 +494,7 @@ namespace DTOMaker.SrcGen.Core
             return new Phase2Entity()
             {
                 TFN = entity.TFN,
-                ExtEntId = entity.ExtEntId,
+                EntityId = entity.EntityId,
                 ClassHeight = entity.ClassHeight,
                 Members = entity.Members,
                 BaseEntity = baseEntity,
@@ -517,7 +517,7 @@ namespace DTOMaker.SrcGen.Core
             var result = new OutputEntity()
             {
                 TFN = entity.TFN,
-                ExtEntId = entity.ExtEntId,
+                EntityId = entity.EntityId,
                 ClassHeight = entity.ClassHeight,
                 Members = entity.Members,
                 BaseEntity = baseEntity,
@@ -659,7 +659,7 @@ namespace DTOMaker.SrcGen.Core
             //    {
             //        NameSpace = mi.NameSpace,
             //        IntfName = mi.IntfName,
-            //        ExtEntId = mi.ExtEntId,
+            //        EntityId = mi.EntityId,
             //        Members = new EquatableArray<ModelMember>(mi.Values.Select(v => new ModelMember { PropName = v }).ToArray())
             //    });
             //context.RegisterSourceOutput(modelEntities.Collect(), (spc, entities) =>

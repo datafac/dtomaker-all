@@ -178,16 +178,16 @@ namespace DTOMaker.SrcGen.Core
             string implSpaceSuffix = entity.TFN.Impl.Space.Split('.').LastOrDefault() ?? "Generated";
             string baseImplNameSpace = entity.BaseEntity?.TFN.Impl.Space ?? $"{SpecialName.RuntimeBaseImplSpace}.{implSpaceSuffix}";
             string baseImplName = entity.BaseEntity?.TFN.Impl.Name ?? SpecialName.RuntimeBaseImplName;
-            string extEntId = entity.ExtEntId.ToString("D");
-            string extEntIdConst = '"' + extEntId + '"';
+            string entityId = entity.EntityId.ToString("D");
+            string entityIdConst = '"' + entityId + '"';
             var tokens = new Dictionary<string, object?>()
             {
                 ["IntfNameSpace"] = entity.TFN.Intf.Space,
                 ["EntityIntfName"] = entity.TFN.Intf.Name,
                 ["ImplNameSpace"] = entity.TFN.Impl.Space,
                 ["EntityImplName"] = entity.TFN.Impl.Name,
-                ["ExtEntId"] = extEntId,
-                ["ExtEntIdConst"] = extEntIdConst,
+                ["EntityId"] = entityId,
+                ["EntityIdConst"] = entityIdConst,
                 ["ClassHeight"] = entity.ClassHeight,
                 ["BaseIntfNameSpace"] = entity.BaseEntity?.TFN.Intf.Space ?? SpecialName.RuntimeBaseIntfSpace,
                 ["BaseIntfName"] = entity.BaseEntity?.TFN.Intf.Name ?? SpecialName.RuntimeBaseIntfName,
@@ -220,16 +220,16 @@ namespace DTOMaker.SrcGen.Core
             string implSpaceSuffix = entity.TFN.Impl.Space.Split('.').LastOrDefault() ?? "Generated";
             string baseImplNameSpace = entity.BaseEntity?.TFN.Impl.Space ?? $"{SpecialName.RuntimeBaseImplSpace}.{implSpaceSuffix}";
             string baseImplName = entity.BaseEntity?.TFN.Impl.Name ?? SpecialName.RuntimeBaseImplName;
-            string extEntId = entity.ExtEntId.ToString("D");
-            string extEntIdConst = '"' + extEntId + '"';
+            string entityId = entity.EntityId.ToString("D");
+            string entityIdConst = '"' + entityId + '"';
             var tokens = new Dictionary<string, object?>()
             {
                 ["IntfNameSpace"] = entity.TFN.Intf.Space,
                 ["EntityIntfName"] = entity.TFN.Intf.Name,
                 ["ImplNameSpace"] = entity.TFN.Impl.Space,
                 ["EntityImplName"] = entity.TFN.Impl.Name,
-                ["ExtEntId"] = extEntId,
-                ["ExtEntIdConst"] = extEntIdConst,
+                ["EntityId"] = entityId,
+                ["EntityIdConst"] = entityIdConst,
                 ["ClassHeight"] = entity.ClassHeight,
                 ["BaseIntfNameSpace"] = entity.BaseEntity?.TFN.Intf.Space ?? SpecialName.RuntimeBaseIntfSpace,
                 ["BaseIntfName"] = entity.BaseEntity?.TFN.Intf.Name ?? SpecialName.RuntimeBaseIntfName,

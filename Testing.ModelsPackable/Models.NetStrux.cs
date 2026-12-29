@@ -38,17 +38,17 @@ public sealed partial class ExternalString : EntityBase, IExternalString, IEquat
 
     protected override IEntityBase OnShallowCopy() => new ExternalString(this);
 
-    public ExternalString() : base(Registration.ExtEntId, TotalLength)
+    public ExternalString() : base(Registration.EntityId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalString), FirstMapError);
     }
-    public ExternalString(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public ExternalString(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalString), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public ExternalString(ExternalString source) : base(Registration.ExtEntId, TotalLength, source)
+    public ExternalString(ExternalString source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalString), FirstMapError);
         _block = source._block;
@@ -121,17 +121,17 @@ public sealed partial class ExternalBinary : EntityBase, IExternalBinary, IEquat
 
     protected override IEntityBase OnShallowCopy() => new ExternalBinary(this);
 
-    public ExternalBinary() : base(Registration.ExtEntId, TotalLength)
+    public ExternalBinary() : base(Registration.EntityId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalBinary), FirstMapError);
     }
-    public ExternalBinary(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public ExternalBinary(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalBinary), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public ExternalBinary(ExternalBinary source) : base(Registration.ExtEntId, TotalLength, source)
+    public ExternalBinary(ExternalBinary source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalBinary), FirstMapError);
         _block = source._block;
@@ -226,17 +226,17 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     protected override IEntityBase OnShallowCopy() => new Simple(this);
 
-    public Simple() : base(Registration.ExtEntId, TotalLength)
+    public Simple() : base(Registration.EntityId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
     }
-    public Simple(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public Simple(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public Simple(Simple source) : base(Registration.ExtEntId, TotalLength, source)
+    public Simple(Simple source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
         _block = source._block;
@@ -309,17 +309,17 @@ public sealed partial class ExternalEntity : EntityBase, IExternalEntity, IEquat
 
     protected override IEntityBase OnShallowCopy() => new ExternalEntity(this);
 
-    public ExternalEntity() : base(Registration.ExtEntId, TotalLength)
+    public ExternalEntity() : base(Registration.EntityId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalEntity), FirstMapError);
     }
-    public ExternalEntity(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public ExternalEntity(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalEntity), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public ExternalEntity(ExternalEntity source) : base(Registration.ExtEntId, TotalLength, source)
+    public ExternalEntity(ExternalEntity source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalEntity), FirstMapError);
         _block = source._block;

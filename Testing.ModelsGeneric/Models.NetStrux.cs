@@ -27,17 +27,17 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
 
     // ==================== fields end ========================================
 
-    protected CoupleBase(Guid extEntId, int entityLength) : base(extEntId, entityLength)
+    protected CoupleBase(Guid entityId, int entityLength) : base(entityId, entityLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(CoupleBase), FirstMapError);
     }
-    protected CoupleBase(Guid extEntId, int entityLength, ReadOnlySpan<byte> source) : base(extEntId, entityLength, source)
+    protected CoupleBase(Guid entityId, int entityLength, ReadOnlySpan<byte> source) : base(entityId, entityLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(CoupleBase), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    protected CoupleBase(Guid extEntId, int entityLength, CoupleBase source) : base(extEntId, entityLength, source)
+    protected CoupleBase(Guid entityId, int entityLength, CoupleBase source) : base(entityId, entityLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(CoupleBase), FirstMapError);
         _block = source._block;
@@ -119,17 +119,17 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
 
     // ==================== fields end ========================================
 
-    protected Couple(Guid extEntId, int entityLength) : base(extEntId, entityLength)
+    protected Couple(Guid entityId, int entityLength) : base(entityId, entityLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Couple<T1, T2>), FirstMapError);
     }
-    protected Couple(Guid extEntId, int entityLength, ReadOnlySpan<byte> source) : base(extEntId, entityLength, source)
+    protected Couple(Guid entityId, int entityLength, ReadOnlySpan<byte> source) : base(entityId, entityLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Couple<T1, T2>), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    protected Couple(Guid extEntId, int entityLength, Couple<T1, T2> source) : base(extEntId, entityLength, source)
+    protected Couple(Guid entityId, int entityLength, Couple<T1, T2> source) : base(entityId, entityLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Couple<T1, T2>), FirstMapError);
         _block = source._block;
@@ -191,17 +191,17 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
 
     protected override IEntityBase OnShallowCopy() => new MyCoupleA(this);
 
-    public MyCoupleA() : base(Registration.ExtEntId, TotalLength)
+    public MyCoupleA() : base(Registration.EntityId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
     }
-    public MyCoupleA(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public MyCoupleA(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public MyCoupleA(MyCoupleA source) : base(Registration.ExtEntId, TotalLength, source)
+    public MyCoupleA(MyCoupleA source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
         _block = source._block;
@@ -274,17 +274,17 @@ public sealed partial class MyCoupleB : EntityBase, IMyCoupleB, IEquatable<MyCou
 
     protected override IEntityBase OnShallowCopy() => new MyCoupleB(this);
 
-    public MyCoupleB() : base(Registration.ExtEntId, TotalLength)
+    public MyCoupleB() : base(Registration.EntityId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleB), FirstMapError);
     }
-    public MyCoupleB(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public MyCoupleB(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleB), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public MyCoupleB(MyCoupleB source) : base(Registration.ExtEntId, TotalLength, source)
+    public MyCoupleB(MyCoupleB source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleB), FirstMapError);
         _block = source._block;

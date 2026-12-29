@@ -20,9 +20,9 @@ namespace MyOrg.Models.JsonSystemText
     public partial class Derived : MyOrg.Models.JsonSystemText.MyDTO, MyOrg.Models.IDerived, IEquatable<Derived>
     {
 
-        public const string ExtEntIdAsStr = "420415d7-6fa2-4d9e-9400-083156a7d247";
-        private static readonly Guid _extEntId = new Guid("420415d7-6fa2-4d9e-9400-083156a7d247");
-        protected override Guid OnGetExtEntId() => _extEntId;
+        public const string EntityIdAsStr = "420415d7-6fa2-4d9e-9400-083156a7d247";
+        private static readonly Guid _entityId = new Guid("420415d7-6fa2-4d9e-9400-083156a7d247");
+        protected override Guid OnGetEntityId() => _entityId;
 
         private static Derived CreateEmpty()
         {
@@ -51,12 +51,12 @@ namespace MyOrg.Models.JsonSystemText
             };
         }
 
-        public new static Derived CreateNewFromId(Guid extEntId)
+        public new static Derived CreateNewFromId(Guid entityId)
         {
-            if (extEntId == _extEntId) return new Derived();
-            return extEntId.ToString("D") switch
+            if (entityId == _entityId) return new Derived();
+            return entityId.ToString("D") switch
             {
-                _ => throw new InvalidOperationException($"ExtEntId '{extEntId:D}' is not valid.")
+                _ => throw new InvalidOperationException($"EntityId '{entityId:D}' is not valid.")
             };
         }
 

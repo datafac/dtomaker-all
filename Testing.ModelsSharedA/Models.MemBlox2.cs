@@ -26,16 +26,16 @@ public abstract partial class Variant : EntityBase, IVariant, IEquatable<Variant
 
     // ==================== fields end ========================================
 
-    protected Variant(Guid extEntId, int entityLength) : base(extEntId, entityLength)
+    protected Variant(Guid entityId, int entityLength) : base(entityId, entityLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Variant), FirstMapError);
     }
-    protected Variant(Guid extEntId, int entityLength, ReadOnlySpan<byte> source) : base(extEntId, entityLength, source)
+    protected Variant(Guid entityId, int entityLength, ReadOnlySpan<byte> source) : base(entityId, entityLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Variant), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    protected Variant(Guid extEntId, int entityLength, Variant source) : base(extEntId, entityLength, source)
+    protected Variant(Guid entityId, int entityLength, Variant source) : base(entityId, entityLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Variant), FirstMapError);
         _block = source._block;
@@ -95,16 +95,16 @@ public sealed partial class VarNull : Variant, IVarNull, IEquatable<VarNull>, IB
 
     protected override IEntityBase OnShallowCopy() => new VarNull(this);
 
-    public VarNull() : base(Registration.ExtEntId, TotalLength)
+    public VarNull() : base(Registration.EntityId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNull), FirstMapError);
     }
-    public VarNull(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public VarNull(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNull), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    public VarNull(VarNull source) : base(Registration.ExtEntId, TotalLength, source)
+    public VarNull(VarNull source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNull), FirstMapError);
         _block = source._block;
@@ -177,16 +177,16 @@ public sealed partial class VarBool : Variant, IVarBool, IEquatable<VarBool>, IB
 
     protected override IEntityBase OnShallowCopy() => new VarBool(this);
 
-    public VarBool() : base(Registration.ExtEntId, TotalLength)
+    public VarBool() : base(Registration.EntityId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarBool), FirstMapError);
     }
-    public VarBool(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public VarBool(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarBool), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    public VarBool(VarBool source) : base(Registration.ExtEntId, TotalLength, source)
+    public VarBool(VarBool source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarBool), FirstMapError);
         _block = source._block;

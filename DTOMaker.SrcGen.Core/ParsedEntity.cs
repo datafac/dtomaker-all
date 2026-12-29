@@ -8,21 +8,21 @@ namespace DTOMaker.SrcGen.Core
     {
         public Location Location { get; init; }
         public TypeFullName TFN { get; init; } = new();
-        public Guid ExtEntId { get; init; }
+        public Guid EntityId { get; init; }
         public TypeFullName? BaseTFN { get; init; } = null;
         public EquatableArray<Diagnostic> Diagnostics { get; init; } = EquatableArray<Diagnostic>.Empty;
         public int KeyOffset { get; init; }
         public int BlockLength { get; init; }
 
-        public ParsedEntity(Location location, TypeFullName tfn, Guid eeid, TypeFullName? baseTFN, IEnumerable<Diagnostic> diagnostics)
+        public ParsedEntity(Location location, TypeFullName tfn, Guid entityId, TypeFullName? baseTFN, IEnumerable<Diagnostic> diagnostics)
         {
             Location = location;
             TFN = tfn;
-            ExtEntId = eeid;
+            EntityId = entityId;
             BaseTFN = baseTFN;
             Diagnostics = new EquatableArray<Diagnostic>(diagnostics);
         }
 
-        public override string ToString() => $"{TFN} [{ExtEntId:D}]";
+        public override string ToString() => $"{TFN} [{EntityId:D}]";
     }
 }

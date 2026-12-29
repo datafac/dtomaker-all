@@ -33,7 +33,7 @@ namespace T_MemberTypeImplSpace_
 {
     public class T_MemberTypeImplName_ : EntityBase, T_MemberTypeIntfSpace_.T_MemberTypeIntfName_, IEquatable<T_MemberTypeImplName_>
     {
-        protected override Guid OnGetExtEntId() => new Guid("61f1fd7e-b747-4825-8af5-c7ef40df1767");
+        protected override Guid OnGetEntityId() => new Guid("61f1fd7e-b747-4825-8af5-c7ef40df1767");
 
         private static T_MemberTypeImplName_ CreateEmpty()
         {
@@ -87,16 +87,16 @@ namespace T_MemberTypeImplSpace_
 namespace T_BaseImplNameSpace_
 {
     [JsonPolymorphic]
-    [JsonDerivedType(typeof(T_ImplNameSpace_.T_EntityImplName_), T_ImplNameSpace_.T_EntityImplName_.ExtEntIdAsStr)]
+    [JsonDerivedType(typeof(T_ImplNameSpace_.T_EntityImplName_), T_ImplNameSpace_.T_EntityImplName_.EntityIdAsStr)]
     public class T_BaseImplName_ : EntityBase, T_BaseIntfNameSpace_.T_BaseIntfName_, IEquatable<T_BaseImplName_>
     {
         //##if (false) {
-        private const string T_ExtEntIdConst_ = "0d1d5d4a-acbf-4a57-af24-c6c3366c9197";
+        private const string T_EntityIdConst_ = "0d1d5d4a-acbf-4a57-af24-c6c3366c9197";
         //##}
 
-        private const string ExtEntIdAsStr = T_ExtEntIdConst_;
-        private static readonly Guid _extEntId = new Guid(T_ExtEntIdConst_);
-        protected override Guid OnGetExtEntId() => _extEntId;
+        private const string EntityIdAsStr = T_EntityIdConst_;
+        private static readonly Guid _entityId = new Guid(T_EntityIdConst_);
+        protected override Guid OnGetEntityId() => _entityId;
 
         private static T_BaseImplName_ CreateEmpty()
         {
@@ -136,21 +136,21 @@ namespace T_ImplNameSpace_
     [JsonPolymorphic]
     //##foreach (var derived in entity.DerivedEntities) {
     //##using var _ = NewScope(derived);
-    [JsonDerivedType(typeof(T_ImplNameSpace_.T_EntityImplName_), T_EntityImplName_.ExtEntIdAsStr)]
+    [JsonDerivedType(typeof(T_ImplNameSpace_.T_EntityImplName_), T_EntityImplName_.EntityIdAsStr)]
     //##}
     //##}
     public partial class T_EntityImplName_ : T_BaseImplNameSpace_.T_BaseImplName_, T_IntfNameSpace_.T_EntityIntfName_, IEquatable<T_EntityImplName_>
     {
         //##if (false) {
-        private const string T_ExtEntIdConst_ = "014ca5d0-c657-4cd7-ad3b-2c31393f7c14";
+        private const string T_EntityIdConst_ = "014ca5d0-c657-4cd7-ad3b-2c31393f7c14";
         private const string T_MemberObsoleteMessage_ = null;
         private const bool T_MemberObsoleteIsError_ = false;
         private const int T_MemberDefaultValue_ = 0;
         //##}
 
-        public const string ExtEntIdAsStr = T_ExtEntIdConst_;
-        private static readonly Guid _extEntId = new Guid(T_ExtEntIdConst_);
-        protected override Guid OnGetExtEntId() => _extEntId;
+        public const string EntityIdAsStr = T_EntityIdConst_;
+        private static readonly Guid _entityId = new Guid(T_EntityIdConst_);
+        protected override Guid OnGetEntityId() => _entityId;
 
         private static T_EntityImplName_ CreateEmpty()
         {
@@ -187,16 +187,16 @@ namespace T_ImplNameSpace_
             };
         }
 
-        public new static T_EntityImplName_ CreateNewFromId(Guid extEntId)
+        public new static T_EntityImplName_ CreateNewFromId(Guid entityId)
         {
-            if (extEntId == _extEntId) return new T_EntityImplName_();
-            return extEntId.ToString("D") switch
+            if (entityId == _entityId) return new T_EntityImplName_();
+            return entityId.ToString("D") switch
             {
-                //##foreach(var derived in entity.DerivedEntities.OrderBy(e => e.ExtEntId)) {
+                //##foreach(var derived in entity.DerivedEntities.OrderBy(e => e.EntityId)) {
                 //##using var _ = NewScope(derived);
-                "T_ExtEntId_" => new T_ImplNameSpace_.T_EntityImplName_(),
+                "T_EntityId_" => new T_ImplNameSpace_.T_EntityImplName_(),
                 //##}
-                _ => throw new InvalidOperationException($"ExtEntId '{extEntId:D}' is not valid.")
+                _ => throw new InvalidOperationException($"EntityId '{entityId:D}' is not valid.")
             };
         }
 

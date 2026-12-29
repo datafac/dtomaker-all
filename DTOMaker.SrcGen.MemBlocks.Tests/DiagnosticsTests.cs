@@ -6,7 +6,7 @@ namespace DTOMaker.SrcGen.MemBlocks.Tests
     public class DiagnosticsTests
     {
         [Fact]
-        public void InvalidExtEntId()
+        public void InvalidEntityId()
         {
             string modelSource =
                 """
@@ -26,7 +26,7 @@ namespace DTOMaker.SrcGen.MemBlocks.Tests
         }
 
         [Fact]
-        public void DuplicateExtEntId()
+        public void DuplicateEntityId()
         {
             string modelSource =
                 """

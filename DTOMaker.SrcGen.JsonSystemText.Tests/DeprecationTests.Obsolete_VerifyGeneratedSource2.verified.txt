@@ -20,9 +20,9 @@ namespace MyOrg.Models.JsonSystemText
     public partial class MyDTO : DTOMaker.Runtime.JsonSystemText.EntityBase, MyOrg.Models.IMyDTO, IEquatable<MyDTO>
     {
 
-        public const string ExtEntIdAsStr = "46af5730-3251-4311-b040-2e27b890ddbf";
-        private static readonly Guid _extEntId = new Guid("46af5730-3251-4311-b040-2e27b890ddbf");
-        protected override Guid OnGetExtEntId() => _extEntId;
+        public const string EntityIdAsStr = "46af5730-3251-4311-b040-2e27b890ddbf";
+        private static readonly Guid _entityId = new Guid("46af5730-3251-4311-b040-2e27b890ddbf");
+        protected override Guid OnGetEntityId() => _entityId;
 
         private static MyDTO CreateEmpty()
         {
@@ -51,12 +51,12 @@ namespace MyOrg.Models.JsonSystemText
             };
         }
 
-        public new static MyDTO CreateNewFromId(Guid extEntId)
+        public new static MyDTO CreateNewFromId(Guid entityId)
         {
-            if (extEntId == _extEntId) return new MyDTO();
-            return extEntId.ToString("D") switch
+            if (entityId == _entityId) return new MyDTO();
+            return entityId.ToString("D") switch
             {
-                _ => throw new InvalidOperationException($"ExtEntId '{extEntId:D}' is not valid.")
+                _ => throw new InvalidOperationException($"EntityId '{entityId:D}' is not valid.")
             };
         }
 

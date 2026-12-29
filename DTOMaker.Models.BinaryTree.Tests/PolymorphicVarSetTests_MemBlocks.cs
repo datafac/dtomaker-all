@@ -40,7 +40,7 @@ public class PolymorphicVarSetTests_MemBlocks
         var metadata = new EntityMetadata(buffer);
         metadata.SignatureBits.ShouldBe(0x01025f7c);
         metadata.StructureBits.ShouldBe(0x702);
-        metadata.ExtEntId.ToString("D").ShouldBe("cbec66c0-1a02-4397-af3e-f45aec4a58aa");
+        metadata.EntityId.ToString("D").ShouldBe("cbec66c0-1a02-4397-af3e-f45aec4a58aa");
 
         var copy = VarBase.DeserializeFrom(buffer);
         copy.ShouldNotBeNull();
@@ -85,7 +85,7 @@ public class PolymorphicVarSetTests_MemBlocks
         var metadata = new EntityMetadata(buffer);
         metadata.SignatureBits.ShouldBe(0x01025f7c);
         metadata.StructureBits.ShouldBe(0x0A1);
-        metadata.ExtEntId.ToString("D").ShouldBe("c088d84a-5ae4-4580-bfa9-1a9941517d2f");
+        metadata.EntityId.ToString("D").ShouldBe("c088d84a-5ae4-4580-bfa9-1a9941517d2f");
 
         var copy = VarSetNode.DeserializeFrom(buffer);
         copy.ShouldNotBeNull();

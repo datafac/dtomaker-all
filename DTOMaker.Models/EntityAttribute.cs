@@ -8,7 +8,7 @@ namespace DTOMaker.Models
         /// <summary>
         /// A globally unique identifier for the entity associated with the interface.
         /// </summary>
-        public readonly Guid ExtEntId;
+        public readonly Guid EntityId;
 
         /// <summary>
         /// This is required by MemBlox2 entities, used to correctly size the internal state of the entity.
@@ -17,7 +17,7 @@ namespace DTOMaker.Models
 
         public EntityAttribute(string eeidText, int blockSize = 0)
         {
-            ExtEntId = Guid.TryParse(eeidText, out var eeid) ? eeid : Guid.Empty;
+            EntityId = Guid.TryParse(eeidText, out var eeid) ? eeid : Guid.Empty;
             BlockSize = blockSize < 0 ? 0 : blockSize;
         }
     }

@@ -26,17 +26,17 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
 
     protected override IEntityBase OnShallowCopy() => new Nothing(this);
 
-    public Nothing() : base(Registration.ExtEntId, TotalLength)
+    public Nothing() : base(Registration.EntityId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
     }
-    public Nothing(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public Nothing(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public Nothing(Nothing source) : base(Registration.ExtEntId, TotalLength, source)
+    public Nothing(Nothing source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
         _block = source._block;
@@ -131,17 +131,17 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
 
     protected override IEntityBase OnShallowCopy() => new Simple(this);
 
-    public Simple() : base(Registration.ExtEntId, TotalLength)
+    public Simple() : base(Registration.EntityId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
     }
-    public Simple(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public Simple(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public Simple(Simple source) : base(Registration.ExtEntId, TotalLength, source)
+    public Simple(Simple source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
         _block = source._block;
@@ -246,17 +246,17 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
 
     protected override IEntityBase OnShallowCopy() => new Large(this);
 
-    public Large() : base(Registration.ExtEntId, TotalLength)
+    public Large() : base(Registration.EntityId, TotalLength)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
     }
-    public Large(ReadOnlySpan<byte> source) : base(Registration.ExtEntId, TotalLength, source)
+    public Large(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public Large(Large source) : base(Registration.ExtEntId, TotalLength, source)
+    public Large(Large source) : base(Registration.EntityId, TotalLength, source)
     {
         if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
         _block = source._block;

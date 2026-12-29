@@ -18,13 +18,13 @@ using System.Text.Json.Serialization;
 namespace MyOrg.Models.JsonSystemText
 {
     [JsonPolymorphic]
-    [JsonDerivedType(typeof(MyOrg.Models.JsonSystemText.Derived), Derived.ExtEntIdAsStr)]
+    [JsonDerivedType(typeof(MyOrg.Models.JsonSystemText.Derived), Derived.EntityIdAsStr)]
     public partial class MyDTO : DTOMaker.Runtime.JsonSystemText.EntityBase, MyOrg.Models.IMyDTO, IEquatable<MyDTO>
     {
 
-        public const string ExtEntIdAsStr = "05f02cbb-ca0c-4835-9f30-f29c3624b10e";
-        private static readonly Guid _extEntId = new Guid("05f02cbb-ca0c-4835-9f30-f29c3624b10e");
-        protected override Guid OnGetExtEntId() => _extEntId;
+        public const string EntityIdAsStr = "05f02cbb-ca0c-4835-9f30-f29c3624b10e";
+        private static readonly Guid _entityId = new Guid("05f02cbb-ca0c-4835-9f30-f29c3624b10e");
+        protected override Guid OnGetEntityId() => _entityId;
 
         private static MyDTO CreateEmpty()
         {
@@ -55,13 +55,13 @@ namespace MyOrg.Models.JsonSystemText
             };
         }
 
-        public new static MyDTO CreateNewFromId(Guid extEntId)
+        public new static MyDTO CreateNewFromId(Guid entityId)
         {
-            if (extEntId == _extEntId) return new MyDTO();
-            return extEntId.ToString("D") switch
+            if (entityId == _entityId) return new MyDTO();
+            return entityId.ToString("D") switch
             {
                 "420415d7-6fa2-4d9e-9400-083156a7d247" => new MyOrg.Models.JsonSystemText.Derived(),
-                _ => throw new InvalidOperationException($"ExtEntId '{extEntId:D}' is not valid.")
+                _ => throw new InvalidOperationException($"EntityId '{entityId:D}' is not valid.")
             };
         }
 

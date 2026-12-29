@@ -34,7 +34,7 @@ public partial class EntityGenerator
             Emit("{");
             Emit("    public class T_MemberTypeImplName_ : EntityBase, T_MemberTypeIntfSpace_.T_MemberTypeIntfName_, IEquatable<T_MemberTypeImplName_>");
             Emit("    {");
-            Emit("        protected override Guid OnGetExtEntId() => new Guid(\"61f1fd7e-b747-4825-8af5-c7ef40df1767\");");
+            Emit("        protected override Guid OnGetEntityId() => new Guid(\"61f1fd7e-b747-4825-8af5-c7ef40df1767\");");
             Emit("");
             Emit("        private static T_MemberTypeImplName_ CreateEmpty()");
             Emit("        {");
@@ -88,17 +88,17 @@ public partial class EntityGenerator
             Emit("namespace T_BaseImplNameSpace_");
             Emit("{");
             Emit("    [JsonPolymorphic]");
-            Emit("    [JsonDerivedType(typeof(T_ImplNameSpace_.T_EntityImplName_), T_ImplNameSpace_.T_EntityImplName_.ExtEntIdAsStr)]");
+            Emit("    [JsonDerivedType(typeof(T_ImplNameSpace_.T_EntityImplName_), T_ImplNameSpace_.T_EntityImplName_.EntityIdAsStr)]");
             Emit("    public class T_BaseImplName_ : EntityBase, T_BaseIntfNameSpace_.T_BaseIntfName_, IEquatable<T_BaseImplName_>");
             Emit("    {");
             if (false)
             {
-                Emit("        private const string T_ExtEntIdConst_ = \"0d1d5d4a-acbf-4a57-af24-c6c3366c9197\";");
+                Emit("        private const string T_EntityIdConst_ = \"0d1d5d4a-acbf-4a57-af24-c6c3366c9197\";");
             }
             Emit("");
-            Emit("        private const string ExtEntIdAsStr = T_ExtEntIdConst_;");
-            Emit("        private static readonly Guid _extEntId = new Guid(T_ExtEntIdConst_);");
-            Emit("        protected override Guid OnGetExtEntId() => _extEntId;");
+            Emit("        private const string EntityIdAsStr = T_EntityIdConst_;");
+            Emit("        private static readonly Guid _entityId = new Guid(T_EntityIdConst_);");
+            Emit("        protected override Guid OnGetEntityId() => _entityId;");
             Emit("");
             Emit("        private static T_BaseImplName_ CreateEmpty()");
             Emit("        {");
@@ -141,22 +141,22 @@ public partial class EntityGenerator
             foreach (var derived in entity.DerivedEntities)
             {
                 using var _ = NewScope(derived);
-                Emit("    [JsonDerivedType(typeof(T_ImplNameSpace_.T_EntityImplName_), T_EntityImplName_.ExtEntIdAsStr)]");
+                Emit("    [JsonDerivedType(typeof(T_ImplNameSpace_.T_EntityImplName_), T_EntityImplName_.EntityIdAsStr)]");
             }
         }
         Emit("    public partial class T_EntityImplName_ : T_BaseImplNameSpace_.T_BaseImplName_, T_IntfNameSpace_.T_EntityIntfName_, IEquatable<T_EntityImplName_>");
         Emit("    {");
         if (false)
         {
-            Emit("        private const string T_ExtEntIdConst_ = \"014ca5d0-c657-4cd7-ad3b-2c31393f7c14\";");
+            Emit("        private const string T_EntityIdConst_ = \"014ca5d0-c657-4cd7-ad3b-2c31393f7c14\";");
             Emit("        private const string T_MemberObsoleteMessage_ = null;");
             Emit("        private const bool T_MemberObsoleteIsError_ = false;");
             Emit("        private const int T_MemberDefaultValue_ = 0;");
         }
         Emit("");
-        Emit("        public const string ExtEntIdAsStr = T_ExtEntIdConst_;");
-        Emit("        private static readonly Guid _extEntId = new Guid(T_ExtEntIdConst_);");
-        Emit("        protected override Guid OnGetExtEntId() => _extEntId;");
+        Emit("        public const string EntityIdAsStr = T_EntityIdConst_;");
+        Emit("        private static readonly Guid _entityId = new Guid(T_EntityIdConst_);");
+        Emit("        protected override Guid OnGetEntityId() => _entityId;");
         Emit("");
         Emit("        private static T_EntityImplName_ CreateEmpty()");
         Emit("        {");
@@ -195,17 +195,17 @@ public partial class EntityGenerator
         Emit("            };");
         Emit("        }");
         Emit("");
-        Emit("        public new static T_EntityImplName_ CreateNewFromId(Guid extEntId)");
+        Emit("        public new static T_EntityImplName_ CreateNewFromId(Guid entityId)");
         Emit("        {");
-        Emit("            if (extEntId == _extEntId) return new T_EntityImplName_();");
-        Emit("            return extEntId.ToString(\"D\") switch");
+        Emit("            if (entityId == _entityId) return new T_EntityImplName_();");
+        Emit("            return entityId.ToString(\"D\") switch");
         Emit("            {");
-        foreach (var derived in entity.DerivedEntities.OrderBy(e => e.ExtEntId))
+        foreach (var derived in entity.DerivedEntities.OrderBy(e => e.EntityId))
         {
             using var _ = NewScope(derived);
-            Emit("                \"T_ExtEntId_\" => new T_ImplNameSpace_.T_EntityImplName_(),");
+            Emit("                \"T_EntityId_\" => new T_ImplNameSpace_.T_EntityImplName_(),");
         }
-        Emit("                _ => throw new InvalidOperationException($\"ExtEntId '{extEntId:D}' is not valid.\")");
+        Emit("                _ => throw new InvalidOperationException($\"EntityId '{entityId:D}' is not valid.\")");
         Emit("            };");
         Emit("        }");
         Emit("");

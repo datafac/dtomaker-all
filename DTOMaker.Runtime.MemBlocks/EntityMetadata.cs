@@ -20,7 +20,7 @@ public readonly struct EntityMetadata : IEquatable<EntityMetadata>
     /// <summary>
     /// Entity identifier
     /// </summary>
-    public readonly Guid ExtEntId;
+    public readonly Guid EntityId;
 
     /// <summary>
     /// Class height and block size codes
@@ -51,7 +51,7 @@ public readonly struct EntityMetadata : IEquatable<EntityMetadata>
         = new ReadOnlyMemory<int>([0, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024 * 1, 1024 * 2, 1024 * 4, 1024 * 8, 1024 * 16]);
     private static int GetBlockSize(int blockSizeCode) => _blockSizes.Span[blockSizeCode];
 
-    public static Guid GetExtEntId(ReadOnlyMemory<byte> buffer)
+    public static Guid GetEntityId(ReadOnlyMemory<byte> buffer)
     {
         ReadOnlyMemory<byte> header = buffer.Slice(0, HeaderSize);
         BlockB032 block = default;
@@ -59,10 +59,10 @@ public readonly struct EntityMetadata : IEquatable<EntityMetadata>
         return block.B.GuidValueLE;
     }
 
-    public EntityMetadata(Guid extEntId, long structureBits) : this()
+    public EntityMetadata(Guid entityId, long structureBits) : this()
     {
         SignatureBits = SignatureV21;
-        ExtEntId = extEntId;
+        EntityId = entityId;
         StructureBits = structureBits;
         long bits = StructureBits;
         int classHeight = (int)(bits & 0x0F);
@@ -86,7 +86,7 @@ public readonly struct EntityMetadata : IEquatable<EntityMetadata>
         if (!block.TryRead(header.Span)) throw new InvalidDataException($"Source buffer too small, expected at least {HeaderSize} bytes but received {buffer.Length} bytes.");
         //int signature = block.A.A.Int32ValueLE; todo? check signature?
         SignatureBits = SignatureV21;
-        ExtEntId = block.B.GuidValueLE;
+        EntityId = block.B.GuidValueLE;
         StructureBits = block.A.B.Int64ValueLE;
         // todo? integrity check of header? CRC32?
         long bits = StructureBits;
@@ -108,20 +108,20 @@ public readonly struct EntityMetadata : IEquatable<EntityMetadata>
     {
         BlockB032 block = default;
         block.A.A.A.Int32ValueLE = SignatureV21;
-        block.B.GuidValueLE = ExtEntId;
+        block.B.GuidValueLE = EntityId;
         block.A.B.Int64ValueLE = StructureBits;
         block.WriteTo(target);
     }
 
-    public override string ToString() => $"0x{SignatureBits:X8},0x{StructureBits:X8},{ExtEntId:D}";
+    public override string ToString() => $"0x{SignatureBits:X8},0x{StructureBits:X8},{EntityId:D}";
 
     public bool Equals(EntityMetadata other)
         => other.SignatureBits == SignatureV21
-        && other.ExtEntId == ExtEntId
+        && other.EntityId == EntityId
         && other.StructureBits == StructureBits;
 
     public override bool Equals(object? obj) => obj is EntityMetadata other && Equals(other);
-    public override int GetHashCode() => HashCode.Combine(SignatureBits, StructureBits, ExtEntId);
+    public override int GetHashCode() => HashCode.Combine(SignatureBits, StructureBits, EntityId);
     public static bool operator ==(EntityMetadata left, EntityMetadata right) => left.Equals(right);
     public static bool operator !=(EntityMetadata left, EntityMetadata right) => !left.Equals(right);
 }

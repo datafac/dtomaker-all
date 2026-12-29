@@ -55,8 +55,8 @@ public partial class EntityGenerator
             Emit("        private const int BlockLength = 8;");
             Emit("        private const long StructureCode = 0x00_41L;");
             Emit("");
-            Emit("        private static readonly Guid _extEntId = new Guid(\"0f1c60ab-2a30-4325-8951-4fe89b3077c1\");");
-            Emit("        private static readonly EntityMetadata _metadata = new EntityMetadata(_extEntId, StructureCode);");
+            Emit("        private static readonly Guid _entityId = new Guid(\"0f1c60ab-2a30-4325-8951-4fe89b3077c1\");");
+            Emit("        private static readonly EntityMetadata _metadata = new EntityMetadata(_entityId, StructureCode);");
             Emit("");
             Emit("        public static T_MemberTypeImplName_ CreateRequired(T_MemberTypeImplName_ source)");
             Emit("        {");
@@ -106,7 +106,7 @@ public partial class EntityGenerator
             Emit("        public T_MemberTypeImplName_(ReadOnlyMemory<byte> buffer) : this(_metadata, buffer) { }");
             Emit("");
             Emit("        protected override IEntityBase OnShallowCopy() => throw new NotImplementedException();");
-            Emit("        protected override Guid OnGetExtEntId() => new Guid(\"156d9861-594a-432f-ac4d-d6aec2e084cf\");");
+            Emit("        protected override Guid OnGetEntityId() => new Guid(\"156d9861-594a-432f-ac4d-d6aec2e084cf\");");
             Emit("        protected override ValueTask OnPack(IBlobStore blobStore, CancellationToken cancellation) => default;");
             Emit("        protected override ValueTask OnUnpack(IBlobStore blobStore, int depth, CancellationToken cancellation) => default;");
             Emit("");
@@ -130,12 +130,12 @@ public partial class EntityGenerator
             Emit("        private static readonly _EntityFactory _factory = new _EntityFactory();");
             Emit("        public IMemBlocksEntityFactory<T_BaseImplName_> GetFactory() => _factory;");
             Emit("");
-            Emit("        private static readonly Guid _extEntId = new Guid(\"cc5585c8-c546-4c30-ae59-dd233afaa992\");");
+            Emit("        private static readonly Guid _entityId = new Guid(\"cc5585c8-c546-4c30-ae59-dd233afaa992\");");
             Emit("");
             Emit("        private const long T_BlockStructureCode_ = 0x0B00 + 0x0030 + 0x0001;");
             Emit("        private const long BlockStructureCode = T_BlockStructureCode_;");
             Emit("");
-            Emit("        private static readonly EntityMetadata _metadata = new EntityMetadata(_extEntId, BlockStructureCode);");
+            Emit("        private static readonly EntityMetadata _metadata = new EntityMetadata(_entityId, BlockStructureCode);");
             Emit("");
             Emit("        private const int ClassHeight = 1;");
             Emit("        private const int BlockOffset = 32;");
@@ -147,19 +147,19 @@ public partial class EntityGenerator
             Emit("        public new static T_BaseImplName_ DeserializeFrom(ReadOnlyMemory<byte> buffer)");
             Emit("        {");
             Emit("            var metadata = new EntityMetadata(buffer);");
-            Emit("            return metadata.ExtEntId.ToString(\"D\") switch");
+            Emit("            return metadata.EntityId.ToString(\"D\") switch");
             Emit("            {");
             foreach (var derived in entity.DerivedEntities)
             {
                 using var _ = NewScope(derived);
-                Emit("                T_ImplNameSpace_.T_EntityImplName_.ExtEntIdAsStr => new T_ImplNameSpace_.T_EntityImplName_(buffer),");
+                Emit("                T_ImplNameSpace_.T_EntityImplName_.EntityIdAsStr => new T_ImplNameSpace_.T_EntityImplName_(buffer),");
             }
-            Emit("                _ => throw new InvalidDataException($\"Header contains unexpected entity id: {metadata.ExtEntId:D}\")");
+            Emit("                _ => throw new InvalidDataException($\"Header contains unexpected entity id: {metadata.EntityId:D}\")");
             Emit("            };");
             Emit("        }");
             Emit("        public static T_BaseImplName_ CreateInstance(ReadOnlyMemory<byte> buffer) => T_BaseImplName_.DeserializeFrom(buffer);");
             Emit("");
-            Emit("        protected override Guid OnGetExtEntId() => new Guid(\"b2eb716f-61a0-4870-b4c2-fffb3b572a29\");");
+            Emit("        protected override Guid OnGetEntityId() => new Guid(\"b2eb716f-61a0-4870-b4c2-fffb3b572a29\");");
             Emit("        protected override void OnFreeze()");
             Emit("        {");
             Emit("            base.OnFreeze();");
@@ -241,7 +241,7 @@ public partial class EntityGenerator
         if (false)
         {
             Emit("        private const int T_ClassHeight_ = 2;");
-            Emit("        private const string T_ExtEntIdConst_ = \"f9fd0b06-14ff-4c41-ac25-a7a7be0995cf\";");
+            Emit("        private const string T_EntityIdConst_ = \"f9fd0b06-14ff-4c41-ac25-a7a7be0995cf\";");
             Emit("        private const bool T_MemberObsoleteIsError_ = false;");
             Emit("        private const long T_BlockStructureCode_ = 0x0B00 + 0x0030 + 0x0002;");
         }
@@ -250,9 +250,9 @@ public partial class EntityGenerator
         Emit("        private readonly Memory<byte> _writableLocalBlock;");
         Emit("        private readonly ReadOnlyMemory<byte> _readonlyLocalBlock;");
         Emit("");
-        Emit("        public const string ExtEntIdAsStr = T_ExtEntIdConst_;");
-        Emit("        private static readonly Guid _extEntId = new Guid(T_ExtEntIdConst_);");
-        Emit("        private static readonly EntityMetadata _metadata = new EntityMetadata(_extEntId, BlockStructureCode);");
+        Emit("        public const string EntityIdAsStr = T_EntityIdConst_;");
+        Emit("        private static readonly Guid _entityId = new Guid(T_EntityIdConst_);");
+        Emit("        private static readonly EntityMetadata _metadata = new EntityMetadata(_entityId, BlockStructureCode);");
         Emit("");
         Emit("        private static readonly int BlockOffset = _metadata.LocalBlockOffset;");
         Emit("        private static readonly int BlockLength = _metadata.LocalBlockLength;");
@@ -313,20 +313,20 @@ public partial class EntityGenerator
         Emit("        public new static T_EntityImplName_ DeserializeFrom(ReadOnlyMemory<byte> buffer)");
         Emit("        {");
         Emit("            var metadata = new EntityMetadata(buffer);");
-        Emit("            if (metadata.ExtEntId == _extEntId) return new T_ImplNameSpace_.T_EntityImplName_(buffer);");
-        Emit("            return metadata.ExtEntId.ToString(\"D\") switch");
+        Emit("            if (metadata.EntityId == _entityId) return new T_ImplNameSpace_.T_EntityImplName_(buffer);");
+        Emit("            return metadata.EntityId.ToString(\"D\") switch");
         Emit("            {");
         foreach (var derived in entity.DerivedEntities)
         {
             using var _ = NewScope(derived);
-            Emit("                \"T_ExtEntId_\" => new T_ImplNameSpace_.T_EntityImplName_(buffer),");
+            Emit("                \"T_EntityId_\" => new T_ImplNameSpace_.T_EntityImplName_(buffer),");
         }
-        Emit("                _ => throw new InvalidDataException($\"Header contains unexpected entity id: {metadata.ExtEntId:D}\")");
+        Emit("                _ => throw new InvalidDataException($\"Header contains unexpected entity id: {metadata.EntityId:D}\")");
         Emit("            };");
         Emit("        }");
         Emit("");
         Emit("        /// <inheritdoc/>");
-        Emit("        protected override Guid OnGetExtEntId() => _extEntId;");
+        Emit("        protected override Guid OnGetEntityId() => _entityId;");
         Emit("        /// <inheritdoc/>");
         Emit("        protected override IEntityBase OnShallowCopy() => new T_EntityImplName_(this);");
         Emit("");

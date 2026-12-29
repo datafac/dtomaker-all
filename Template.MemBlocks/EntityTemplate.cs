@@ -54,8 +54,8 @@ namespace T_MemberTypeImplSpace_
         private const int BlockLength = 8;
         private const long StructureCode = 0x00_41L;
 
-        private static readonly Guid _extEntId = new Guid("0f1c60ab-2a30-4325-8951-4fe89b3077c1");
-        private static readonly EntityMetadata _metadata = new EntityMetadata(_extEntId, StructureCode);
+        private static readonly Guid _entityId = new Guid("0f1c60ab-2a30-4325-8951-4fe89b3077c1");
+        private static readonly EntityMetadata _metadata = new EntityMetadata(_entityId, StructureCode);
 
         public static T_MemberTypeImplName_ CreateRequired(T_MemberTypeImplName_ source)
         {
@@ -105,7 +105,7 @@ namespace T_MemberTypeImplSpace_
         public T_MemberTypeImplName_(ReadOnlyMemory<byte> buffer) : this(_metadata, buffer) { }
 
         protected override IEntityBase OnShallowCopy() => throw new NotImplementedException();
-        protected override Guid OnGetExtEntId() => new Guid("156d9861-594a-432f-ac4d-d6aec2e084cf");
+        protected override Guid OnGetEntityId() => new Guid("156d9861-594a-432f-ac4d-d6aec2e084cf");
         protected override ValueTask OnPack(IBlobStore blobStore, CancellationToken cancellation) => default;
         protected override ValueTask OnUnpack(IBlobStore blobStore, int depth, CancellationToken cancellation) => default;
 
@@ -129,12 +129,12 @@ namespace T_BaseImplNameSpace_
         private static readonly _EntityFactory _factory = new _EntityFactory();
         public IMemBlocksEntityFactory<T_BaseImplName_> GetFactory() => _factory;
 
-        private static readonly Guid _extEntId = new Guid("cc5585c8-c546-4c30-ae59-dd233afaa992");
+        private static readonly Guid _entityId = new Guid("cc5585c8-c546-4c30-ae59-dd233afaa992");
 
         private const long T_BlockStructureCode_ = 0x0B00 + 0x0030 + 0x0001;
         private const long BlockStructureCode = T_BlockStructureCode_;
 
-        private static readonly EntityMetadata _metadata = new EntityMetadata(_extEntId, BlockStructureCode);
+        private static readonly EntityMetadata _metadata = new EntityMetadata(_entityId, BlockStructureCode);
 
         private const int ClassHeight = 1;
         private const int BlockOffset = 32;
@@ -146,18 +146,18 @@ namespace T_BaseImplNameSpace_
         public new static T_BaseImplName_ DeserializeFrom(ReadOnlyMemory<byte> buffer)
         {
             var metadata = new EntityMetadata(buffer);
-            return metadata.ExtEntId.ToString("D") switch
+            return metadata.EntityId.ToString("D") switch
             {
                 //##foreach(var derived in entity.DerivedEntities) {
                 //##using var _ = NewScope(derived);
-                T_ImplNameSpace_.T_EntityImplName_.ExtEntIdAsStr => new T_ImplNameSpace_.T_EntityImplName_(buffer),
+                T_ImplNameSpace_.T_EntityImplName_.EntityIdAsStr => new T_ImplNameSpace_.T_EntityImplName_(buffer),
                 //##}
-                _ => throw new InvalidDataException($"Header contains unexpected entity id: {metadata.ExtEntId:D}")
+                _ => throw new InvalidDataException($"Header contains unexpected entity id: {metadata.EntityId:D}")
             };
         }
         public static T_BaseImplName_ CreateInstance(ReadOnlyMemory<byte> buffer) => T_BaseImplName_.DeserializeFrom(buffer);
 
-        protected override Guid OnGetExtEntId() => new Guid("b2eb716f-61a0-4870-b4c2-fffb3b572a29");
+        protected override Guid OnGetEntityId() => new Guid("b2eb716f-61a0-4870-b4c2-fffb3b572a29");
         protected override void OnFreeze()
         {
             base.OnFreeze();
@@ -238,7 +238,7 @@ namespace T_ImplNameSpace_
 
         //##if(false) {
         private const int T_ClassHeight_ = 2;
-        private const string T_ExtEntIdConst_ = "f9fd0b06-14ff-4c41-ac25-a7a7be0995cf";
+        private const string T_EntityIdConst_ = "f9fd0b06-14ff-4c41-ac25-a7a7be0995cf";
         private const bool T_MemberObsoleteIsError_ = false;
         private const long T_BlockStructureCode_ = 0x0B00 + 0x0030 + 0x0002;
         //##}
@@ -247,9 +247,9 @@ namespace T_ImplNameSpace_
         private readonly Memory<byte> _writableLocalBlock;
         private readonly ReadOnlyMemory<byte> _readonlyLocalBlock;
 
-        public const string ExtEntIdAsStr = T_ExtEntIdConst_;
-        private static readonly Guid _extEntId = new Guid(T_ExtEntIdConst_);
-        private static readonly EntityMetadata _metadata = new EntityMetadata(_extEntId, BlockStructureCode);
+        public const string EntityIdAsStr = T_EntityIdConst_;
+        private static readonly Guid _entityId = new Guid(T_EntityIdConst_);
+        private static readonly EntityMetadata _metadata = new EntityMetadata(_entityId, BlockStructureCode);
 
         private static readonly int BlockOffset = _metadata.LocalBlockOffset;
         private static readonly int BlockLength = _metadata.LocalBlockLength;
@@ -308,19 +308,19 @@ namespace T_ImplNameSpace_
         public new static T_EntityImplName_ DeserializeFrom(ReadOnlyMemory<byte> buffer)
         {
             var metadata = new EntityMetadata(buffer);
-            if (metadata.ExtEntId == _extEntId) return new T_ImplNameSpace_.T_EntityImplName_(buffer);
-            return metadata.ExtEntId.ToString("D") switch
+            if (metadata.EntityId == _entityId) return new T_ImplNameSpace_.T_EntityImplName_(buffer);
+            return metadata.EntityId.ToString("D") switch
             {
                 //##foreach(var derived in entity.DerivedEntities) {
                 //##using var _ = NewScope(derived);
-                "T_ExtEntId_" => new T_ImplNameSpace_.T_EntityImplName_(buffer),
+                "T_EntityId_" => new T_ImplNameSpace_.T_EntityImplName_(buffer),
                 //##}
-                _ => throw new InvalidDataException($"Header contains unexpected entity id: {metadata.ExtEntId:D}")
+                _ => throw new InvalidDataException($"Header contains unexpected entity id: {metadata.EntityId:D}")
             };
         }
 
         /// <inheritdoc/>
-        protected override Guid OnGetExtEntId() => _extEntId;
+        protected override Guid OnGetEntityId() => _entityId;
         /// <inheritdoc/>
         protected override IEntityBase OnShallowCopy() => new T_EntityImplName_(this);
 

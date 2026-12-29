@@ -13,7 +13,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
     protected readonly struct EntityRegistration
     {
         public readonly bool HasValue;
-        public readonly Guid ExtEntId;
+        public readonly Guid EntityId;
         public readonly Type IntfType;
         public readonly Type ImplType;
         public readonly int BlockSize;
@@ -21,7 +21,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         public EntityRegistration(Guid entityId, Type intfType, Type implType, int blockSize, Func<EntityBase>? createFn)
         {
             HasValue = true;
-            ExtEntId = entityId;
+            EntityId = entityId;
             IntfType = intfType;
             ImplType = implType;
             BlockSize = blockSize;
@@ -76,7 +76,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         where TImpl : EntityBase, TIntf, IBinarySerializable<TImpl>, IEquatable<TImpl>
     {
         // check [Entity] attribute
-        Guid intfExtEntId = Guid.Empty;
+        Guid intfEntityId = Guid.Empty;
         int blockSize = 0;
         bool hasEntityAttribute = false;
         foreach (var customAttr in typeof(TIntf).GetCustomAttributesData())
@@ -94,7 +94,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
                         string? eeidText = ctorArg1.Value as string;
                         if (Guid.TryParse(eeidText, out var eeid) && eeid != Guid.Empty)
                         {
-                            intfExtEntId = eeid;
+                            intfEntityId = eeid;
                         }
                         else
                         {
@@ -126,7 +126,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         {
             return $"Cannot register '{typeof(TImpl).FullName}' - [EntityAttribute] not found on interface '{typeof(TIntf).FullName}'";
         }
-        if (intfExtEntId == Guid.Empty)
+        if (intfEntityId == Guid.Empty)
         {
             return $"Cannot register '{typeof(TImpl).FullName}' - external entity id not found on interface '{typeof(TIntf).FullName}'";
         }
@@ -142,7 +142,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         }
 
         // entity registration
-        var registration = new EntityRegistration(intfExtEntId, typeof(TIntf), typeof(TImpl), blockSize, createFn);
+        var registration = new EntityRegistration(intfEntityId, typeof(TIntf), typeof(TImpl), blockSize, createFn);
         {
             var key = typeof(TIntf);
             bool registered = _regByIntfType.TryAdd(key, registration);
@@ -155,7 +155,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
 
         // regsiter entity id
         {
-            Guid key = intfExtEntId;
+            Guid key = intfEntityId;
             bool registered = _regByEntityId.TryAdd(key, registration);
             if (!registered)
             {
@@ -184,7 +184,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
     protected static TImpl CreateNewFromSpan<TImpl>(ReadOnlySpan<byte> source)
         where TImpl : EntityBase
     {
-        var entityId = GetHeader(source).ExtEntId;
+        var entityId = GetHeader(source).EntityId;
         var registration = GetRegistration(entityId);
         if (!registration.HasValue) throw new InvalidDataException($"No entity type regsietered for id: {entityId:D}");
         EntityBase? untyped = registration.CreateNew() ?? throw new InvalidDataException($"Create failed for entity id: {entityId:D}");
@@ -227,7 +227,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
     protected abstract IEntityBase OnShallowCopy();
     public IEntityBase ShallowCopy() => OnShallowCopy();
 
-    private readonly Guid _extEntIdqqq;
+    private readonly Guid _entityId;
     private readonly int _entityLength;
     public static readonly int BlockOffset = 0;
     public static readonly int BlockLength = 16;
@@ -235,36 +235,36 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
 
     protected readonly struct Header
     {
-        public readonly Guid ExtEntId;
-        public Header(Guid extEntId)
+        public readonly Guid EntityId;
+        public Header(Guid entityId)
         {
-            ExtEntId = extEntId;
+            EntityId = entityId;
         }
     }
 
     protected static Header GetHeader(ReadOnlySpan<byte> source)
     {
         var header = source.Slice(BlockOffset, BlockLength);
-        Guid extEntId = Codec_Guid_LE.ReadFromSpan(header);
-        return new Header(extEntId);
+        Guid entityId = Codec_Guid_LE.ReadFromSpan(header);
+        return new Header(entityId);
     }
 
-    public Guid GetExtEntId() => _extEntIdqqq;
-    protected EntityBase(Guid extEntId, int entityLength)
+    public Guid GetEntityId() => _entityId;
+    protected EntityBase(Guid entityId, int entityLength)
     {
-        _extEntIdqqq = extEntId;
+        _entityId = entityId;
         _entityLength = entityLength;
     }
 
-    protected EntityBase(Guid extEntId, int entityLength, ReadOnlySpan<byte> _)
+    protected EntityBase(Guid entityId, int entityLength, ReadOnlySpan<byte> _)
     {
-        _extEntIdqqq = extEntId;
+        _entityId = entityId;
         _entityLength = entityLength;
     }
 
-    protected EntityBase(Guid extEntId, int entityLength, EntityBase source)
+    protected EntityBase(Guid entityId, int entityLength, EntityBase source)
     {
-        _extEntIdqqq = extEntId;
+        _entityId = entityId;
         _entityLength = entityLength;
     }
 
@@ -283,7 +283,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
     protected virtual void OnSerialize(Span<byte> target)
     {
         // write header
-        Codec_Guid_LE.WriteToSpan(target.Slice(BlockOffset, BlockLength), _extEntIdqqq);
+        Codec_Guid_LE.WriteToSpan(target.Slice(BlockOffset, BlockLength), _entityId);
     }
     public ReadOnlyMemory<byte> Serialize()
     {
