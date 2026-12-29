@@ -458,20 +458,20 @@ internal sealed class SpanReaderWriter_PackedString : SpanReaderWriter<PackedStr
         source.CopyTo(valueSpan);
     }
 }
-internal sealed class SpanReaderWriter_PackableOctets : SpanReaderWriter<IPackable<Octets>>
+internal sealed class SpanReaderWriter_PackedBinary : SpanReaderWriter<PackedBinary>
 {
-    private static readonly SpanReaderWriter_PackableOctets _instance = new();
-    public static SpanReaderWriter_PackableOctets Instance => _instance;
-    protected sealed override IPackable<Octets> OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
+    private static readonly SpanReaderWriter_PackedBinary _instance = new();
+    public static SpanReaderWriter_PackedBinary Instance => _instance;
+    protected sealed override PackedBinary OnReadFromSpan(ReadOnlySpan<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset)
     {
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
-        return new PackableOctets(valueSpan);
+        return new PackedBinary(valueSpan);
     }
 
-    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, IPackable<Octets> source)
+    protected sealed override void OnWriteToSpan(Span<byte> blockSpan, int valueOffset, int valueLength, int flagsOffset, PackedBinary source)
     {
         var valueSpan = blockSpan.Slice(valueOffset, valueLength);
-        source.Memory.Span.CopyTo(valueSpan);
+        source.CopyTo(valueSpan);
     }
 }
 public sealed class SpanReaderWriter_PackableEntity<TIntf, TImpl> : SpanReaderWriter<IPackable<TIntf>>
@@ -528,6 +528,7 @@ public static class CodecFactory
         if (typeof(T) == typeof(Octets)) return SpanReaderWriter_OptionalOctets.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
 
         if (typeof(T) == typeof(PackedString)) return SpanReaderWriter_PackedString.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+        if (typeof(T) == typeof(PackedBinary)) return SpanReaderWriter_PackedBinary.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
 
         var outerType = typeof(T);
         if (outerType.IsGenericType && !outerType.IsGenericTypeDefinition)
@@ -541,7 +542,7 @@ public static class CodecFactory
             {
                 var innerType = outerType.GetGenericArguments()[0];
                 //if (innerType == typeof(String)) return SpanReaderWriter_PackableString.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
-                if (innerType == typeof(Octets)) return SpanReaderWriter_PackableOctets.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
+                //if (innerType == typeof(Octets)) return SpanReaderWriter_PackableOctets.Instance as SpanReaderWriter<T> ?? throw new InvalidCastException($"Unsupported type: {typeof(T).FullName}");
 
                 // check is derived from IEntityBase
                 if (innerType.IsInterface && typeof(IEntityBase).IsAssignableFrom(innerType))

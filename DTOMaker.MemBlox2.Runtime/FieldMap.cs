@@ -138,7 +138,7 @@ public class FieldMap
         };
     }
 
-    private static (string?, bool, int) GetFieldLength<T>(int? fixedSize = null)
+    private static (string? error, bool isNullable, int blockSize) GetFieldLength<T>(int? fixedSize = null)
     {
         // todo? enums
 
@@ -146,8 +146,9 @@ public class FieldMap
         bool isNullable = false;
         Type innerType = outerType;
 
-        // check for packed string
+        // check for packed types
         if (outerType == typeof(PackedString)) return (null, false, 64);
+        if (outerType == typeof(PackedBinary)) return (null, false, 64);
 
         if (outerType.IsGenericType && !outerType.IsGenericTypeDefinition)
         {
@@ -158,7 +159,7 @@ public class FieldMap
             {
                 innerType = outerType.GetGenericArguments()[0];
                 //if (innerType == typeof(String)) return (null, false, 64);
-                if (innerType == typeof(Octets)) return (null, false, 64);
+                //if (innerType == typeof(Octets)) return (null, false, 64);
 
                 // check is derived from IEntityBase
                 if (innerType.IsInterface && typeof(IEntityBase).IsAssignableFrom(innerType))

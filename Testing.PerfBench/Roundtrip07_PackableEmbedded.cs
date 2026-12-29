@@ -46,12 +46,11 @@ public class Roundtrip07_PackableEmbedded
     [Benchmark]
     public async ValueTask<long> PackUnpackBinary()
     {
-        var binaryContent = await (new PackableOctets(embeddedBinary)).Pack(_dataStore, CancellationToken.None);
+        var packedBinary = await (new UnpackedBinary(embeddedBinary)).Pack(_dataStore, CancellationToken.None);
         if (_checkValues)
         {
-            var binaryContent2 = await new PackableOctets(binaryContent.Memory.Span).Unpack(_dataStore, CancellationToken.None);
-            var binaryValue2 = binaryContent2.Value;
-            if (binaryValue2 != embeddedBinary) throw new Exception("Roundtrip entity binary content != original");
+            var unpackedBinary = await packedBinary.Unpack(_dataStore, CancellationToken.None);
+            if (unpackedBinary.Value != embeddedBinary) throw new Exception("Roundtrip entity binary content != original");
         }
         return embeddedString.Length;
     }
@@ -83,10 +82,10 @@ public class Roundtrip07_PackableEmbedded
     [Benchmark]
     public async ValueTask<long> MemBlox2Binary()
     {
-        var binaryContent = await (new PackableOctets(embeddedBinary)).Pack(_dataStore, CancellationToken.None);
+        var packedBinary = await (new UnpackedBinary(embeddedBinary)).Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.MemBlox2.ExternalBinary
         {
-            BinaryContent = binaryContent,
+            BinaryContent = packedBinary,
         };
         orig.Freeze();
         var buffer = orig.Serialize();

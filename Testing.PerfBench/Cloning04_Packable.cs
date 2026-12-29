@@ -53,10 +53,10 @@ public class Cloning04_Packable
     [Benchmark]
     public async ValueTask<long> MemBlox2Binary()
     {
-        var packableBinary = await new PackableOctets(binaryValue).Pack(_dataStore, CancellationToken.None);
+        var packedBinary = await new UnpackedBinary(binaryValue).Pack(_dataStore, CancellationToken.None);
         var orig = new ModelsPackable.MemBlox2.ExternalBinary
         {
-            BinaryContent = packableBinary,
+            BinaryContent = packedBinary,
         };
         orig.Freeze();
         var copy = orig.ShallowCopy() as ModelsPackable.MemBlox2.ExternalBinary;

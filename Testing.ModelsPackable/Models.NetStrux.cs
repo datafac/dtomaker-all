@@ -101,10 +101,10 @@ public sealed partial class ExternalBinary : EntityBase, IExternalBinary, IEquat
 
     // -------------------- Field001 ----------------------------------------
     private static readonly int? Field001_Size = 64; // todo generated
-    private static readonly FieldMap Field001_Map = Field000_Map.AddField<IPackable<Octets>>("BinaryContent", Field001_Size);
-    private static readonly FieldDefn<IPackable<Octets>> Field001_Def = (FieldDefn<IPackable<Octets>>)Field001_Map.GetLastField();
+    private static readonly FieldMap Field001_Map = Field000_Map.AddField<PackedBinary>("BinaryContent", Field001_Size);
+    private static readonly FieldDefn<PackedBinary> Field001_Def = (FieldDefn<PackedBinary>)Field001_Map.GetLastField();
 
-    public IPackable<Octets> BinaryContent
+    public PackedBinary BinaryContent
     {
         get => Field001_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
         set => Field001_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
