@@ -1,9 +1,9 @@
 ﻿using DataFac.Memory;
+using DataFac.UnsafeHelpers;
+using DTOMaker.MemBlox2.Runtime;
 using DTOMaker.Models;
 using DTOMaker.Runtime;
-using DTOMaker.MemBlox2.Runtime;
 using System;
-using DataFac.UnsafeHelpers;
 
 namespace Testing.ModelsBasic.MemBlox2;
 
@@ -22,23 +22,24 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new Nothing(this);
 
-    public Nothing() : base(Registration.EntityId, TotalLength)
+    public Nothing() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
+        EnsureTypeInitialised<Nothing>(FirstMapError);
     }
-    public Nothing(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public Nothing(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
+        EnsureTypeInitialised<Nothing>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public Nothing(Nothing source) : base(Registration.EntityId, TotalLength, source)
+    public Nothing(Nothing source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Nothing), FirstMapError);
+        EnsureTypeInitialised<Nothing>(FirstMapError);
         _block = source._block;
     }
 
@@ -66,15 +67,23 @@ public sealed partial class Nothing : EntityBase, INothing, IEquatable<Nothing>,
         if (!_block.Equals(other._block)) return false;
         return true;
     }
-
     public override bool Equals(object? obj) => obj is Nothing other && Equals(other);
-    public override int GetHashCode()
+
+    private int CalcHashCode()
     {
         HashCode hasher = new();
         hasher.Add(base.GetHashCode());
         hasher.Add(typeof(Nothing));
         hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
         return hasher.ToHashCode();
+    }
+    private int? _hashCode = null;
+    public override int GetHashCode()
+    {
+        if(_hashCode.HasValue) return _hashCode.Value;
+        if (!_frozen) return CalcHashCode();
+        _hashCode = CalcHashCode();
+        return _hashCode.Value;
     }
 }
 
@@ -126,24 +135,25 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
 
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new Simple(this);
 
-    public Simple() : base(Registration.EntityId, TotalLength)
+    public Simple() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
+        EnsureTypeInitialised<Simple>(FirstMapError);
     }
-    public Simple(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public Simple(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
+        EnsureTypeInitialised<Simple>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public Simple(Simple source) : base(Registration.EntityId, TotalLength, source)
+    public Simple(Simple source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
+        EnsureTypeInitialised<Simple>(FirstMapError);
         _block = source._block;
     }
 
@@ -242,23 +252,24 @@ public sealed partial class Large : EntityBase, ILarge, IEquatable<Large>, IBina
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new Large(this);
 
-    public Large() : base(Registration.EntityId, TotalLength)
+    public Large() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
+        EnsureTypeInitialised<Large>(FirstMapError);
     }
-    public Large(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public Large(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
+        EnsureTypeInitialised<Large>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public Large(Large source) : base(Registration.EntityId, TotalLength, source)
+    public Large(Large source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Large), FirstMapError);
+        EnsureTypeInitialised<Large>(FirstMapError);
         _block = source._block;
     }
 

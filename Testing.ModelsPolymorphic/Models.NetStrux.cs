@@ -26,18 +26,18 @@ public abstract partial class NumberBase : EntityBase, INumberBase, IEquatable<N
 
     // ==================== fields end ========================================
 
-    protected NumberBase(Guid entityId, int entityLength) : base(entityId, entityLength)
+    protected NumberBase(in EntityCtorInfo ctorInfo) : base(ctorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(NumberBase), FirstMapError);
+        EnsureTypeInitialised<NumberBase>(FirstMapError);
     }
-    protected NumberBase(Guid entityId, int entityLength, ReadOnlySpan<byte> source) : base(entityId, entityLength, source)
+    protected NumberBase(in EntityCtorInfo ctorInfo, ReadOnlySpan<byte> source) : base(ctorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(NumberBase), FirstMapError);
+        EnsureTypeInitialised<NumberBase>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    protected NumberBase(Guid entityId, int entityLength, NumberBase source) : base(entityId, entityLength, source)
+    protected NumberBase(in EntityCtorInfo ctorInfo, NumberBase source) : base(ctorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(NumberBase), FirstMapError);
+        EnsureTypeInitialised<NumberBase>(FirstMapError);
         _block = source._block;
     }
 
@@ -101,23 +101,23 @@ public sealed partial class FloatNumber : NumberBase, IFloatNumber, IEquatable<F
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = NumberBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new FloatNumber(this);
 
-    public FloatNumber() : base(Registration.EntityId, TotalLength)
+    public FloatNumber() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(FloatNumber), FirstMapError);
+        EnsureTypeInitialised<FloatNumber>(FirstMapError);
     }
-    public FloatNumber(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public FloatNumber(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(FloatNumber), FirstMapError);
+        EnsureTypeInitialised<FloatNumber>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    public FloatNumber(FloatNumber source) : base(Registration.EntityId, TotalLength, source)
+    public FloatNumber(FloatNumber source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(FloatNumber), FirstMapError);
+        EnsureTypeInitialised<FloatNumber>(FirstMapError);
         _block = source._block;
     }
 
@@ -183,23 +183,23 @@ public sealed partial class WholeNumber : NumberBase, IWholeNumber, IEquatable<W
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = NumberBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new WholeNumber(this);
 
-    public WholeNumber() : base(Registration.EntityId, TotalLength)
+    public WholeNumber() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(WholeNumber), FirstMapError);
+        EnsureTypeInitialised<WholeNumber>(FirstMapError);
     }
-    public WholeNumber(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public WholeNumber(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(WholeNumber), FirstMapError);
+        EnsureTypeInitialised<WholeNumber>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    public WholeNumber(WholeNumber source) : base(Registration.EntityId, TotalLength, source)
+    public WholeNumber(WholeNumber source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(WholeNumber), FirstMapError);
+        EnsureTypeInitialised<WholeNumber>(FirstMapError);
         _block = source._block;
     }
 

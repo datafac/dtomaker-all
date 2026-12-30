@@ -34,6 +34,17 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         }
     }
 
+    protected readonly struct EntityCtorInfo
+    {
+        public readonly Guid EntityId;
+        public readonly int TotalLength;
+        public EntityCtorInfo(Guid entityId, int totalLength)
+        {
+            EntityId = entityId;
+            TotalLength = totalLength;
+        }
+    }
+
     private readonly static ConcurrentDictionary<Type, SpanReaderWriterBase> _codecsByIntfType = new ConcurrentDictionary<Type, SpanReaderWriterBase>();
     public static SpanReaderWriterBase? FindEntityCodec<T>()
     {
@@ -195,7 +206,13 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
 
     [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot set {methodName} when frozen.");
     [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowIsNotFrozenException(string? methodName) => throw new InvalidOperationException($"Cannot call {methodName} when not frozen.");
-    [MethodImpl(MethodImplOptions.NoInlining)] protected static void ThrowInvalidDataException(Type type, string message) => throw new InvalidDataException($"{type}: {message}");
+    [MethodImpl(MethodImplOptions.NoInlining)] private static void ThrowInvalidDataException(Type type, string message) => throw new InvalidDataException($"Type '{type}' not initialized: {message}");
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    protected static void EnsureTypeInitialised<T>(string? error) where T: EntityBase
+    {
+        if (error is not null) ThrowInvalidDataException(typeof(T), error);
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected void ThrowIfFrozen([CallerMemberName] string? methodName = null)
@@ -214,7 +231,7 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         return value;
     }
 
-    private volatile bool _frozen;
+    protected volatile bool _frozen;
     public bool IsFrozen() => _frozen;
     protected virtual void OnFreeze() { }
     public void Freeze()
@@ -227,8 +244,9 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
     protected abstract IEntityBase OnShallowCopy();
     public IEntityBase ShallowCopy() => OnShallowCopy();
 
-    private readonly Guid _entityId;
-    private readonly int _entityLength;
+    private readonly EntityCtorInfo _ctorInfo;
+    //private readonly Guid _entityId;
+    //private readonly int _entityLength;
     public static readonly int BlockOffset = 0;
     public static readonly int BlockLength = 16;
     public static readonly int TotalLength = BlockOffset + BlockLength;
@@ -249,23 +267,20 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
         return new Header(entityId);
     }
 
-    public Guid GetEntityId() => _entityId;
-    protected EntityBase(Guid entityId, int entityLength)
+    public Guid GetEntityId() => _ctorInfo.EntityId;
+    protected EntityBase(in EntityCtorInfo ctorInfo)
     {
-        _entityId = entityId;
-        _entityLength = entityLength;
+        _ctorInfo = ctorInfo;
     }
 
-    protected EntityBase(Guid entityId, int entityLength, ReadOnlySpan<byte> _)
+    protected EntityBase(in EntityCtorInfo ctorInfo, ReadOnlySpan<byte> _)
     {
-        _entityId = entityId;
-        _entityLength = entityLength;
+        _ctorInfo = ctorInfo;
     }
 
-    protected EntityBase(Guid entityId, int entityLength, EntityBase source)
+    protected EntityBase(in EntityCtorInfo ctorInfo, EntityBase source)
     {
-        _entityId = entityId;
-        _entityLength = entityLength;
+        _ctorInfo = ctorInfo;
     }
 
     protected virtual void OnDeserialize(ReadOnlySpan<byte> source)
@@ -283,11 +298,11 @@ public abstract class EntityBase : IEntityBase, IBinarySerializable, IEquatable<
     protected virtual void OnSerialize(Span<byte> target)
     {
         // write header
-        Codec_Guid_LE.WriteToSpan(target.Slice(BlockOffset, BlockLength), _entityId);
+        Codec_Guid_LE.WriteToSpan(target.Slice(BlockOffset, BlockLength), _ctorInfo.EntityId);
     }
     public ReadOnlyMemory<byte> Serialize()
     {
-        Memory<byte> buffer = new byte[_entityLength];
+        Memory<byte> buffer = new byte[_ctorInfo.TotalLength];
         OnSerialize(buffer.Span);
         return buffer;
     }

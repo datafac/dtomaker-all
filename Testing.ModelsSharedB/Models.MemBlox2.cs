@@ -30,18 +30,18 @@ public abstract partial class VarNumber : Variant, IVarNumber, IEquatable<VarNum
 
     // ==================== fields end ========================================
 
-    protected VarNumber(Guid entityId, int entityLength) : base(entityId, entityLength)
+    protected VarNumber(in EntityCtorInfo ctorInfo) : base(ctorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNumber), FirstMapError);
+        EnsureTypeInitialised<VarNumber>(FirstMapError);
     }
-    protected VarNumber(Guid entityId, int entityLength, ReadOnlySpan<byte> source) : base(entityId, entityLength, source)
+    protected VarNumber(in EntityCtorInfo ctorInfo, ReadOnlySpan<byte> source) : base(ctorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNumber), FirstMapError);
+        EnsureTypeInitialised<VarNumber>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    protected VarNumber(Guid entityId, int entityLength, VarNumber source) : base(entityId, entityLength, source)
+    protected VarNumber(in EntityCtorInfo ctorInfo, VarNumber source) : base(ctorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNumber), FirstMapError);
+        EnsureTypeInitialised<VarNumber>(FirstMapError);
         _block = source._block;
     }
 
@@ -107,23 +107,23 @@ public sealed partial class VarSInt64 : VarNumber, IVarSInt64, IEquatable<VarSIn
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = VarNumber.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new VarSInt64(this);
 
-    public VarSInt64() : base(Registration.EntityId, TotalLength)
+    public VarSInt64() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarSInt64), FirstMapError);
+        EnsureTypeInitialised<VarSInt64>(FirstMapError);
     }
-    public VarSInt64(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public VarSInt64(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarSInt64), FirstMapError);
+        EnsureTypeInitialised<VarSInt64>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    public VarSInt64(VarSInt64 source) : base(Registration.EntityId, TotalLength, source)
+    public VarSInt64(VarSInt64 source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarSInt64), FirstMapError);
+        EnsureTypeInitialised<VarSInt64>(FirstMapError);
         _block = source._block;
     }
 
@@ -189,23 +189,23 @@ public sealed partial class VarReal64 : VarNumber, IVarReal64, IEquatable<VarRea
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = VarNumber.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new VarReal64(this);
 
-    public VarReal64() : base(Registration.EntityId, TotalLength)
+    public VarReal64() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarReal64), FirstMapError);
+        EnsureTypeInitialised<VarReal64>(FirstMapError);
     }
-    public VarReal64(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public VarReal64(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarReal64), FirstMapError);
+        EnsureTypeInitialised<VarReal64>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    public VarReal64(VarReal64 source) : base(Registration.EntityId, TotalLength, source)
+    public VarReal64(VarReal64 source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarReal64), FirstMapError);
+        EnsureTypeInitialised<VarReal64>(FirstMapError);
         _block = source._block;
     }
 
@@ -281,24 +281,24 @@ public sealed partial class NamedValue : EntityBase, INamedValue, IEquatable<Nam
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new NamedValue(this);
 
-    public NamedValue() : base(Registration.EntityId, TotalLength)
+    public NamedValue() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(NamedValue), FirstMapError);
+        EnsureTypeInitialised<NamedValue>(FirstMapError);
     }
-    public NamedValue(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public NamedValue(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(NamedValue), FirstMapError);
+        EnsureTypeInitialised<NamedValue>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public NamedValue(NamedValue source) : base(Registration.EntityId, TotalLength, source)
+    public NamedValue(NamedValue source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(NamedValue), FirstMapError);
+        EnsureTypeInitialised<NamedValue>(FirstMapError);
         _block = source._block;
     }
 

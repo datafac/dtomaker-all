@@ -86,6 +86,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Testing.ModelsSharedB", "Te
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DTOMaker.MemBlox2.SrcGen", "DTOMaker.MemBlox2.SrcGen\DTOMaker.MemBlox2.SrcGen.csproj", "{884549BC-40CA-433B-9719-8EAF6D2F8353}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DTOMaker.MemBlox2.SrcGen.UnitTests", "DTOMaker.MemBlox2.SrcGen.UnitTests\DTOMaker.MemBlox2.SrcGen.UnitTests.csproj", "{D956F2B6-90F1-4D82-8C17-69DA5F46BEAE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -220,6 +222,10 @@ Global
 		{884549BC-40CA-433B-9719-8EAF6D2F8353}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{884549BC-40CA-433B-9719-8EAF6D2F8353}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{884549BC-40CA-433B-9719-8EAF6D2F8353}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D956F2B6-90F1-4D82-8C17-69DA5F46BEAE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D956F2B6-90F1-4D82-8C17-69DA5F46BEAE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D956F2B6-90F1-4D82-8C17-69DA5F46BEAE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D956F2B6-90F1-4D82-8C17-69DA5F46BEAE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

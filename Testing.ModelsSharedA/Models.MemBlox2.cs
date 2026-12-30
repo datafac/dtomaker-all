@@ -26,18 +26,18 @@ public abstract partial class Variant : EntityBase, IVariant, IEquatable<Variant
 
     // ==================== fields end ========================================
 
-    protected Variant(Guid entityId, int entityLength) : base(entityId, entityLength)
+    protected Variant(in EntityCtorInfo ctorInfo) : base(ctorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Variant), FirstMapError);
+        EnsureTypeInitialised<Variant>(FirstMapError);
     }
-    protected Variant(Guid entityId, int entityLength, ReadOnlySpan<byte> source) : base(entityId, entityLength, source)
+    protected Variant(in EntityCtorInfo ctorInfo, ReadOnlySpan<byte> source) : base(ctorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Variant), FirstMapError);
+        EnsureTypeInitialised<Variant>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    protected Variant(Guid entityId, int entityLength, Variant source) : base(entityId, entityLength, source)
+    protected Variant(in EntityCtorInfo ctorInfo, Variant source) : base(ctorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Variant), FirstMapError);
+        EnsureTypeInitialised<Variant>(FirstMapError);
         _block = source._block;
     }
 
@@ -90,23 +90,23 @@ public sealed partial class VarNull : Variant, IVarNull, IEquatable<VarNull>, IB
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = Variant.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new VarNull(this);
 
-    public VarNull() : base(Registration.EntityId, TotalLength)
+    public VarNull() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNull), FirstMapError);
+        EnsureTypeInitialised<VarNull>(FirstMapError);
     }
-    public VarNull(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public VarNull(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNull), FirstMapError);
+        EnsureTypeInitialised<VarNull>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    public VarNull(VarNull source) : base(Registration.EntityId, TotalLength, source)
+    public VarNull(VarNull source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarNull), FirstMapError);
+        EnsureTypeInitialised<VarNull>(FirstMapError);
         _block = source._block;
     }
 
@@ -172,23 +172,23 @@ public sealed partial class VarBool : Variant, IVarBool, IEquatable<VarBool>, IB
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = Variant.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new VarBool(this);
 
-    public VarBool() : base(Registration.EntityId, TotalLength)
+    public VarBool() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarBool), FirstMapError);
+        EnsureTypeInitialised<VarBool>(FirstMapError);
     }
-    public VarBool(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public VarBool(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarBool), FirstMapError);
+        EnsureTypeInitialised<VarBool>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
-    public VarBool(VarBool source) : base(Registration.EntityId, TotalLength, source)
+    public VarBool(VarBool source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(VarBool), FirstMapError);
+        EnsureTypeInitialised<VarBool>(FirstMapError);
         _block = source._block;
     }
 

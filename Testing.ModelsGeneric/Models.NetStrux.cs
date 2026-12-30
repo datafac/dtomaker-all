@@ -24,22 +24,21 @@ public abstract partial class CoupleBase : EntityBase, ICoupleBase, IEquatable<C
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
     // ==================== fields end ========================================
 
-    protected CoupleBase(Guid entityId, int entityLength) : base(entityId, entityLength)
+    protected CoupleBase(in EntityCtorInfo ctorInfo) : base(ctorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(CoupleBase), FirstMapError);
+        EnsureTypeInitialised<CoupleBase>(FirstMapError);
     }
-    protected CoupleBase(Guid entityId, int entityLength, ReadOnlySpan<byte> source) : base(entityId, entityLength, source)
+    protected CoupleBase(in EntityCtorInfo ctorInfo, ReadOnlySpan<byte> source) : base(ctorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(CoupleBase), FirstMapError);
+        EnsureTypeInitialised<CoupleBase>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    protected CoupleBase(Guid entityId, int entityLength, CoupleBase source) : base(entityId, entityLength, source)
+    protected CoupleBase(in EntityCtorInfo ctorInfo, CoupleBase source) : base(ctorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(CoupleBase), FirstMapError);
+        EnsureTypeInitialised<CoupleBase>(FirstMapError);
         _block = source._block;
     }
 
@@ -119,19 +118,19 @@ public abstract partial class Couple<T1, T2> : CoupleBase, ICouple<T1, T2>, IEqu
 
     // ==================== fields end ========================================
 
-    protected Couple(Guid entityId, int entityLength) : base(entityId, entityLength)
+    protected Couple(in EntityCtorInfo ctorInfo) : base(ctorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Couple<T1, T2>), FirstMapError);
+        EnsureTypeInitialised<Couple<T1, T2>>(FirstMapError);
     }
-    protected Couple(Guid entityId, int entityLength, ReadOnlySpan<byte> source) : base(entityId, entityLength, source)
+    protected Couple(in EntityCtorInfo ctorInfo, ReadOnlySpan<byte> source) : base(ctorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Couple<T1, T2>), FirstMapError);
+        EnsureTypeInitialised<Couple<T1, T2>>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    protected Couple(Guid entityId, int entityLength, Couple<T1, T2> source) : base(entityId, entityLength, source)
+    protected Couple(in EntityCtorInfo ctorInfo, Couple<T1, T2> source) : base(ctorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Couple<T1, T2>), FirstMapError);
+        EnsureTypeInitialised<Couple<T1, T2>>(FirstMapError);
         _block = source._block;
     }
 
@@ -186,24 +185,24 @@ public sealed partial class MyCoupleA : Couple<int, string>, IMyCoupleA, IEquata
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = Couple<int, string>.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new MyCoupleA(this);
 
-    public MyCoupleA() : base(Registration.EntityId, TotalLength)
+    public MyCoupleA() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
+        EnsureTypeInitialised<MyCoupleA>(FirstMapError);
     }
-    public MyCoupleA(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public MyCoupleA(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
+        EnsureTypeInitialised<MyCoupleA>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public MyCoupleA(MyCoupleA source) : base(Registration.EntityId, TotalLength, source)
+    public MyCoupleA(MyCoupleA source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleA), FirstMapError);
+        EnsureTypeInitialised<MyCoupleA>(FirstMapError);
         _block = source._block;
     }
 
@@ -269,24 +268,24 @@ public sealed partial class MyCoupleB : EntityBase, IMyCoupleB, IEquatable<MyCou
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new MyCoupleB(this);
 
-    public MyCoupleB() : base(Registration.EntityId, TotalLength)
+    public MyCoupleB() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleB), FirstMapError);
+        EnsureTypeInitialised<MyCoupleB>(FirstMapError);
     }
-    public MyCoupleB(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public MyCoupleB(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleB), FirstMapError);
+        EnsureTypeInitialised<MyCoupleB>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public MyCoupleB(MyCoupleB source) : base(Registration.EntityId, TotalLength, source)
+    public MyCoupleB(MyCoupleB source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(MyCoupleB), FirstMapError);
+        EnsureTypeInitialised<MyCoupleB>(FirstMapError);
         _block = source._block;
     }
 

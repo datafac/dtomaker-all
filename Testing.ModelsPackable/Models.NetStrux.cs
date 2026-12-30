@@ -33,24 +33,24 @@ public sealed partial class ExternalString : EntityBase, IExternalString, IEquat
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new ExternalString(this);
 
-    public ExternalString() : base(Registration.EntityId, TotalLength)
+    public ExternalString() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalString), FirstMapError);
+        EnsureTypeInitialised<ExternalString>(FirstMapError);
     }
-    public ExternalString(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public ExternalString(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalString), FirstMapError);
+        EnsureTypeInitialised<ExternalString>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public ExternalString(ExternalString source) : base(Registration.EntityId, TotalLength, source)
+    public ExternalString(ExternalString source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalString), FirstMapError);
+        EnsureTypeInitialised<ExternalString>(FirstMapError);
         _block = source._block;
     }
 
@@ -116,24 +116,24 @@ public sealed partial class ExternalBinary : EntityBase, IExternalBinary, IEquat
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new ExternalBinary(this);
 
-    public ExternalBinary() : base(Registration.EntityId, TotalLength)
+    public ExternalBinary() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalBinary), FirstMapError);
+        EnsureTypeInitialised<ExternalBinary>(FirstMapError);
     }
-    public ExternalBinary(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public ExternalBinary(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalBinary), FirstMapError);
+        EnsureTypeInitialised<ExternalBinary>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public ExternalBinary(ExternalBinary source) : base(Registration.EntityId, TotalLength, source)
+    public ExternalBinary(ExternalBinary source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalBinary), FirstMapError);
+        EnsureTypeInitialised<ExternalBinary>(FirstMapError);
         _block = source._block;
     }
 
@@ -221,24 +221,24 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new Simple(this);
 
-    public Simple() : base(Registration.EntityId, TotalLength)
+    public Simple() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
+        EnsureTypeInitialised<Simple>(FirstMapError);
     }
-    public Simple(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public Simple(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
+        EnsureTypeInitialised<Simple>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public Simple(Simple source) : base(Registration.EntityId, TotalLength, source)
+    public Simple(Simple source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(Simple), FirstMapError);
+        EnsureTypeInitialised<Simple>(FirstMapError);
         _block = source._block;
     }
 
@@ -304,24 +304,24 @@ public sealed partial class ExternalEntity : EntityBase, IExternalEntity, IEquat
     public new static readonly int BlockLength = Field999_Map.BlockSize;
     public new static readonly int BlockOffset = EntityBase.TotalLength;
     public new static readonly int TotalLength = BlockOffset + BlockLength;
-
+    private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
 
     protected override IEntityBase OnShallowCopy() => new ExternalEntity(this);
 
-    public ExternalEntity() : base(Registration.EntityId, TotalLength)
+    public ExternalEntity() : base(CtorInfo)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalEntity), FirstMapError);
+        EnsureTypeInitialised<ExternalEntity>(FirstMapError);
     }
-    public ExternalEntity(ReadOnlySpan<byte> source) : base(Registration.EntityId, TotalLength, source)
+    public ExternalEntity(ReadOnlySpan<byte> source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalEntity), FirstMapError);
+        EnsureTypeInitialised<ExternalEntity>(FirstMapError);
         _block.TryRead(source.Slice(BlockOffset, BlockLength));
     }
 
-    public ExternalEntity(ExternalEntity source) : base(Registration.EntityId, TotalLength, source)
+    public ExternalEntity(ExternalEntity source) : base(CtorInfo, source)
     {
-        if (FirstMapError is not null) ThrowInvalidDataException(typeof(ExternalEntity), FirstMapError);
+        EnsureTypeInitialised<ExternalEntity>(FirstMapError);
         _block = source._block;
     }
 
