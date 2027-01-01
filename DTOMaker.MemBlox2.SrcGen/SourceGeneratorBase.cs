@@ -275,7 +275,8 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
         TypeFullName? baseTFN = baseIntf is not null ? new TypeFullName(baseIntf, srcGenParams.ImplSpaceSuffix) : null;
         var result = new ParsedEntity(location, new TypeFullName(intfSymbol, srcGenParams.ImplSpaceSuffix), entityId, baseTFN, diagnostics)
         {
-            BlockSize = blockSize,
+            ClassModifier = ClassModifier.Open, // todo get from [Entity] attribute
+            BlockSizeqqq = blockSize,
         };
 
         return result;
@@ -392,7 +393,8 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
             Diagnostics = newDiagnostics.Count > 0
                 ? new EquatableArray<Diagnostic>(entity.Diagnostics.Concat(newDiagnostics))
                 : entity.Diagnostics,
-            BlockSize = entity.BlockSize,
+            ClassModifier = entity.ClassModifier,
+            BlockSizeqqq = entity.BlockSizeqqq,
         };
 
         return result;
@@ -422,7 +424,8 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
             Diagnostics = newDiagnostics.Count > 0
                 ? new EquatableArray<Diagnostic>(entity.Diagnostics.Concat(newDiagnostics))
                 : entity.Diagnostics,
-            BlockSize = entity.BlockSize,
+            ClassModifier = entity.ClassModifier,
+            BlockSizeqqq = entity.BlockSizeqqq,
         };
     }
 
@@ -461,8 +464,9 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
             BaseEntity = baseEntity,
             DerivedEntities = new EquatableArray<Phase2Entity>(derivedEntities.OrderBy(e => e.TFN.Intf.FullName)),
             Diagnostics = entity.Diagnostics,
-            BlockSize = entity.BlockSize,
-            BlockTypeName = GetBlockTypeName(entity.BlockSize),
+            ClassModifier = entity.ClassModifier,
+            BlockSizeqqq = entity.BlockSizeqqq,
+            BlockTypeName = GetBlockTypeName(entity.BlockSizeqqq),
         };
 
         return result;

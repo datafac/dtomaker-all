@@ -12,9 +12,10 @@ using DTOMaker.Models;
 using DTOMaker.Runtime;
 using System;
 
-namespace MyOrg.Models.MemBlox2;
+namespace MyOrg.Models.MemBlox2
+{
 
-public sealed partial class MyDTO : DTOMaker.MemBlox2.Runtime.EntityBase, IMyDTO, IEquatable<MyDTO>, IBinarySerializable<MyDTO>
+public  partial class MyDTO : DTOMaker.MemBlox2.Runtime.EntityBase, IMyDTO, IEquatable<MyDTO>, IBinarySerializable<MyDTO>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<IMyDTO, MyDTO>();
     private static readonly EntityRegistration Registration = GetRegistration<IMyDTO>();
@@ -48,6 +49,20 @@ public sealed partial class MyDTO : DTOMaker.MemBlox2.Runtime.EntityBase, IMyDTO
     private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
     // ==================== fields end ========================================
     protected override IEntityBase OnShallowCopy() => new MyDTO(this);
+    protected MyDTO(EntityCtorInfo ctorInfo) : base(ctorInfo)
+    {
+        EnsureTypeInitialised<MyDTO>(FirstMapError);
+    }
+    protected MyDTO(EntityCtorInfo ctorInfo, ReadOnlySpan<byte> source) : base(ctorInfo, source)
+    {
+        EnsureTypeInitialised<MyDTO>(FirstMapError);
+        _block.TryRead(source.Slice(BlockOffset, BlockLength));
+    }
+    protected MyDTO(EntityCtorInfo ctorInfo, MyDTO source) : base(ctorInfo, source)
+    {
+        EnsureTypeInitialised<MyDTO>(FirstMapError);
+        _block = source._block;
+    }
     public MyDTO() : base(CtorInfo)
     {
         EnsureTypeInitialised<MyDTO>(FirstMapError);
@@ -107,4 +122,5 @@ public sealed partial class MyDTO : DTOMaker.MemBlox2.Runtime.EntityBase, IMyDTO
         _hashCode = CalcHashCode();
         return _hashCode.Value;
     }
+}
 }

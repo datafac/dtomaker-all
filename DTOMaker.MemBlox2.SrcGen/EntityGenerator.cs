@@ -22,9 +22,10 @@ public sealed class EntityGenerator : EntityGeneratorBase
         using DTOMaker.Runtime;
         using System;
 
-        namespace T_ImplNameSpace_;
+        namespace T_ImplNameSpace_
+        {
 
-        public sealed partial class T_EntityImplName_ : T_BaseImplNameSpace_.T_BaseImplName_, T_EntityIntfName_, IEquatable<T_EntityImplName_>, IBinarySerializable<T_EntityImplName_>
+        public T_ClassModifier_ partial class T_EntityImplName_ : T_BaseImplNameSpace_.T_BaseImplName_, T_EntityIntfName_, IEquatable<T_EntityImplName_>, IBinarySerializable<T_EntityImplName_>
         {
             private static readonly string? RegistrationError = RegisterConcreteEntity<T_EntityIntfName_, T_EntityImplName_>();
             private static readonly EntityRegistration Registration = GetRegistration<T_EntityIntfName_>();
@@ -57,6 +58,20 @@ public sealed class EntityGenerator : EntityGeneratorBase
             private static readonly EntityCtorInfo CtorInfo = new EntityCtorInfo(Registration.EntityId, TotalLength);
             // ==================== fields end ========================================
             protected override IEntityBase OnShallowCopy() => new T_EntityImplName_(this);
+            protected T_EntityImplName_(EntityCtorInfo ctorInfo) : base(ctorInfo)
+            {
+                EnsureTypeInitialised<T_EntityImplName_>(FirstMapError);
+            }
+            protected T_EntityImplName_(EntityCtorInfo ctorInfo, ReadOnlySpan<byte> source) : base(ctorInfo, source)
+            {
+                EnsureTypeInitialised<T_EntityImplName_>(FirstMapError);
+                _block.TryRead(source.Slice(BlockOffset, BlockLength));
+            }
+            protected T_EntityImplName_(EntityCtorInfo ctorInfo, T_EntityImplName_ source) : base(ctorInfo, source)
+            {
+                EnsureTypeInitialised<T_EntityImplName_>(FirstMapError);
+                _block = source._block;
+            }
             public T_EntityImplName_() : base(CtorInfo)
             {
                 EnsureTypeInitialised<T_EntityImplName_>(FirstMapError);
@@ -116,6 +131,7 @@ public sealed class EntityGenerator : EntityGeneratorBase
                 _hashCode = CalcHashCode();
                 return _hashCode.Value;
             }
+        }
         }
         """;
 

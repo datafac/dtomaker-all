@@ -7,6 +7,13 @@ using System.Text;
 
 namespace DTOMaker.MemBlox2.SrcGen;
 
+public enum ClassModifier
+{
+    Open = 0,
+    Abstract,
+    Sealed,
+}
+
 public abstract class EntityGeneratorBase
 {
     private readonly StringBuilder _builder = new StringBuilder();
@@ -122,6 +129,17 @@ public abstract class EntityGeneratorBase
         return _tokenStack.NewScope(tokens);
     }
 
+    private static string GetClassModifier(ClassModifier classModifier)
+    {
+        return classModifier switch
+        {
+            ClassModifier.Open => "",
+            ClassModifier.Abstract => "abstract",
+            ClassModifier.Sealed => "sealed",
+            _ => $"{classModifier}"
+        };
+    }
+
     protected IDisposable NewScope(Phase2Entity entity)
     {
         string implSpaceSuffix = entity.TFN.Impl.Space.Split('.').LastOrDefault() ?? "Generated";
@@ -129,8 +147,10 @@ public abstract class EntityGeneratorBase
         string baseImplName = entity.BaseEntity?.TFN.Impl.Name ?? SpecialName.RuntimeBaseImplName;
         string entityId = entity.EntityId.ToString("D");
         string entityIdConst = '"' + entityId + '"';
+        string classModifier = GetClassModifier(entity.ClassModifier);
         var tokens = new Dictionary<string, object?>()
         {
+            ["ClassModifier"] = classModifier,
             ["IntfNameSpace"] = entity.TFN.Intf.Space,
             ["EntityIntfName"] = entity.TFN.Intf.Name,
             ["ImplNameSpace"] = entity.TFN.Impl.Space,
@@ -142,7 +162,7 @@ public abstract class EntityGeneratorBase
             ["BaseIntfName"] = entity.BaseEntity?.TFN.Intf.Name ?? SpecialName.RuntimeBaseIntfName,
             ["BaseImplNameSpace"] = baseImplNameSpace,
             ["BaseImplName"] = baseImplName,
-            ["BlockSize"] = entity.BlockSize,
+            ["BlockSize"] = entity.BlockSizeqqq,
         };
         if (entity.DerivedEntities.Count == 0)
         {
@@ -170,8 +190,10 @@ public abstract class EntityGeneratorBase
         string baseImplName = entity.BaseEntity?.TFN.Impl.Name ?? SpecialName.RuntimeBaseImplName;
         string entityId = entity.EntityId.ToString("D");
         string entityIdConst = '"' + entityId + '"';
+        string classModifier = GetClassModifier(entity.ClassModifier);
         var tokens = new Dictionary<string, object?>()
         {
+            ["ClassModifier"] = classModifier,
             ["IntfNameSpace"] = entity.TFN.Intf.Space,
             ["EntityIntfName"] = entity.TFN.Intf.Name,
             ["ImplNameSpace"] = entity.TFN.Impl.Space,
@@ -183,7 +205,7 @@ public abstract class EntityGeneratorBase
             ["BaseIntfName"] = entity.BaseEntity?.TFN.Intf.Name ?? SpecialName.RuntimeBaseIntfName,
             ["BaseImplNameSpace"] = baseImplNameSpace,
             ["BaseImplName"] = baseImplName,
-            ["BlockSize"] = entity.BlockSize,
+            ["BlockSize"] = entity.BlockSizeqqq,
             ["BlockTypeName"] = entity.BlockTypeName,
             ["LastMemberSequenceD3"] = entity.Members.Count.ToString("D3"),
         };

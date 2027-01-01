@@ -12,7 +12,8 @@ public record class Phase2Entity
     public Phase1Entity? BaseEntity { get; init; }
     public EquatableArray<Phase1Entity> DerivedEntities { get; init; } = EquatableArray<Phase1Entity>.Empty;
     public EquatableArray<Diagnostic> Diagnostics { get; init; } = EquatableArray<Diagnostic>.Empty;
-    public int BlockSize { get; init; }
+    public ClassModifier ClassModifier { get; init; }
+    public int BlockSizeqqq { get; init; }
 
     public override string ToString() => $"{TFN} [{EntityId:D}] ({Members.Count} members)";
 
