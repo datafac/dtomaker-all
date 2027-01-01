@@ -100,24 +100,20 @@ public sealed partial class Simple : EntityBase, ISimple, IEquatable<Simple>, IB
     private static readonly int? Field001_Size = null; // todo generated
     private static readonly FieldMap Field001_Map = Field000_Map.AddField<Int64>("Field1", Field001_Size);
     private static readonly FieldDefn<Int64> Field001_Def = (FieldDefn<Int64>)Field001_Map.GetLastField();
-
     public Int64 Field1
     {
         get => Field001_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
         set => Field001_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
     }
-
     // -------------------- Field002 ----------------------------------------
     private static readonly int? Field002_Size = null; // todo generated
     private static readonly FieldMap Field002_Map = Field001_Map.AddField<Int64?>("Field2", Field002_Size);
     private static readonly FieldDefn<Int64?> Field002_Def = (FieldDefn<Int64?>)Field002_Map.GetLastField();
-
     public Int64? Field2
     {
         get => Field002_Def.ReadFromSpan(BlockHelper.AsReadOnlySpan(ref _block));
         set => Field002_Def.WriteToSpan(BlockHelper.AsWritableSpan(ref _block), IfNotFrozen(value));
     }
-
     // -------------------- Field003 ----------------------------------------
     private static readonly int? Field003_Size = 32; // todo generated
     private static readonly FieldMap Field003_Map = Field002_Map.AddField<String?>("Field3", Field003_Size);

@@ -87,9 +87,9 @@ public abstract class EntityGeneratorBase
     {
         return _tokenStack.NewScope(tokens);
     }
-    protected IDisposable NewScope(OutputEntity entity, OutputMember member)
+    protected IDisposable NewScope(OutputMember member)
     {
-        string memberJsonName = member.FieldJsonName ?? $"_f{entity.ClassHeight:D2}_{member.Sequence:D3}";
+        //string memberJsonName = member.FieldJsonName ?? $"_f{entity.ClassHeight:D2}_{member.Sequence:D3}";
         ILanguage language = _parameters.Language;
         var tokens = new Dictionary<string, object?>
         {
@@ -100,20 +100,22 @@ public abstract class EntityGeneratorBase
             ["MemberTypeIntfName"] = member.MemberType.ShortIntfName,
             ["MemberTypeIntfSpace"] = member.MemberType.IntfNameSpace,
             ["MemberTypeImplSpace"] = member.MemberType.ImplNameSpace,
-            ["MemberSequence"] = member.Sequence,
+            ["MemberThisSequence"] = member.Sequence,
+            ["MemberThisSequenceD3"] = member.Sequence.ToString("D3"),
+            ["MemberLastSequenceD3"] = (member.Sequence - 1).ToString("D3"),
             ["MemberName"] = member.Name,
-            ["MemberJsonName"] = memberJsonName,
+            //["MemberJsonName"] = memberJsonName,
         };
-        tokens["MemberName"] = member.Name;
-        tokens["MemberJsonName"] = memberJsonName;
-        tokens["MemberSequence"] = member.Sequence;
+        //tokens["MemberName"] = member.Name;
+        //tokens["MemberJsonName"] = memberJsonName;
+        //tokens["MemberThisSequence"] = member.Sequence;
 
         string memberType = member.MemberType.ShortImplName;
         tokens["MemberType"] = memberType;
 
         // ---------- MemBlox2 tokens ----------
         tokens["IsBigEndian"] = member.IsBigEndian;
-        tokens["MemberSequenceR4"] = member.Sequence.ToString().PadLeft(4);
+        tokens["MemberThisSequenceR4"] = member.Sequence.ToString().PadLeft(4);
         tokens["MemberBELE"] = member.IsBigEndian ? "BE" : "LE";
         tokens["MemberTypeL7"] = memberType.PadRight(7);
 
@@ -181,7 +183,9 @@ public abstract class EntityGeneratorBase
             ["BaseIntfName"] = entity.BaseEntity?.TFN.Intf.Name ?? SpecialName.RuntimeBaseIntfName,
             ["BaseImplNameSpace"] = baseImplNameSpace,
             ["BaseImplName"] = baseImplName,
-            ["BlockSize"] = entity.BlockSize,
+            ["BlockSize"] = entity.BlockSizeqqq,
+            ["BlockTypeName"] = entity.BlockTypeName,
+            ["LastMemberSequenceD3"] = entity.Members.Count.ToString("D3"),
         };
         if (entity.DerivedEntities.Count == 0)
         {

@@ -117,7 +117,8 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
 
         string fullname = propSymbol.ToString();
 
-        TypeFullName tfn = GetTypeInfo(propSymbol.Type, srcGenParams.ImplSpaceSuffix);
+        //old TypeFullName tfn = GetTypeInfo(propSymbol.Type, srcGenParams.ImplSpaceSuffix);
+        TypeFullName tfn = new TypeFullName(propSymbol.Type, srcGenParams.ImplSpaceSuffix);
 
         // Get the namespace the enum is declared in, if any
         int sequence = 0;
@@ -198,7 +199,7 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
         return result;
     }
 
-    private static TypeFullName GetTypeInfo(ITypeSymbol typeSymbol, string implSpaceSuffix)
+    private static TypeFullName GetTypeInfoOld(ITypeSymbol typeSymbol, string implSpaceSuffix)
     {
         TypeFullName tfn = new TypeFullName(typeSymbol, implSpaceSuffix);
         if (typeSymbol is INamedTypeSymbol namedTypeSymbol)
@@ -424,6 +425,27 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
         };
     }
 
+    private static string GetBlockTypeName(int minBlockSize)
+    {
+        if (minBlockSize <= 0) return "BlockB000";
+        if (minBlockSize <= 1) return "BlockB001";
+        if (minBlockSize <= 2) return "BlockB002";
+        if (minBlockSize <= 4) return "BlockB004";
+        if (minBlockSize <= 8) return "BlockB008";
+        if (minBlockSize <= 16) return "BlockB016";
+        if (minBlockSize <= 32) return "BlockB032";
+        if (minBlockSize <= 64) return "BlockB064";
+        if (minBlockSize <= 128) return "BlockB128";
+        if (minBlockSize <= 256) return "BlockB256";
+        if (minBlockSize <= 512) return "BlockB512";
+        if (minBlockSize <= 1024) return "BlockK001";
+        if (minBlockSize <= 2048) return "BlockK002";
+        if (minBlockSize <= 4096) return "BlockK004";
+        if (minBlockSize <= 8192) return "BlockK008";
+        // todo? sizes > 8192?
+        return "BlockK008";
+    }
+
     public OutputEntity ResolveEntities2(Phase2Entity entity, ImmutableArray<Phase2Entity> allEnts)
     {
         var baseEntity = allEnts.FirstOrDefault(e => e.TFN == entity.BaseEntity?.TFN);
@@ -438,7 +460,8 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
             BaseEntity = baseEntity,
             DerivedEntities = new EquatableArray<Phase2Entity>(derivedEntities.OrderBy(e => e.TFN.Intf.FullName)),
             Diagnostics = entity.Diagnostics,
-            BlockSize = entity.BlockSize,
+            BlockSizeqqq = entity.BlockSize,
+            BlockTypeName = GetBlockTypeName(entity.BlockSize),
         };
 
         return result;
