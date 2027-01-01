@@ -7,13 +7,6 @@ using System.Text;
 
 namespace DTOMaker.MemBlox2.SrcGen;
 
-public enum ClassModifier
-{
-    Open = 0,
-    Abstract,
-    Sealed,
-}
-
 public abstract class EntityGeneratorBase
 {
     private readonly StringBuilder _builder = new StringBuilder();
@@ -129,7 +122,7 @@ public abstract class EntityGeneratorBase
         return _tokenStack.NewScope(tokens);
     }
 
-    private static string GetClassModifier(ClassModifier classModifier)
+    private static string GetClassModifier(int classModifier)
     {
         return classModifier switch
         {

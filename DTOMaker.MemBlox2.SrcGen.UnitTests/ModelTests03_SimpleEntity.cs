@@ -16,7 +16,7 @@ public class ModelTests03_SimpleEntity
         using DTOMaker.Models;
         namespace MyOrg.Models
         {
-            [Entity("95a03c1e-bdab-44a5-80e6-92be4bb4889f", 16)]
+            [Entity("95a03c1e-bdab-44a5-80e6-92be4bb4889f", 16, ClassModifier.Sealed)]
             public interface IMyDTO : IEntityBase
             {
                 [Member(1)] long Field1 { get; set; }

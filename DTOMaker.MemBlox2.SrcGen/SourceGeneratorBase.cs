@@ -237,6 +237,7 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
 
         // Get the namespace the enum is declared in, if any
         Guid entityId = Guid.Empty;
+        int classModifier = ClassModifier.Open;
         int blockSize = 0;
 
         // Loop through all of the attributes on the interface
@@ -249,9 +250,10 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
                 case EntityAttribute:
                     // get entity id and layout algo
                     diagnostic =
-                        CheckAttributeArguments(attributeData, location, 2)
+                        CheckAttributeArguments(attributeData, location, 3)
                         ?? TryGetAttributeArgumentValue<Guid>(attributeData, location, 0, false, (x) => { entityId = x; }, (s) => Guid.TryParse(s, out var eeid) ? eeid : Guid.Empty)
                         ?? TryGetAttributeArgumentValue<int>(attributeData, location, 1, false, (x) => { blockSize = x; })
+                        ?? TryGetAttributeArgumentValue<int>(attributeData, location, 2, false, (x) => { classModifier = x; })
                         ;
                     break;
                 default:
@@ -275,7 +277,7 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
         TypeFullName? baseTFN = baseIntf is not null ? new TypeFullName(baseIntf, srcGenParams.ImplSpaceSuffix) : null;
         var result = new ParsedEntity(location, new TypeFullName(intfSymbol, srcGenParams.ImplSpaceSuffix), entityId, baseTFN, diagnostics)
         {
-            ClassModifier = ClassModifier.Open, // todo get from [Entity] attribute
+            ClassModifier = classModifier,
             BlockSizeqqq = blockSize,
         };
 

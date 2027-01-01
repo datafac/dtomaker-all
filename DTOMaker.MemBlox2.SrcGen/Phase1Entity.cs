@@ -12,7 +12,7 @@ public record class Phase1Entity
     public EquatableArray<OutputMember> Members { get; init; } = EquatableArray<OutputMember>.Empty;
     public TypeFullName? BaseTFN { get; init; }
     public EquatableArray<Diagnostic> Diagnostics { get; init; } = EquatableArray<Diagnostic>.Empty;
-    public ClassModifier ClassModifier { get; init; }
+    public int ClassModifier { get; init; }
     public int BlockSizeqqq { get; init; }
 
     public override string ToString() => $"{TFN} [{EntityId:D}] ({Members.Count} members)";

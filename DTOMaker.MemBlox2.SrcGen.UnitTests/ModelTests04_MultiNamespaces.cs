@@ -14,14 +14,14 @@ public class ModelTests04_MultiNamespaces
         using DTOMaker.Models;
         namespace MyOrg.Models1
         {
-            [Entity("64a396f7-67f5-4c60-b33d-f907cc67b5d5")]
+            [Entity("64a396f7-67f5-4c60-b33d-f907cc67b5d5", 0, ClassModifier.Sealed)]
             public interface IMyDTO : IEntityBase
             {
             }
         }
         namespace MyOrg.Models2
         {
-            [Entity("f36ceadd-987e-4f36-9dec-e565a28a753f")]
+            [Entity("f36ceadd-987e-4f36-9dec-e565a28a753f", 0, ClassModifier.Sealed)]
             public interface IMyDTO : IEntityBase
             {
             }

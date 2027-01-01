@@ -12,7 +12,8 @@ public record class OutputEntity
     public Phase2Entity? BaseEntity { get; init; }
     public EquatableArray<Phase2Entity> DerivedEntities { get; init; } = EquatableArray<Phase2Entity>.Empty;
     public EquatableArray<Diagnostic> Diagnostics { get; init; } = EquatableArray<Diagnostic>.Empty;
-    public ClassModifier ClassModifier { get; init; }
+    public int ClassModifier { get; init; }
+
     /// <summary>
     /// The MemBlox2 entity block length in bytes.
     /// </summary>

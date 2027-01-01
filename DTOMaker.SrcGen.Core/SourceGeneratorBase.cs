@@ -293,6 +293,7 @@ namespace DTOMaker.SrcGen.Core
             // Get the namespace the enum is declared in, if any
             Guid entityId = Guid.Empty;
             int blockLength = 0;
+            int classModifier = 0;
 
             // Loop through all of the attributes on the interface
             foreach (AttributeData attributeData in intfSymbol.GetAttributes())
@@ -304,9 +305,10 @@ namespace DTOMaker.SrcGen.Core
                     case EntityAttribute:
                         // get entity id and layout algo
                         diagnostic =
-                            CheckAttributeArguments(attributeData, location, 2)
+                            CheckAttributeArguments(attributeData, location, 3)
                             ?? TryGetAttributeArgumentValue<Guid>(attributeData, location, 0, false, (x) => { entityId = x; }, (s) => Guid.TryParse(s, out var eeid) ? eeid : Guid.Empty)
                             ?? TryGetAttributeArgumentValue<int>(attributeData, location, 1, false, (x) => { blockLength = x; })
+                            ?? TryGetAttributeArgumentValue<int>(attributeData, location, 2, false, (x) => { classModifier = x; })
                             ;
                         break;
                     default:

@@ -14,14 +14,14 @@ public class ModelTests05_DerivedEntities
         using DTOMaker.Models;
         namespace MyOrg.Models1
         {
-            [Entity("61b7c1e2-c045-4bb3-b1e5-e34619975600")]
+            [Entity("61b7c1e2-c045-4bb3-b1e5-e34619975600", 0, ClassModifier.Abstract)]
             public interface IMyDTO1 : IEntityBase
             {
             }
         }
         namespace MyOrg.Models2
         {
-            [Entity("033a9281-3114-46c5-9212-ade35454e142")]
+            [Entity("033a9281-3114-46c5-9212-ade35454e142", 0, ClassModifier.Sealed)]
             public interface IMyDTO2 : MyOrg.Models1.IMyDTO1
             {
             }
