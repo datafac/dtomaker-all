@@ -12,7 +12,7 @@ using DTOMaker.Models;
 using DTOMaker.Runtime;
 using System;
 
-namespace MyOrg.Models1.MemBlox2;
+namespace MyOrg.Models2.MemBlox2;
 
 public sealed partial class MyDTO : EntityBase, IMyDTO, IEquatable<MyDTO>, IBinarySerializable<MyDTO>
 {
