@@ -14,7 +14,7 @@ using System;
 
 namespace MyOrg.Models1.MemBlox2;
 
-public sealed partial class MyDTO : EntityBase, IMyDTO, IEquatable<MyDTO>, IBinarySerializable<MyDTO>
+public sealed partial class MyDTO : DTOMaker.Runtime.MemBlox2.EntityBase, IMyDTO, IEquatable<MyDTO>, IBinarySerializable<MyDTO>
 {
     private static readonly string? RegistrationError = RegisterConcreteEntity<IMyDTO, MyDTO>();
     private static readonly EntityRegistration Registration = GetRegistration<IMyDTO>();

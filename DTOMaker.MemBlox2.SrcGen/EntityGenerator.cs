@@ -24,7 +24,7 @@ public sealed class EntityGenerator : EntityGeneratorBase
 
         namespace T_ImplNameSpace_;
 
-        public sealed partial class T_EntityImplName_ : EntityBase, T_EntityIntfName_, IEquatable<T_EntityImplName_>, IBinarySerializable<T_EntityImplName_>
+        public sealed partial class T_EntityImplName_ : T_BaseImplNameSpace_.T_BaseImplName_, T_EntityIntfName_, IEquatable<T_EntityImplName_>, IBinarySerializable<T_EntityImplName_>
         {
             private static readonly string? RegistrationError = RegisterConcreteEntity<T_EntityIntfName_, T_EntityImplName_>();
             private static readonly EntityRegistration Registration = GetRegistration<T_EntityIntfName_>();
