@@ -99,7 +99,13 @@ public sealed class EntityGenerator : EntityGeneratorBase
                 HashCode hasher = new();
                 hasher.Add(base.GetHashCode());
                 hasher.Add(typeof(T_EntityImplName_));
+        #if NET6_0_OR_GREATER
                 hasher.AddBytes(BlockHelper.AsReadOnlySpan(ref _block));
+        #else
+                var span = BlockHelper.AsReadOnlySpan(ref _block);
+                for (int i = 0; i < span.Length; i++)
+                    hasher.Add(span[i]);
+        #endif
                 return hasher.ToHashCode();
             }
             private int? _hashCode = null;

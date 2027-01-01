@@ -88,6 +88,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DTOMaker.MemBlox2.SrcGen", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DTOMaker.MemBlox2.SrcGen.UnitTests", "DTOMaker.MemBlox2.SrcGen.UnitTests\DTOMaker.MemBlox2.SrcGen.UnitTests.csproj", "{D956F2B6-90F1-4D82-8C17-69DA5F46BEAE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sandbox", "Sandbox\Sandbox.csproj", "{2DA08EFE-5020-4B18-9A79-1E94B6AA8330}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -226,6 +228,10 @@ Global
 		{D956F2B6-90F1-4D82-8C17-69DA5F46BEAE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D956F2B6-90F1-4D82-8C17-69DA5F46BEAE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D956F2B6-90F1-4D82-8C17-69DA5F46BEAE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2DA08EFE-5020-4B18-9A79-1E94B6AA8330}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2DA08EFE-5020-4B18-9A79-1E94B6AA8330}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2DA08EFE-5020-4B18-9A79-1E94B6AA8330}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2DA08EFE-5020-4B18-9A79-1E94B6AA8330}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

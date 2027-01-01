@@ -125,7 +125,7 @@ public abstract class EntityGeneratorBase
     protected IDisposable NewScope(Phase2Entity entity)
     {
         string implSpaceSuffix = entity.TFN.Impl.Space.Split('.').LastOrDefault() ?? "Generated";
-        string baseImplNameSpace = entity.BaseEntity?.TFN.Impl.Space ?? $"{SpecialName.RuntimeBaseImplSpace}.{implSpaceSuffix}";
+        string baseImplNameSpace = entity.BaseEntity?.TFN.Impl.Space ?? $"{SpecialName.RuntimeBaseImplSpace}";
         string baseImplName = entity.BaseEntity?.TFN.Impl.Name ?? SpecialName.RuntimeBaseImplName;
         string entityId = entity.EntityId.ToString("D");
         string entityIdConst = '"' + entityId + '"';
@@ -166,7 +166,7 @@ public abstract class EntityGeneratorBase
     protected IDisposable NewScope(OutputEntity entity)
     {
         string implSpaceSuffix = entity.TFN.Impl.Space.Split('.').LastOrDefault() ?? "Generated";
-        string baseImplNameSpace = entity.BaseEntity?.TFN.Impl.Space ?? $"{SpecialName.RuntimeBaseImplSpace}.{implSpaceSuffix}";
+        string baseImplNameSpace = entity.BaseEntity?.TFN.Impl.Space ?? $"{SpecialName.RuntimeBaseImplSpace}";
         string baseImplName = entity.BaseEntity?.TFN.Impl.Name ?? SpecialName.RuntimeBaseImplName;
         string entityId = entity.EntityId.ToString("D");
         string entityIdConst = '"' + entityId + '"';
