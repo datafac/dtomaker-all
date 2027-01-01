@@ -17,7 +17,7 @@ public record class OutputEntity
     /// <summary>
     /// The MemBlox2 entity block length in bytes.
     /// </summary>
-    public int BlockSizeqqq { get; init; }
+    public int BlockSize { get; init; }
     public string BlockTypeName { get; init; } = "BlockBnnn";
 
     public override string ToString() => $"{TFN} [{EntityId:D}] ({Members.Count} members)";

@@ -12,7 +12,7 @@ public record class ParsedEntity
     public TypeFullName? BaseTFN { get; init; } = null;
     public EquatableArray<Diagnostic> Diagnostics { get; init; } = EquatableArray<Diagnostic>.Empty;
     public int ClassModifier { get; init; }
-    public int BlockSizeqqq { get; init; }
+    public int BlockSize { get; init; }
 
     public ParsedEntity(Location location, TypeFullName tfn, Guid entityId, TypeFullName? baseTFN, IEnumerable<Diagnostic> diagnostics)
     {
