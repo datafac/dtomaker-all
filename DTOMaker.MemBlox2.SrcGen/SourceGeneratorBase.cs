@@ -460,7 +460,7 @@ public abstract class SourceGeneratorBase : IIncrementalGenerator
             BaseEntity = baseEntity,
             DerivedEntities = new EquatableArray<Phase2Entity>(derivedEntities.OrderBy(e => e.TFN.Intf.FullName)),
             Diagnostics = entity.Diagnostics,
-            BlockSizeqqq = entity.BlockSize,
+            BlockSize = entity.BlockSize,
             BlockTypeName = GetBlockTypeName(entity.BlockSize),
         };
 

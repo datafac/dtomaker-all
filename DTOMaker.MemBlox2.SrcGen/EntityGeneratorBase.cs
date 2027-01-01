@@ -183,7 +183,7 @@ public abstract class EntityGeneratorBase
             ["BaseIntfName"] = entity.BaseEntity?.TFN.Intf.Name ?? SpecialName.RuntimeBaseIntfName,
             ["BaseImplNameSpace"] = baseImplNameSpace,
             ["BaseImplName"] = baseImplName,
-            ["BlockSize"] = entity.BlockSizeqqq,
+            ["BlockSize"] = entity.BlockSize,
             ["BlockTypeName"] = entity.BlockTypeName,
             ["LastMemberSequenceD3"] = entity.Members.Count.ToString("D3"),
         };
